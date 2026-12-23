@@ -1,0 +1,158 @@
+import { useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Dog,
+  Users,
+  ClipboardList,
+  HeartHandshake,
+  Receipt,
+  CheckSquare,
+  Inbox,
+  Settings,
+  ExternalLink,
+  Menu,
+  X,
+} from 'lucide-react';
+import { useCrm } from './store';
+
+export function CrmLayout() {
+  const { state } = useCrm();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const openApps = state.applications.filter(
+    (a) => a.status !== 'Approved' && a.status !== 'Declined'
+  ).length;
+  const openTasks = state.tasks.filter((t) => t.status !== 'Done').length;
+  const openInbox = state.messages.filter((m) => m.status === 'Open').length;
+
+  const navItems = [
+    { to: '/crm', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/crm/dogs', label: 'Rescue Dogs', icon: Dog, badge: state.dogs.filter((d) => d.stage !== 'Adopted').length },
+    { to: '/crm/contacts', label: 'Contacts', icon: Users, badge: state.contacts.length },
+    { to: '/crm/applications', label: 'Applications', icon: ClipboardList, badge: openApps },
+    { to: '/crm/donations', label: 'Donations', icon: HeartHandshake },
+    { to: '/crm/expenses', label: 'Expenses', icon: Receipt },
+    { to: '/crm/tasks', label: 'Tasks', icon: CheckSquare, badge: openTasks },
+    { to: '/crm/inbox', label: 'Inbox & Gizmo', icon: Inbox, badge: openInbox },
+    { to: '/crm/settings', label: 'Data & Backup', icon: Settings },
+  ];
+
+  const renderLinks = (onNavigate?: () => void) => (
+    <nav aria-label="CRM navigation" className="flex-1 px-3 py-4 space-y-1">
+      {navItems.map((item) => {
+        const Icon = item.icon;
+        return (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              `flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-[14px] font-display font-medium transition-colors ${
+                isActive
+                  ? 'bg-white text-[#5a2d54] font-semibold'
+                  : 'text-white/90 hover:bg-white/10 hover:text-white'
+              }`
+            }
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <Icon className="w-4 h-4 shrink-0" />
+              {item.label}
+            </span>
+            {typeof item.badge === 'number' && item.badge > 0 && (
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#ffcd9b] text-[#1a1a1a]">
+                {item.badge}
+              </span>
+            )}
+          </NavLink>
+        );
+      })}
+    </nav>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-[#f8f4ee] text-[#1a1a1a]">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex w-[250px] shrink-0 bg-[#5a2d54] text-white flex-col sticky top-0 h-screen">
+        <div className="px-5 py-5 border-b border-white/15">
+          <p className="font-display font-bold text-[19px] tracking-[0.03em] leading-tight">
+            Paws of L.A.
+          </p>
+          <p className="text-[12px] text-[#bbe8eb] font-display tracking-[0.08em] uppercase mt-0.5">
+            Rescue CRM
+          </p>
+        </div>
+        {renderLinks()}
+        <div className="p-4 border-t border-white/15">
+          <Link
+            to="/"
+            className="flex items-center justify-center gap-2 w-full bg-white/10 hover:bg-white/20 text-white text-[13px] font-display font-medium py-2.5 rounded-[8px] transition-colors"
+          >
+            <ExternalLink className="w-4 h-4" />
+            View Public Website
+          </Link>
+        </div>
+      </aside>
+
+      {/* Mobile Drawer */}
+      {sidebarOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div className="w-[260px] bg-[#5a2d54] text-white flex flex-col h-full shadow-2xl">
+            <div className="px-5 py-4 border-b border-white/15 flex items-center justify-between">
+              <div>
+                <p className="font-display font-bold text-[18px]">Paws of L.A. CRM</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close CRM menu"
+                onClick={() => setSidebarOpen(false)}
+                className="p-1 text-white/80 hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {renderLinks(() => setSidebarOpen(false))}
+            <div className="p-4 border-t border-white/15">
+              <Link
+                to="/"
+                onClick={() => setSidebarOpen(false)}
+                className="flex items-center justify-center gap-2 w-full bg-white/10 text-white text-[13px] font-display py-2.5 rounded-[8px]"
+              >
+                <ExternalLink className="w-4 h-4" />
+                View Public Website
+              </Link>
+            </div>
+          </div>
+          <div
+            className="flex-1 bg-black/50"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="lg:hidden bg-[#5a2d54] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+          <button
+            type="button"
+            aria-label="Open CRM menu"
+            onClick={() => setSidebarOpen(true)}
+            className="p-1.5 rounded hover:bg-white/10 cursor-pointer"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <span className="font-display font-bold text-[16px]">Paws of L.A. CRM</span>
+          <Link to="/" className="text-[12px] text-[#bbe8eb] underline">
+            Site
+          </Link>
+        </header>
+
+        <main className="flex-1 p-5 sm:p-8 max-w-[1280px] w-full mx-auto">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
