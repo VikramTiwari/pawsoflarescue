@@ -1,0 +1,197 @@
+import { FormEvent, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { EXTERNAL_LINKS, FOOTER_COLUMNS, ORG_INFO } from '../data/siteData';
+import { useCrm } from '../crm/store';
+
+export function Footer() {
+  const { addMessage } = useCrm();
+  const [email, setEmail] = useState('');
+  const [status, setStatus] = useState<'idle' | 'error' | 'subscribed'>('idle');
+
+  function handleSubscribe(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setStatus('error');
+      return;
+    }
+    addMessage({
+      source: 'Newsletter',
+      name: 'Newsletter Subscriber',
+      email: trimmed,
+      subject: 'Footer eNewsletter Opt-In',
+      body: 'Subscribed via footer eNewsletter form.',
+    });
+    setStatus('subscribed');
+    setEmail('');
+  }
+
+  return (
+    <footer className="w-full bg-[#5a2d54] text-white">
+      <div className="max-w-[1040px] mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-[1.15fr_1fr_1fr] gap-10 md:gap-12">
+        {/* Column 1: Social, Mission, Badges, Newsletter */}
+        <div className="flex flex-col gap-5">
+          <div>
+            <div className="flex items-center gap-3 mb-2.5">
+              <span className="font-display font-bold text-[18px] tracking-[0.06em] uppercase text-white">
+                FOLLOW US!
+              </span>
+              <div className="flex items-center gap-2" aria-label="Social Bar">
+                <a
+                  href={EXTERNAL_LINKS.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="hover:opacity-85 transition-opacity"
+                >
+                  <img
+                    src="/images/social-facebook.png"
+                    alt="Facebook"
+                    className="w-[28px] h-[28px] rounded-full object-cover"
+                  />
+                </a>
+                <a
+                  href={EXTERNAL_LINKS.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="hover:opacity-85 transition-opacity"
+                >
+                  <img
+                    src="/images/social-instagram.png"
+                    alt="Instagram"
+                    className="w-[28px] h-[28px] rounded-full object-cover"
+                  />
+                </a>
+                <a
+                  href={EXTERNAL_LINKS.amazonWishlist}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Amazon"
+                  className="hover:opacity-85 transition-opacity"
+                >
+                  <img
+                    src="/images/social-amazon.png"
+                    alt="Amazon"
+                    className="w-[28px] h-[28px] rounded-full object-cover"
+                  />
+                </a>
+              </div>
+            </div>
+            <p className="text-[15px] leading-[1.55] text-white/90 font-light max-w-[330px]">
+              {ORG_INFO.tagline}
+            </p>
+          </div>
+
+          {/* Transparency Badges */}
+          <div className="flex items-center gap-4 pt-1">
+            <img
+              src="/images/badge-guidestar.png"
+              alt="GuideStar Silver Seal of Transparency"
+              className="w-[82px] h-[82px] object-contain"
+            />
+            <img
+              src="/images/badge-adoptapet.png"
+              alt="Adopt-a-Pet.com Approved Shelter 2022"
+              className="w-[86px] h-[82px] object-contain"
+            />
+          </div>
+
+          {/* Newsletter Form */}
+          <form onSubmit={handleSubscribe} noValidate className="pt-1">
+            <label
+              htmlFor="footer-newsletter-email"
+              className="block text-[13px] font-bold text-white mb-2"
+            >
+              Join our eNewsletter List! *
+            </label>
+            <div className="flex items-center gap-2.5 max-w-[340px]">
+              <input
+                id="footer-newsletter-email"
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (status !== 'idle') setStatus('idle');
+                }}
+                placeholder="Type your email"
+                aria-label="Email address for newsletter"
+                className="flex-1 min-w-0 bg-white text-[#1a1a1a] placeholder-[#767676] text-[14px] px-3.5 py-2.5 rounded-[3px] border border-transparent focus:outline-none focus:ring-2 focus:ring-[#bbe8eb]"
+              />
+              <button
+                type="submit"
+                className="shrink-0 bg-transparent border-[1.5px] border-white text-white font-display font-semibold text-[15px] px-6 py-2 rounded-full hover:bg-white hover:text-[#5a2d54] transition-colors cursor-pointer"
+              >
+                Subscribe
+              </button>
+            </div>
+            {status === 'error' && (
+              <p role="alert" className="text-[12px] text-[#ffcd9b] mt-2">
+                Please enter a valid email address.
+              </p>
+            )}
+            {status === 'subscribed' && (
+              <p role="status" className="text-[12px] text-[#bbe8eb] mt-2">
+                Thank you for subscribing!
+              </p>
+            )}
+            <p className="text-[11px] text-white/80 mt-3 max-w-[290px] leading-[1.4]">
+              {ORG_INFO.privacyNote}
+            </p>
+          </form>
+        </div>
+
+        {/* Column 2: ADOPT & OUR ORGANIZATION */}
+        <div className="flex flex-col gap-10 md:pt-1">
+          <FooterGroup {...FOOTER_COLUMNS.adopt} />
+          <FooterGroup {...FOOTER_COLUMNS.org} />
+        </div>
+
+        {/* Column 3: FOSTER & WAYS TO HELP */}
+        <div className="flex flex-col gap-10 md:pt-1">
+          <FooterGroup {...FOOTER_COLUMNS.foster} />
+          <FooterGroup {...FOOTER_COLUMNS.help} />
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function FooterGroup({
+  heading,
+  links,
+}: {
+  heading: string;
+  links: readonly { label: string; to: string; external?: boolean }[];
+}) {
+  return (
+    <div>
+      <h2 className="font-display font-bold text-[19px] tracking-[0.06em] uppercase text-white mb-4 leading-[1.2]">
+        {heading}
+      </h2>
+      <ul className="space-y-2.5">
+        {links.map((item) => (
+          <li key={item.label}>
+            {item.external ? (
+              <a
+                href={item.to}
+                target={item.to.startsWith('mailto:') ? undefined : '_blank'}
+                rel={item.to.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                className="text-[16px] font-light text-white/95 hover:text-[#bbe8eb] transition-colors"
+              >
+                {item.label}
+              </a>
+            ) : (
+              <Link
+                to={item.to}
+                className="text-[16px] font-light text-white/95 hover:text-[#bbe8eb] transition-colors"
+              >
+                {item.label}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

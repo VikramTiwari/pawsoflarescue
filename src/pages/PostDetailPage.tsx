@@ -1,0 +1,118 @@
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ChevronLeft, Share2, Check } from 'lucide-react';
+import { BLOG_POSTS, findPostBySlug } from '../data/posts';
+import { NotFoundPage } from './NotFoundPage';
+
+export function PostDetailPage() {
+  const { slug = '' } = useParams();
+  const post = findPostBySlug(slug);
+  const [copied, setCopied] = useState(false);
+
+  if (!post) return <NotFoundPage />;
+
+  const related = BLOG_POSTS.filter(
+    (p) => p.slug !== post.slug && p.categories.some((c) => post.categories.includes(c))
+  ).slice(0, 3);
+
+  function copyLink() {
+    navigator.clipboard?.writeText(window.location.href).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <div className="w-full bg-white py-10 md:py-14">
+      <article className="max-w-[780px] mx-auto px-5 sm:px-6">
+        <div className="flex items-center justify-between gap-4 mb-6">
+          <Link
+            to="/resources"
+            className="inline-flex items-center gap-1 text-[14px] font-display font-medium text-[#5a2d54] hover:underline"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            All Resources
+          </Link>
+          <button
+            type="button"
+            onClick={copyLink}
+            className="inline-flex items-center gap-1.5 text-[13px] font-display text-[#555555] hover:text-[#5a2d54] cursor-pointer"
+          >
+            {copied ? <Check className="w-4 h-4 text-[#5a2d54]" /> : <Share2 className="w-4 h-4" />}
+            {copied ? 'Link Copied' : 'Share'}
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 mb-3 text-[13px] text-[#767676]">
+          <span>Paws of L.A. Rescue</span>
+          <span>·</span>
+          <span>{post.displayDate}</span>
+          {post.categories.map((cat) => (
+            <span
+              key={cat}
+              className="ml-1 text-[11px] bg-[#f8f4ee] text-[#5a2d54] px-2.5 py-0.5 rounded-full font-display font-semibold"
+            >
+              {cat}
+            </span>
+          ))}
+        </div>
+
+        <h1 className="font-display font-bold text-[32px] sm:text-[40px] leading-[1.2] text-[#1a1a1a] mb-6">
+          {post.title}
+        </h1>
+
+        {post.videoUrl ? (
+          <div className="mb-8 rounded-[8px] overflow-hidden bg-black shadow-md">
+            <video
+              controls
+              preload="metadata"
+              poster={post.cover}
+              className="w-full max-h-[480px]"
+            >
+              <source src={post.videoUrl} type="video/mp4" />
+              Your browser does not support embedded video playback.
+            </video>
+          </div>
+        ) : (
+          <img
+            src={post.cover}
+            alt={post.title}
+            className="w-full max-h-[460px] object-cover rounded-[8px] mb-8"
+          />
+        )}
+
+        <div className="space-y-4 text-[16px] leading-[1.7] text-[#333333]">
+          {post.paragraphs.map((para, i) => (
+            <p key={i}>{para}</p>
+          ))}
+        </div>
+      </article>
+
+      {related.length > 0 && (
+        <section className="max-w-[960px] mx-auto px-5 sm:px-6 mt-16 pt-12 border-t border-[#e5e5e5]">
+          <h2 className="font-display font-bold text-[24px] text-[#1a1a1a] mb-6">Recent Posts</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            {related.map((item) => (
+              <Link
+                key={item.slug}
+                to={`/post/${item.slug}`}
+                className="group border border-[#e5e5e5] rounded-[6px] overflow-hidden hover:border-[#5a2d54] transition-colors flex flex-col"
+              >
+                <img
+                  src={item.cover}
+                  alt={item.title}
+                  className="w-full h-[160px] object-cover group-hover:scale-[1.02] transition-transform"
+                />
+                <div className="p-4">
+                  <p className="text-[12px] text-[#767676] mb-1">{item.displayDate}</p>
+                  <h3 className="font-display font-semibold text-[16px] text-[#1a1a1a] group-hover:text-[#5a2d54] leading-snug">
+                    {item.title}
+                  </h3>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
