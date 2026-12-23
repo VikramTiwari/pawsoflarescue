@@ -4,6 +4,8 @@ const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const emailSchema = z.string().trim().regex(emailRegex, 'Valid email is required.');
 
+export const roleSchema = z.enum(['admin', 'coordinator', 'volunteer', 'foster', 'pet_parent']);
+
 export const dogStageSchema = z.enum([
   'Intake',
   'Medical Hold',
@@ -108,7 +110,6 @@ export const createContactSchema = z.object({
 });
 
 export const updateContactSchema = createContactSchema.partial().omit({ id: true, initialNote: true });
-
 export const createContactNoteSchema = z.object({
   text: z.string().trim().min(1, 'Note text is required.').max(4000),
 });
@@ -156,7 +157,7 @@ export const createApplicationSchema = z.object({
   housing: z.enum(['Own', 'Rent']).nullable().optional(),
   landlordConsent: z.boolean().nullable().optional(),
   documents: applicationDocumentsSchema.nullable().optional(),
-  website: z.string().max(500).optional(), // honeypot
+  website: z.string().max(500).optional(),
 });
 
 export const updateApplicationSchema = z.object({
@@ -167,48 +168,31 @@ export const updateApplicationSchema = z.object({
   documents: applicationDocumentsSchema.nullable().optional(),
 });
 
-export const donationFrequencySchema = z.enum(['One-time', 'Monthly', 'Quarterly']);
-export const donationMethodSchema = z.enum([
-  'Donorbox',
-  'PayPal',
-  'Venmo',
-  'Zelle',
-  'Check',
-  'Ralphs',
-]);
-export const stewardshipStatusSchema = z.enum([
-  'Pending Letter',
-  'Letter Written',
-  'Mailed',
-]);
-
 export const createDonationSchema = z.object({
   id: z.string().trim().min(1).max(120).optional(),
   donorName: z.string().trim().min(1, 'donorName and positive amount are required.').max(160),
   email: emailSchema.optional(),
   amount: z.coerce.number().finite().positive('Amount must be positive.').max(1_000_000),
-  frequency: donationFrequencySchema.optional(),
-  method: donationMethodSchema.optional(),
+  frequency: z.enum(['One-time', 'Monthly', 'Quarterly']).optional(),
+  method: z.enum(['Donorbox', 'PayPal', 'Venmo', 'Zelle', 'Check', 'Ralphs']).optional(),
   date: z.string().trim().max(40).optional(),
   honoree: z.string().trim().max(160).nullable().optional(),
   comment: z.string().max(2000).nullable().optional(),
-  stewardshipStatus: stewardshipStatusSchema.optional(),
+  stewardshipStatus: z.enum(['Pending Letter', 'Letter Written', 'Mailed']).optional(),
   taxReceiptSent: z.boolean().optional(),
-  website: z.string().max(500).optional(), // honeypot
+  website: z.string().max(500).optional(),
 });
 
 export const updateDonationSchema = z.object({
-  stewardshipStatus: stewardshipStatusSchema.optional(),
+  stewardshipStatus: z.enum(['Pending Letter', 'Letter Written', 'Mailed']).optional(),
   taxReceiptSent: z.boolean().optional(),
 });
-
-export const expenseCategorySchema = z.enum(['MEDICAL', 'SUPPLIES', 'EXTRA TLC']);
 
 export const createExpenseSchema = z.object({
   id: z.string().trim().min(1).max(120).optional(),
   dogId: z.string().trim().max(120).nullable().optional(),
   dogName: z.string().trim().max(120).optional(),
-  category: expenseCategorySchema.optional(),
+  category: z.enum(['MEDICAL', 'SUPPLIES', 'EXTRA TLC']).optional(),
   item: z.string().trim().min(1, 'item and positive amount are required.').max(200),
   vendor: z.string().trim().max(160).optional(),
   amount: z.coerce.number().finite().positive('Amount must be positive.').max(1_000_000),
@@ -217,64 +201,34 @@ export const createExpenseSchema = z.object({
 
 export const updateExpenseSchema = createExpenseSchema.partial().omit({ id: true });
 
-export const taskPrioritySchema = z.enum(['Urgent', 'High', 'Normal']);
-export const taskStatusSchema = z.enum(['Open', 'In Progress', 'Done']);
-export const taskRelatedTypeSchema = z.enum(['Dog', 'Application', 'Donation', 'General']);
-
 export const createTaskSchema = z.object({
   id: z.string().trim().min(1).max(120).optional(),
   title: z.string().trim().min(1, 'Task title is required.').max(240),
   assignee: z.string().trim().max(120).optional(),
   dueDate: z.string().trim().max(40).optional(),
-  priority: taskPrioritySchema.optional(),
-  status: taskStatusSchema.optional(),
-  relatedType: taskRelatedTypeSchema.nullable().optional(),
+  priority: z.enum(['Urgent', 'High', 'Normal']).optional(),
+  status: z.enum(['Open', 'In Progress', 'Done']).optional(),
+  relatedType: z.enum(['Dog', 'Application', 'Donation', 'General']).nullable().optional(),
   relatedLabel: z.string().trim().max(160).nullable().optional(),
 });
 
-export const updateTaskSchema = z.object({
-  title: z.string().trim().min(1).max(240).optional(),
-  assignee: z.string().trim().max(120).optional(),
-  dueDate: z.string().trim().max(40).optional(),
-  status: taskStatusSchema.optional(),
-  priority: taskPrioritySchema.optional(),
-  relatedType: taskRelatedTypeSchema.nullable().optional(),
-  relatedLabel: z.string().trim().max(160).nullable().optional(),
-});
-
-export const messageSourceSchema = z.enum([
-  'Contact Form',
-  'Ask Gizmo',
-  'Birthday Pledge',
-  'Newsletter',
-]);
+export const updateTaskSchema = createTaskSchema.partial().omit({ id: true });
 
 export const createMessageSchema = z.object({
   id: z.string().trim().min(1).max(120).optional(),
-  source: messageSourceSchema.optional(),
+  source: z.enum(['Contact Form', 'Ask Gizmo', 'Birthday Pledge', 'Newsletter']).optional(),
   name: z.string().trim().max(160).optional(),
   email: emailSchema,
   phone: z.string().trim().max(60).nullable().optional(),
   subject: z.string().trim().max(240).optional(),
   body: z.string().max(8000).optional(),
   birthday: z.string().trim().max(40).nullable().optional(),
-  website: z.string().max(500).optional(), // honeypot
+  website: z.string().max(500).optional(),
 });
 
 export const updateMessageSchema = z.object({
   status: z.enum(['Open', 'Resolved']).optional(),
   answer: z.string().max(8000).nullable().optional(),
-});
-
-export const importBackupSchema = z.object({
-  dogs: z.array(z.record(z.string(), z.unknown())),
-  contacts: z.array(z.record(z.string(), z.unknown())),
-  applications: z.array(z.record(z.string(), z.unknown())).optional(),
-  donations: z.array(z.record(z.string(), z.unknown())).optional(),
-  expenses: z.array(z.record(z.string(), z.unknown())).optional(),
-  tasks: z.array(z.record(z.string(), z.unknown())).optional(),
-  messages: z.array(z.record(z.string(), z.unknown())).optional(),
-  activities: z.array(z.record(z.string(), z.unknown())).optional(),
 });
 
 export const createVolunteerShiftSchema = z.object({
@@ -289,7 +243,18 @@ export const createVolunteerShiftSchema = z.object({
 export const volunteerRsvpSchema = z.object({
   clientKey: z.string().trim().min(4, 'clientKey is required.').max(120),
   name: z.string().trim().max(120).optional(),
-  email: z.string().trim().regex(emailRegex, 'Valid email is required.').optional().or(z.literal('')),
+  email: emailSchema.optional().or(z.literal('')),
+});
+
+export const importBackupSchema = z.object({
+  dogs: z.array(z.record(z.string(), z.unknown())),
+  contacts: z.array(z.record(z.string(), z.unknown())),
+  applications: z.array(z.record(z.string(), z.unknown())).optional(),
+  donations: z.array(z.record(z.string(), z.unknown())).optional(),
+  expenses: z.array(z.record(z.string(), z.unknown())).optional(),
+  tasks: z.array(z.record(z.string(), z.unknown())).optional(),
+  messages: z.array(z.record(z.string(), z.unknown())).optional(),
+  activities: z.array(z.record(z.string(), z.unknown())).optional(),
 });
 
 export function formatZodError(error: z.ZodError): string {

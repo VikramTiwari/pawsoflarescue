@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { isStaffRole, type AuthUser, type UserRole } from '../portal/types';
+import { resizeImageToWebp } from '../lib/resizeImage';
 import { buildSeedState } from './seedData';
 import { ToastBanner, type ToastMessage } from './ToastBanner';
 import type {
@@ -73,7 +74,7 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T | null> {
 
 interface CrmContextValue {
   state: CrmState;
-  backendMode: 'postgres' | 'pglite' | 'local';
+  backendMode: 'd1' | 'local';
   loading: boolean;
   toast: ToastMessage | null;
   showToast: (kind: 'success' | 'error', text: string) => void;
@@ -130,7 +131,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<CrmState>(() => loadFallbackState());
   const stateRef = useRef<CrmState>(state);
   stateRef.current = state;
-  const [backendMode, setBackendMode] = useState<'postgres' | 'pglite' | 'local'>('local');
+  const [backendMode, setBackendMode] = useState<'d1' | 'local'>('local');
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -186,7 +187,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
   async function hydrateAuthenticatedState() {
     setLoading(true);
     try {
-      const health = await apiJson<{ ok: boolean; db: 'postgres' | 'pglite' }>('/api/health');
+      const health = await apiJson<{ ok: boolean; db: 'd1' }>('/api/health');
       if (!health?.ok) return;
       const remote = await apiJson<CrmState>('/api/crm/state');
       if (remote) {
@@ -202,7 +203,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     (async () => {
-      const health = await apiJson<{ ok: boolean; db: 'postgres' | 'pglite' }>('/api/health');
+      const health = await apiJson<{ ok: boolean; db: 'd1' }>('/api/health');
       if (!active) return;
       if (!health?.ok) {
         setAuthChecked(true);
@@ -403,8 +404,9 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       );
     },
     async uploadDogPhoto(dogId, file, setAsCover) {
+      const optimized = await resizeImageToWebp(file);
       const form = new FormData();
-      form.append('photo', file);
+      form.append('photo', optimized);
       const query = setAsCover ? '?cover=1' : '';
       try {
         const res = await fetch(`/api/crm/dogs/${encodeURIComponent(dogId)}/photos${query}`, {
@@ -420,7 +422,12 @@ export function CrmProvider({ children }: { children: ReactNode }) {
           ...prev,
           dogs: prev.dogs.map((d) => (d.id === dogId ? body : d)),
         }));
-        showToast('success', 'Photo uploaded and optimized as WebP.');
+        showToast(
+          'success',
+          optimized.type === 'image/webp'
+            ? 'Photo optimized as WebP and saved to R2.'
+            : 'Photo uploaded to Cloudflare R2.'
+        );
       } catch {
         showToast('error', 'Network error uploading photo.');
       }

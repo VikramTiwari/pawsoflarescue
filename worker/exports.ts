@@ -1,5 +1,5 @@
-import crypto from 'node:crypto';
 import type { CrmDog } from '../src/crm/types';
+import { constantTimeEqual } from './auth';
 
 export function csvCell(raw: unknown): string {
   const str = raw === null || raw === undefined ? '' : String(raw);
@@ -91,16 +91,22 @@ ${items}
 `;
 }
 
-export function verifyDonorboxSignature(
+export async function verifyDonorboxSignature(
   rawBody: string,
   signatureHeader: string | undefined,
   secret: string
-): boolean {
+): Promise<boolean> {
   if (!signatureHeader) return false;
-  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
-  const provided = signatureHeader.replace(/^sha256=/i, '').trim();
-  const a = Buffer.from(expected);
-  const b = Buffer.from(provided);
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sigBuf = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(rawBody)));
+  const expectedHex = Array.from(sigBuf, (b) => b.toString(16).padStart(2, '0')).join('');
+  const provided = signatureHeader.replace(/^sha256=/i, '').trim().toLowerCase();
+  return constantTimeEqual(enc.encode(expectedHex), enc.encode(provided));
 }

@@ -9,6 +9,7 @@ export default defineConfig({
     strictPort: false,
     proxy: {
       '/api': 'http://127.0.0.1:4592',
+      '/uploads': 'http://127.0.0.1:4592',
     },
   },
   preview: {

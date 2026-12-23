@@ -1,84 +1,75 @@
-# Paws of L.A. Rescue — Website Recreation
+# Paws of L.A. Rescue — Cloudflare Full-Stack App
 
-Complete React + TypeScript + Vite + Tailwind CSS recreation of [www.pawsoflarescue.org](https://www.pawsoflarescue.org), backed by an end-to-end Playwright test suite covering desktop and mobile viewports.
+Complete React 19 + TypeScript + Vite + Tailwind CSS recreation of [www.pawsoflarescue.org](https://www.pawsoflarescue.org) paired with a built-in Rescue CRM, multi-role member portal, guided workflows, and internal team chat — built as a single **Cloudflare Workers + Workers Static Assets + D1 (SQLite) + R2** deployment.
 
-## Features & Routes (42+ Verified Routes)
+## Architecture (Single Cloudflare Stack)
 
-- **Core**: `/`, `/stay`, `/rehomingyourdog`, `/mission`, `/our-mission`, `/contact`, `/apply`
-- **Adopt**: `/adoptabledogs` (Mick Jagger 9-photo carousel & Lily & Scarlett 5-photo carousel with click-to-zoom lightbox + keyboard navigation), `/adoptabledogs/:slug`, `/adoptabledogs-mickjagger`, `/adoptabledogs-muffinface`, `/learn-about-adoption`, `/adopt` (validated Adoption Application -> `/thankyou`)
-- **Foster & Volunteer**: `/foster`, `/foster-success-stories`, `/fostersignup`, `/volunteer`, `/volunteerjobs` (10 listings / 8 unique roles), `/volunteerjobs/:slug`, `/virtuallyvolunteer`, `/virtualvolunteersignup`, `/volunteercalendar`, `/volunteerthankyousignup`
-- **Resources & Ask Gizmo**: `/resources`, `/resources/categories/:category` (6 tabs + live keyword search + copy-link share), `/post/:slug` (39 articles including embedded MP4 videos for Tips & Tricks tutorials), `/faq-askgizmo` (13 advice cards + Ask/Subscribe modals), `/askgizmo`, `/success-stories`
-- **Donate & Shop**: `/donate` (interactive One-time/Monthly/Quarterly + Monthly-only Donorbox-style multi-step pledge widgets, Help At No Cost cards, Medical/Supplies/Extra TLC breakdown), `/donatenew`, `/congratulations`, `/donate-thank-you`, `/shop` (Bonfire merch carousel), `/birthdayfundraiser`, `/newslettersignup`, `/features`
+- **Static Assets & SPA Routing (`dist/` + `public/_headers`)**: Serves the compiled Vite React app from Cloudflare's edge with immutable asset caching and security headers.
+- **API Worker (`worker/`, Hono + Zod + Web Crypto)**: Handles `/api/*` and `/uploads/*` via `run_worker_first` using zero Node-only dependencies (Web Crypto `PBKDF2` password hashing and `HMAC-SHA256` session cookies).
+- **Database (`D1` / SQLite — `migrations/0001_init.sql`)**: Stores dogs, contacts, contact notes, applications, donations, expenses, tasks, inbox messages, activities, volunteer shifts/RSVPs, user accounts, workflow templates/runs, and chat channels/messages.
+- **Object Storage (`R2` — `UPLOADS` binding)**: Stores dog photos resized to WebP in the browser (`src/lib/resizeImage.ts`) and streamed directly from `GET /uploads/:key`.
 
-## Built-In Rescue CRM & PostgreSQL Database
+## Website Routes & CRM Modules
 
-Replaces Salesforce with a complete built-in Rescue CRM at `/crm` connected directly to the public website forms and adoptable dog listings:
+- **Public Website (42+ routes)**: `/`, `/adoptabledogs`, `/adoptabledogs/:slug`, `/adopt`, `/foster`, `/volunteer`, `/volunteerjobs`, `/volunteercalendar`, `/resources`, `/post/:slug`, `/faq-askgizmo`, `/donate`, `/shop`, `/stay`, `/rehomingyourdog`, `/mission`, `/contact`, `/birthdayfundraiser`, `/newslettersignup`, `/success-stories`
+- **Multi-Role Accounts & Portal**: `/login` (sign in or self-register as `pet_parent` / `volunteer`), `/portal` (personal hub), `/crm/team` (admin role management & password resets)
+- **Guided Workflows**: `/workflows`, `/portal/workflows`, `/crm/workflows` (6 built-in rescue playbooks plus custom staff templates & persisted checklist runs)
+- **Internal Team Chat & `@crm` Q&A**: `/crm/chat`, `/portal/chat` (role-scoped channels including staff-only `#crm-ops`, live D1-backed `@crm` queries with strict RBAC filtering, search, custom staff channels, dog attachment deep-links)
+- **Rescue CRM (`/crm/*`)**: Dashboard, Dogs Kanban/Detail + R2 photo gallery, Contacts + notes, Applications + 1-click **Approve & Sync Contact**, Donations + 501(c)3 printable receipt (EIN `82-5522526`), Expenses, Tasks, Inbox/Gizmo, CSV exports, Petfinder JSON/XML feeds, idempotent Donorbox webhook, JSON backup/reset, and `Cmd+K` quick search
 
-- **PostgreSQL Backend (`server/`)**: Uses standard `pg` when `DATABASE_URL` is set (drop-in ready for free/cheap **Neon**, **Supabase**, **Railway**, or **Render** Postgres). When `DATABASE_URL` is omitted locally, it automatically runs real embedded PostgreSQL (**`@electric-sql/pglite`**) persisted under `data/pgdata/` (or `memory://` in tests) using the exact same `server/schema.sql`.
-- **CRM Modules**:
-  - `/crm` — Executive & Board Dashboard (KPIs, dog pipeline funnel, care spend by category, priority tasks, activity feed)
-  - `/crm/dogs` & `/crm/dogs/:id` — Kanban/Table rescue pipeline, medical clearance checklist, microchip #, foster/adopter assignment, live `Show on Public Website` toggle
-  - `/crm/contacts` — Adopters, Fosters, Volunteers, Donors, PASS/STAY families with `21+`, `25+ Foster`, `Landlord OK`, `BG Check` badges and case notes
-  - `/crm/applications` — Live intake feed from `/adopt` and `/virtuallyvolunteer` plus Foster, S.T.A.Y., and P.A.S.S. (with 6-doc checklist) and 1-click **Approve & Sync Contact**
-  - `/crm/donations` — Live pledges from `/donate` Donorbox widgets + PayPal/Venmo/Zelle/Check, handwritten stewardship letter tracking, and 501(c)3 tax receipt modal
-  - `/crm/expenses` — `MEDICAL`, `SUPPLIES`, `EXTRA TLC` ledger linked to dogs
-  - `/crm/tasks` — Coordinator tasks & care plans
-  - `/crm/inbox` — Contact Form messages, Ask Gizmo Q&A queue, Birthday Fundraiser pledges, and Newsletter subscribers
-  - `/crm/settings` — Backend status, JSON export/import backup, and demo reset
-
-## Commands
+## Local Commands
 
 ```bash
 npm install
-npm run api          # Start PostgreSQL-backed REST API on http://127.0.0.1:4592
-npm run dev          # Vite dev server (proxies /api -> :4592)
-npm run typecheck    # TypeScript check
-npm run build        # Production build to dist/
-npm start            # Serve BOTH built frontend + PostgreSQL API on http://127.0.0.1:4591
-npm run test:api     # Run Playwright PostgreSQL REST API tests
-npm run test:e2e     # Run Playwright UI E2E tests (desktop + mobile)
-npx playwright test  # Run API + E2E suites together
+npm run typecheck         # Typecheck frontend (tsconfig.json) + Worker (tsconfig.worker.json)
+npm run build             # Build frontend to dist/
+npm run db:migrate:local  # Apply migrations/0001_init.sql to local D1 (.wrangler/state)
+npm run dev:worker        # Run local Workers + D1 + R2 runtime on http://127.0.0.1:4592
+npm run dev               # Vite dev server on :5173 (proxies /api & /uploads -> :4592)
+npm start                 # Build, migrate local D1, and serve everything on http://0.0.0.0:4591
+npm run test:api          # Run Playwright API tests against local workerd + D1 + R2
+npm run test:e2e          # Run Playwright desktop + mobile + axe WCAG AA E2E tests
+npx playwright test       # Run full API + E2E suite together
 ```
 
-### Multi-Role Accounts & Guided Workflows
-- **Roles (`users` table)**: `admin`, `coordinator`, `volunteer`, `foster`, and `pet_parent`.
-- **Self-Registration**: `/login` allows anyone to sign up as a `pet_parent` or `volunteer` (`POST /api/auth/register`). Admins manage all roles, accounts, and password resets at `/crm/team`.
-- **Member Portal (`/portal`)**: Personalized hub showing active workflows, own applications, own donations, volunteer shift RSVPs, profile editor, and password change.
-- **Guided Workflows (`/workflows`, `/portal/workflows`, `/crm/workflows`)**: 6 built-in step-by-step playbooks (Adoption Journey, Fundraising & Donor Stewardship, Foster Placement, Dog Intake & Medical Clearance, Volunteer Onboarding, and S.T.A.Y. / P.A.S.S. Support) readable by anyone and trackable with persisted step checkoffs, notes, and custom staff templates.
-- **Internal Team Chat & CRM Q&A (`/crm/chat`, `/portal/chat`)**: Role-scoped channels (`#general`, `#adoption-team`, `#foster-care`, `#volunteers`, `#fundraising`, and staff-only `#crm-ops`), message search, custom staff channels, dog record deep-links (`Ask Team`), and live `@crm` queries backed by PostgreSQL with strict RBAC filtering (non-staff accounts never receive private donor/expense/contact data).
-- **Development Demo Accounts** (seeded only outside `NODE_ENV=production`):
-  - Admin: `staff@pawsoflarescue.org` / `paws-admin-dev`
-  - Coordinator: `care@pawsoflarescue.org` / `paws-coord-dev`
-  - Volunteer: `volunteer@pawsoflarescue.org` / `paws-vol-dev`
-  - Foster: `foster@pawsoflarescue.org` / `paws-foster-dev`
-  - Pet Parent: `parent@pawsoflarescue.org` / `paws-parent-dev`
+## Development Demo Accounts
 
-### Hosting Cheaply With PostgreSQL
-1. Create a free PostgreSQL database on **Neon** or **Supabase** (or ~$5/mo Railway Postgres).
-2. Set environment variables:
-   - `DATABASE_URL=postgres://...` (omit locally to run embedded PGlite under `data/pgdata/`)
-   - `CRM_ADMIN_PASSWORD=<strong-password>` (defaults to `paws-admin-dev` outside `NODE_ENV=production`)
-   - `SESSION_SECRET=<random-32-byte-hex>` (signs HTTP-only `paws_crm_session` cookie)
-   - `DONORBOX_WEBHOOK_SECRET=<optional-hmac-secret>` (verifies `POST /api/webhooks/donorbox`)
-   - `ALLOWED_ORIGINS=https://www.pawsoflarescue.org` (comma-separated CORS allowlist)
-   - `PUBLIC_SITE_URL=https://www.pawsoflarescue.org` (used in `/api/public/feed.json` & `/api/public/feed.xml`)
-   - `PG_SSL_REJECT_UNAUTHORIZED=true` (default `true` for remote Postgres TLS)
-   - `SERVE_STATIC=1` and `PORT=4591` (or platform `$PORT`)
-3. Run `npm run build && npm start` — schema migrations and initial seed run automatically on boot.
+Seeded locally **only** when `ALLOW_DEMO_ACCOUNTS=1` (never enabled by default in production):
+- **Admin**: `staff@pawsoflarescue.org` / `paws-admin-dev`
+- **Coordinator**: `care@pawsoflarescue.org` / `paws-coord-dev`
+- **Volunteer**: `volunteer@pawsoflarescue.org` / `paws-vol-dev`
+- **Foster**: `foster@pawsoflarescue.org` / `paws-foster-dev`
+- **Pet Parent**: `parent@pawsoflarescue.org` / `paws-parent-dev`
 
-### Key API Endpoints
-- **Public**: `GET /api/health`, `GET /api/public/dogs`, `GET /api/public/feed.json`, `GET /api/public/feed.xml`, `GET /api/public/volunteer-shifts`, `POST/DELETE /api/public/volunteer-shifts/:id/rsvp`, `POST /api/public/applications`, `POST /api/public/donations`, `POST /api/public/messages` (rate-limited with honeypot field `website`)
-- **Auth**: `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
+Copy `.dev.vars.example` to `.dev.vars` to customize local secrets (`CRM_ADMIN_PASSWORD`, `SESSION_SECRET`, `DONORBOX_WEBHOOK_SECRET`, `ALLOWED_ORIGINS`, `PUBLIC_SITE_URL`).
+
+## Deploying to Cloudflare (One-Time Setup)
+
+> Nothing in this repo auto-deploys. Follow these steps when you are ready to publish to your Cloudflare account:
+
+1. **Authenticate**: `npx wrangler login`
+2. **Create D1 database**: `npx wrangler d1 create paws-of-la-db` and paste the returned `database_id` into [wrangler.jsonc](wrangler.jsonc) (replacing `00000000-0000-0000-0000-000000000000`).
+3. **Create R2 bucket**: `npx wrangler r2 bucket create paws-of-la-uploads`
+4. **Set production secrets** (leave `ALLOW_DEMO_ACCOUNTS` unset in production):
+   ```bash
+   npx wrangler secret put CRM_ADMIN_PASSWORD
+   npx wrangler secret put SESSION_SECRET
+   npx wrangler secret put DONORBOX_WEBHOOK_SECRET # optional
+   ```
+5. **Set non-secret vars** in `wrangler.jsonc` or the Cloudflare dashboard: `CRM_ADMIN_EMAIL`, `PUBLIC_SITE_URL`, and `ALLOWED_ORIGINS` (e.g. `https://www.pawsoflarescue.org`).
+6. **Apply remote D1 schema & deploy**:
+   ```bash
+   npm run db:migrate:remote
+   npm run deploy
+   ```
+7. **Recommended Edge Hardening (Dashboard)**: Add Cloudflare WAF Rate Limiting rules on `/api/auth/login` and `/api/public/*` (replacing in-memory Express rate limiting, which does not share state across global isolates), and optionally enable Cloudflare Turnstile on public intake forms.
+
+> **CLI Note**: This repo currently pins `wrangler@4.70.0` so it runs cleanly on Node `22.16`. Once your machine runs Node `22.19+`, you can optionally adopt Cloudflare's beta `cf` CLI by running `cf migrate`.
+
+## Key API Endpoints
+
+- **Public**: `GET /api/health`, `GET /api/public/dogs`, `GET /api/public/feed.json`, `GET /api/public/feed.xml`, `GET /api/public/workflows/templates`, `GET /api/public/volunteer-shifts`, `POST/DELETE /api/public/volunteer-shifts/:id/rsvp`, `POST /api/public/applications`, `POST /api/public/donations`, `POST /api/public/messages` (honeypot field `website`)
+- **Auth & Portal**: `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/profile`, `POST /api/auth/change-password`, `GET /api/portal/summary`
+- **Workflows & Team Chat**: `/api/workflows/runs`, `/api/crm/workflows/templates`, `/api/chat/channels`, `/api/chat/channels/:id/messages` (supports `@crm` live D1 Q&A)
 - **Webhooks**: `POST /api/webhooks/donorbox` (idempotent by Donorbox donation ID + optional HMAC-SHA256)
-- **Staff CRM (cookie auth required)**: `/api/crm/*` including `POST /api/crm/dogs/:id/photos` (WebP upload via `multer` + `sharp`), `GET /api/crm/export/donors.csv?year=YYYY`, `expenses.csv`, `contacts.csv`, and volunteer shift management.
-
-## Playwright Test Coverage
-
-- `tests/e2e/home.spec.ts` — 5 homepage bands, CTAs, image decoding, navigation
-- `tests/e2e/navigation.spec.ts` — Header pills, all 5 hover dropdowns, Escape handling, mobile drawer, footer link groups, newsletter form validation/submission, 404 route
-- `tests/e2e/adopt.spec.ts` — Carousels (`1/9`, `1/5`), lightbox zoom + keyboard arrows/Escape, dog detail prev/next, adoption process page, validated adoption application -> `/thankyou`
-- `tests/e2e/foster-volunteer.spec.ts` — Foster page + FAQs + stories, Volunteer collage + carousel, all 10 open roles & detail pages, Virtual Volunteer signup, Volunteer Calendar filters & RSVP
-- `tests/e2e/resources-gizmo.spec.ts` — Category filtering, live search, empty state, MP4 tutorial video source check, Ask Gizmo & Subscribe modals
-- `tests/e2e/donate-forms.spec.ts` — Main & monthly Donorbox multi-step pledge flows, Contact form, Newsletter opt-in, Birthday Fundraiser pledge
-- `tests/e2e/secondary-pages.spec.ts` — S.T.A.Y., P.A.S.S., Apply, Mission, Shop carousel, Success Stories, Donate Compact, Ask Gizmo page, Congratulations, Volunteer Thank You, Features, Foster Sign Up, MuffinFace, Mick Jagger alias
-- `tests/e2e/accessibility-responsive.spec.ts` — Crawls all 42 routes on desktop and mobile verifying zero console errors, zero page errors, zero broken images, `<h1>` presence, and zero horizontal overflow
+- **Staff CRM & Admin**: `/api/crm/*` (including R2 dog photo upload/delete and CSV exports) and `/api/admin/users` (admin only)

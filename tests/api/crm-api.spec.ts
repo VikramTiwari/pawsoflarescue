@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
 
-test.describe('PostgreSQL CRM REST API', () => {
+test.describe('Cloudflare D1 CRM REST API', () => {
   test.beforeEach(async ({ request }) => {
     const loginRes = await request.post('/api/auth/login', {
       data: { email: 'staff@pawsoflarescue.org', password: 'paws-admin-dev' },
@@ -33,7 +33,8 @@ test.describe('PostgreSQL CRM REST API', () => {
     expect(res.ok()).toBeTruthy();
     const body = await res.json();
     expect(body.ok).toBe(true);
-    expect(['pglite', 'postgres']).toContain(body.db);
+    expect(body.db).toBe('d1');
+    expect(body.storage).toBe('r2');
     expect(body.dogsCount).toBeGreaterThanOrEqual(2);
   });
 
@@ -272,7 +273,7 @@ test.describe('PostgreSQL CRM REST API', () => {
     await anon.dispose();
   });
 
-  test('Volunteer shifts and RSVPs persist in PostgreSQL', async ({ request }) => {
+  test('Volunteer shifts and RSVPs persist in Cloudflare D1', async ({ request }) => {
     const shiftRes = await request.post('/api/crm/volunteer-shifts', {
       data: {
         dateLabel: 'Sunday, Feb 1',
@@ -307,7 +308,7 @@ test.describe('PostgreSQL CRM REST API', () => {
     expect((await request.delete(`/api/crm/volunteer-shifts/${shift.id}`)).ok()).toBeTruthy();
   });
 
-  test('Dog photo upload converts to WebP and remove deletes cleanly', async ({ request }) => {
+  test('Dog photo upload stores in R2 and remove deletes cleanly', async ({ request }) => {
     const createRes = await request.post('/api/crm/dogs', {
       data: { name: 'PHOTO TEST PUP', stage: 'Intake' },
     });
@@ -328,7 +329,6 @@ test.describe('PostgreSQL CRM REST API', () => {
     const updated = await upRes.json();
     const uploadedUrl = updated.gallery.find((u: string) => u.startsWith('/uploads/'));
     expect(uploadedUrl).toBeTruthy();
-    expect(uploadedUrl.endsWith('.webp')).toBe(true);
 
     const imgGet = await request.get(uploadedUrl);
     expect(imgGet.ok()).toBeTruthy();
@@ -339,6 +339,7 @@ test.describe('PostgreSQL CRM REST API', () => {
     expect(rmRes.ok()).toBeTruthy();
     const afterRm = await rmRes.json();
     expect(afterRm.gallery).not.toContain(uploadedUrl);
+    expect((await request.get(uploadedUrl)).status()).toBe(404);
 
     await request.delete(`/api/crm/dogs/${dog.id}`);
   });

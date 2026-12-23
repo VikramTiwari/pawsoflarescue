@@ -1,5 +1,6 @@
--- Paws of L.A. Rescue CRM — PostgreSQL Schema
--- Compatible with Neon, Supabase, Railway, Render, local Postgres, and embedded PGlite.
+-- Paws of L.A. Rescue — Cloudflare D1 (SQLite) Schema
+-- Apply locally:  npm run db:migrate:local
+-- Apply remotely: npm run db:migrate:remote
 
 CREATE TABLE IF NOT EXISTS dogs (
   id TEXT PRIMARY KEY,
@@ -11,20 +12,20 @@ CREATE TABLE IF NOT EXISTS dogs (
   breed TEXT NOT NULL DEFAULT 'Mixed Breed',
   location TEXT NOT NULL DEFAULT 'Los Angeles, CA',
   location_note TEXT,
-  attributes JSONB NOT NULL DEFAULT '[]'::jsonb,
-  summary_paragraphs JSONB NOT NULL DEFAULT '[]'::jsonb,
-  full_bio_paragraphs JSONB NOT NULL DEFAULT '[]'::jsonb,
+  attributes TEXT NOT NULL DEFAULT '[]',
+  summary_paragraphs TEXT NOT NULL DEFAULT '[]',
+  full_bio_paragraphs TEXT NOT NULL DEFAULT '[]',
   thumbnail TEXT NOT NULL DEFAULT '/images/home-adoptable-mick.webp',
-  gallery JSONB NOT NULL DEFAULT '[]'::jsonb,
+  gallery TEXT NOT NULL DEFAULT '[]',
   stage TEXT NOT NULL DEFAULT 'Intake',
   intake_date TEXT NOT NULL,
   source TEXT NOT NULL DEFAULT 'City Shelter',
   foster_contact_id TEXT,
   adopter_contact_id TEXT,
-  show_on_website BOOLEAN NOT NULL DEFAULT FALSE,
-  medical JSONB NOT NULL DEFAULT '{}'::jsonb,
+  show_on_website INTEGER NOT NULL DEFAULT 0,
+  medical TEXT NOT NULL DEFAULT '{}',
   notes TEXT NOT NULL DEFAULT '',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS contacts (
@@ -34,12 +35,12 @@ CREATE TABLE IF NOT EXISTS contacts (
   email TEXT NOT NULL,
   phone TEXT NOT NULL DEFAULT '',
   city TEXT NOT NULL DEFAULT 'Los Angeles, CA',
-  roles JSONB NOT NULL DEFAULT '[]'::jsonb,
+  roles TEXT NOT NULL DEFAULT '[]',
   housing TEXT NOT NULL DEFAULT 'Unknown',
-  landlord_consent BOOLEAN NOT NULL DEFAULT FALSE,
-  age_verified_21 BOOLEAN NOT NULL DEFAULT FALSE,
-  age_verified_25 BOOLEAN NOT NULL DEFAULT FALSE,
-  background_check BOOLEAN NOT NULL DEFAULT FALSE,
+  landlord_consent INTEGER NOT NULL DEFAULT 0,
+  age_verified_21 INTEGER NOT NULL DEFAULT 0,
+  age_verified_25 INTEGER NOT NULL DEFAULT 0,
+  background_check INTEGER NOT NULL DEFAULT 0,
   volunteer_area TEXT,
   created_at TEXT NOT NULL
 );
@@ -66,22 +67,22 @@ CREATE TABLE IF NOT EXISTS applications (
   assigned_to TEXT NOT NULL DEFAULT 'Rescue Care Coordinator',
   reviewer_notes TEXT NOT NULL DEFAULT '',
   housing TEXT,
-  landlord_consent BOOLEAN,
-  documents JSONB
+  landlord_consent INTEGER,
+  documents TEXT
 );
 
 CREATE TABLE IF NOT EXISTS donations (
   id TEXT PRIMARY KEY,
   donor_name TEXT NOT NULL,
   email TEXT NOT NULL,
-  amount NUMERIC(10, 2) NOT NULL CHECK (amount > 0),
+  amount REAL NOT NULL CHECK (amount > 0),
   frequency TEXT NOT NULL DEFAULT 'One-time',
   method TEXT NOT NULL DEFAULT 'Donorbox',
   date TEXT NOT NULL,
   honoree TEXT,
   comment TEXT,
   stewardship_status TEXT NOT NULL DEFAULT 'Pending Letter',
-  tax_receipt_sent BOOLEAN NOT NULL DEFAULT FALSE,
+  tax_receipt_sent INTEGER NOT NULL DEFAULT 0,
   contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL
 );
 
@@ -92,7 +93,7 @@ CREATE TABLE IF NOT EXISTS expenses (
   category TEXT NOT NULL,
   item TEXT NOT NULL,
   vendor TEXT NOT NULL DEFAULT '',
-  amount NUMERIC(10, 2) NOT NULL CHECK (amount > 0),
+  amount REAL NOT NULL CHECK (amount > 0),
   date TEXT NOT NULL
 );
 
@@ -137,7 +138,7 @@ CREATE TABLE IF NOT EXISTS volunteer_shifts (
   shift_type TEXT NOT NULL CHECK (shift_type IN ('On-Site', 'Remote')),
   capacity INTEGER NOT NULL DEFAULT 10,
   sort_order INTEGER NOT NULL DEFAULT 0,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS volunteer_rsvps (
@@ -146,7 +147,7 @@ CREATE TABLE IF NOT EXISTS volunteer_rsvps (
   client_key TEXT NOT NULL,
   volunteer_name TEXT,
   volunteer_email TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (shift_id, client_key)
 );
 
@@ -158,9 +159,9 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL CHECK (role IN ('admin', 'coordinator', 'volunteer', 'foster', 'pet_parent')),
   phone TEXT NOT NULL DEFAULT '',
   city TEXT NOT NULL DEFAULT 'Los Angeles, CA',
-  is_active BOOLEAN NOT NULL DEFAULT TRUE,
-  last_login_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  is_active INTEGER NOT NULL DEFAULT 1,
+  last_login_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS workflow_templates (
@@ -169,10 +170,10 @@ CREATE TABLE IF NOT EXISTS workflow_templates (
   title TEXT NOT NULL,
   category TEXT NOT NULL CHECK (category IN ('adoption', 'fundraising', 'foster', 'intake', 'volunteer', 'pass_stay', 'custom')),
   summary TEXT NOT NULL DEFAULT '',
-  audience_roles JSONB NOT NULL DEFAULT '[]'::jsonb,
-  steps JSONB NOT NULL DEFAULT '[]'::jsonb,
-  is_system BOOLEAN NOT NULL DEFAULT FALSE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  audience_roles TEXT NOT NULL DEFAULT '[]',
+  steps TEXT NOT NULL DEFAULT '[]',
+  is_system INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS workflow_runs (
@@ -186,10 +187,10 @@ CREATE TABLE IF NOT EXISTS workflow_runs (
   owner_email TEXT,
   linked_entity_type TEXT,
   linked_entity_label TEXT,
-  visibility_roles JSONB NOT NULL DEFAULT '[]'::jsonb,
-  steps JSONB NOT NULL DEFAULT '[]'::jsonb,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  visibility_roles TEXT NOT NULL DEFAULT '[]',
+  steps TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS chat_channels (
@@ -197,10 +198,10 @@ CREATE TABLE IF NOT EXISTS chat_channels (
   slug TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
-  allowed_roles JSONB NOT NULL DEFAULT '[]'::jsonb,
-  is_system BOOLEAN NOT NULL DEFAULT FALSE,
+  allowed_roles TEXT NOT NULL DEFAULT '[]',
+  is_system INTEGER NOT NULL DEFAULT 0,
   created_by TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS chat_messages (
@@ -210,14 +211,17 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   author_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
   author_name TEXT NOT NULL,
   author_role TEXT NOT NULL,
-  is_bot BOOLEAN NOT NULL DEFAULT FALSE,
+  is_bot INTEGER NOT NULL DEFAULT 0,
   body TEXT NOT NULL,
   linked_entity_type TEXT,
   linked_entity_id TEXT,
   linked_entity_label TEXT,
   linked_url TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_chat_messages_channel_created
   ON chat_messages (channel_id, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_applications_email ON applications (email);
+CREATE INDEX IF NOT EXISTS idx_donations_email ON donations (email);
+CREATE INDEX IF NOT EXISTS idx_dogs_show_on_website ON dogs (show_on_website);

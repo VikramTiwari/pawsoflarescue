@@ -52,7 +52,7 @@ test.describe('Rescue CRM & Live Website Sync', () => {
 
     await expect(page.getByRole('link', { name: 'BOWIE' })).toBeVisible();
 
-    // Reload verifies PostgreSQL persistence
+    // Reload verifies D1 persistence
     await page.reload();
     await expect(page.getByRole('link', { name: 'BOWIE' })).toBeVisible();
 
@@ -104,7 +104,7 @@ test.describe('Rescue CRM & Live Website Sync', () => {
     await page.getByRole('button', { name: 'SUBMIT' }).click();
     await expect(page.getByRole('status')).toContainText('Thanks for submitting!');
 
-    // Verify all 3 appear inside CRM backed by PostgreSQL
+    // Verify all 3 appear inside CRM backed by Cloudflare D1
     await page.goto('/crm/applications');
     await loginToCrm(page);
     await expect(page.getByText(/ElenaSync Tester/).first()).toBeVisible();
@@ -167,9 +167,9 @@ test.describe('Rescue CRM & Live Website Sync', () => {
       .click();
     await expect(page.getByText('3 days to decompress')).toBeVisible();
 
-    // Settings reports PostgreSQL backend & resets demo data cleanly
+    // Settings reports Cloudflare D1 backend & resets demo data cleanly
     await page.goto('/crm/settings');
-    await expect(page.getByText(/PostgreSQL/i)).toBeVisible();
+    await expect(page.getByText(/Cloudflare D1/i)).toBeVisible();
     await page.getByRole('button', { name: 'Reset Demo Data' }).click();
     await expect(page.getByRole('status')).toContainText('Reset CRM');
   });

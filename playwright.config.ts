@@ -51,9 +51,9 @@ export default defineConfig({
   ],
   webServer: {
     command:
-      'SERVE_STATIC=1 PGLITE_DATA_DIR=memory:// CRM_ADMIN_PASSWORD=paws-admin-dev API_WRITE_RATE_LIMIT=500 AUTH_RATE_LIMIT=200 PUBLIC_INTAKE_RATE_LIMIT=300 PORT=4591 npx tsx server/index.ts',
+      'rm -rf .wrangler/test-state && CI=true npx wrangler d1 migrations apply paws-of-la-db --local --persist-to .wrangler/test-state && npx wrangler dev --local --persist-to .wrangler/test-state --ip 127.0.0.1 --port 4591 --var ALLOW_DEMO_ACCOUNTS:1 --var CRM_ADMIN_PASSWORD:paws-admin-dev',
     url: 'http://127.0.0.1:4591/api/health',
     reuseExistingServer: false,
-    timeout: 45_000,
+    timeout: 60_000,
   },
 });

@@ -9,25 +9,7 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: paws
-          POSTGRES_PASSWORD: paws_ci_password
-          POSTGRES_DB: paws_crm
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     env:
-      DATABASE_URL: postgresql://paws:paws_ci_password@localhost:5432/paws_crm
-      CRM_ADMIN_PASSWORD: paws-admin-dev
-      SESSION_SECRET: ci-session-secret-not-for-prod
       CI: 'true'
 
     steps:
@@ -42,6 +24,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run typecheck
       - run: npm run build
+      - run: npx wrangler deploy --dry-run
       - run: npx playwright test
 
       - uses: actions/upload-artifact@v4

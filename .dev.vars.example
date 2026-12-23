@@ -1,0 +1,10 @@
+# Copy to .dev.vars for local Wrangler dev (never commit real secrets).
+# For production, upload via: npx wrangler secret put <NAME> --name paws-of-la-rescue
+
+CRM_ADMIN_EMAIL=staff@pawsoflarescue.org
+CRM_ADMIN_PASSWORD=change-me-strong-password
+SESSION_SECRET=change-me-64-char-random-hex
+DONORBOX_WEBHOOK_SECRET=
+ALLOWED_ORIGINS=https://www.pawsoflarescue.org
+PUBLIC_SITE_URL=https://www.pawsoflarescue.org
+ALLOW_DEMO_ACCOUNTS=1

@@ -1,0 +1,364 @@
+import { Hono } from 'hono';
+import { cors } from 'hono/cors';
+import { secureHeaders } from 'hono/secure-headers';
+import { logActivity, mapApplication, mapDog, mapDonation, mapMessage, todayIso, uid } from './db';
+import type { AppEnv } from './env';
+import { buildPetFeedJson, buildPetFeedXml, verifyDonorboxSignature } from './exports';
+import { chatRoutes } from './routesChat';
+import { crmRoutes } from './routesCrm';
+import { usersRoutes } from './routesUsers';
+import { workflowsRoutes } from './routesWorkflows';
+import { ensureSeeded } from './seed';
+import {
+  createApplicationSchema,
+  createDonationSchema,
+  createMessageSchema,
+  formatZodError,
+  volunteerRsvpSchema,
+} from './validation';
+
+const app = new Hono<AppEnv>();
+
+// Security headers (equivalent to helmet)
+app.use(
+  '/api/*',
+  secureHeaders({
+    contentSecurityPolicy: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://donorbox.org'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      mediaSrc: ["'self'", 'https://video.wixstatic.com', 'https:'],
+      connectSrc: ["'self'", 'https:'],
+      frameSrc: ["'self'", 'https://donorbox.org'],
+    },
+    crossOriginEmbedderPolicy: false,
+  })
+);
+
+// Tightened CORS allowlist
+app.use(
+  '/api/*',
+  cors({
+    origin: (origin, c) => {
+      if (!origin) return origin;
+      const raw = c.env.ALLOWED_ORIGINS?.trim();
+      if (!raw) return origin;
+      const allowed = raw.split(',').map((s: string) => s.trim()).filter(Boolean);
+      return allowed.includes(origin) ? origin : null;
+    },
+    credentials: true,
+  })
+);
+
+// Ensure D1 schema has initial seed data on first request per isolate
+app.use('/api/*', async (c, next) => {
+  await ensureSeeded(c.env);
+  await next();
+});
+
+// Stream uploaded dog photos from Cloudflare R2
+app.get('/uploads/:key', async (c) => {
+  const key = c.req.param('key');
+  if (!key || key.includes('..') || key.includes('/')) {
+    return c.json({ error: 'Invalid file key.' }, 400);
+  }
+  const obj = await c.env.UPLOADS.get(key);
+  if (!obj) return c.text('Not found', 404);
+  const headers = new Headers();
+  obj.writeHttpMetadata(headers);
+  headers.set('etag', obj.httpEtag);
+  headers.set('Cache-Control', 'public, max-age=604800');
+  return new Response(obj.body, { headers });
+});
+
+// Health
+app.get('/api/health', async (c) => {
+  const cnt = await c.env.DB.prepare('SELECT COUNT(*) AS count FROM dogs').first<{
+    count: number;
+  }>();
+  return c.json({ ok: true, db: 'd1', storage: 'r2', dogsCount: cnt?.count ?? 0 });
+});
+
+// Public adoptable dogs
+app.get('/api/public/dogs', async (c) => {
+  const { results } = await c.env.DB.prepare(
+    'SELECT * FROM dogs WHERE show_on_website = 1 ORDER BY created_at DESC, id ASC'
+  ).all<Record<string, unknown>>();
+  return c.json(results.map(mapDog));
+});
+
+// Public syndication feeds (Petfinder / Adopt-a-Pet)
+app.get('/api/public/feed.json', async (c) => {
+  const { results } = await c.env.DB.prepare(
+    'SELECT * FROM dogs WHERE show_on_website = 1 ORDER BY created_at DESC, id ASC'
+  ).all<Record<string, unknown>>();
+  const baseUrl = c.env.PUBLIC_SITE_URL?.replace(/\/$/, '') || new URL(c.req.url).origin;
+  return c.json(buildPetFeedJson(results.map(mapDog), baseUrl));
+});
+
+app.get('/api/public/feed.xml', async (c) => {
+  const { results } = await c.env.DB.prepare(
+    'SELECT * FROM dogs WHERE show_on_website = 1 ORDER BY created_at DESC, id ASC'
+  ).all<Record<string, unknown>>();
+  const baseUrl = c.env.PUBLIC_SITE_URL?.replace(/\/$/, '') || new URL(c.req.url).origin;
+  return new Response(buildPetFeedXml(results.map(mapDog), baseUrl), {
+    headers: { 'Content-Type': 'application/xml; charset=utf-8' },
+  });
+});
+
+// Public intake endpoints (honeypot `website` silently dropped)
+app.post('/api/public/applications', async (c) => {
+  const parsed = createApplicationSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: formatZodError(parsed.error) }, 400);
+  const b = parsed.data;
+  if (b.website && b.website.trim().length > 0) return c.json({ ok: true, ignored: true }, 201);
+
+  const id = b.id || uid('app');
+  await c.env.DB.prepare(
+    `INSERT INTO applications (
+      id, type, status, applicant_name, email, phone, city, dog_name,
+      summary, submitted_at, assigned_to, reviewer_notes, housing, landlord_consent, documents
+    ) VALUES (?,?,'New',?,?,?,?,?,?,?,'Rescue Care Coordinator','',?,?,?)`
+  )
+    .bind(
+      id,
+      b.type ?? 'Adoption',
+      b.applicantName,
+      b.email,
+      b.phone ?? '',
+      b.city ?? 'Los Angeles, CA',
+      b.dogName ?? null,
+      b.summary ?? '',
+      todayIso(),
+      b.housing ?? null,
+      typeof b.landlordConsent === 'boolean' ? (b.landlordConsent ? 1 : 0) : null,
+      b.documents ? JSON.stringify(b.documents) : null
+    )
+    .run();
+  await logActivity(c.env.DB, 'application', `New public ${b.type ?? 'Adoption'} submission from ${b.applicantName}.`);
+  const row = await c.env.DB.prepare('SELECT * FROM applications WHERE id = ?')
+    .bind(id)
+    .first<Record<string, unknown>>();
+  return c.json(mapApplication(row!), 201);
+});
+
+app.post('/api/public/donations', async (c) => {
+  const parsed = createDonationSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: formatZodError(parsed.error) }, 400);
+  const b = parsed.data;
+  if (b.website && b.website.trim().length > 0) return c.json({ ok: true, ignored: true }, 201);
+
+  const id = b.id || uid('don');
+  await c.env.DB.prepare(
+    `INSERT INTO donations (
+      id, donor_name, email, amount, frequency, method, date, honoree, comment,
+      stewardship_status, tax_receipt_sent
+    ) VALUES (?,?,?,?,?,?,?,?,?,'Pending Letter',0)`
+  )
+    .bind(
+      id,
+      b.donorName,
+      b.email ?? 'donor@example.com',
+      b.amount,
+      b.frequency ?? 'One-time',
+      b.method ?? 'Donorbox',
+      b.date ?? todayIso(),
+      b.honoree ?? null,
+      b.comment ?? null
+    )
+    .run();
+  await logActivity(c.env.DB, 'donation', `New public $${b.amount} gift from ${b.donorName}.`);
+  const row = await c.env.DB.prepare('SELECT * FROM donations WHERE id = ?')
+    .bind(id)
+    .first<Record<string, unknown>>();
+  return c.json(mapDonation(row!), 201);
+});
+
+app.post('/api/public/messages', async (c) => {
+  const parsed = createMessageSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: formatZodError(parsed.error) }, 400);
+  const b = parsed.data;
+  if (b.website && b.website.trim().length > 0) return c.json({ ok: true, ignored: true }, 201);
+
+  const id = b.id || uid('msg');
+  const source = b.source ?? 'Contact Form';
+  const name = b.name || 'Supporter';
+  await c.env.DB.prepare(
+    "INSERT INTO messages (id, source, name, email, phone, subject, body, date, status, birthday) VALUES (?,?,?,?,?,?,?,?,'Open',?)"
+  )
+    .bind(id, source, name, b.email, b.phone ?? null, b.subject ?? 'Website Inquiry', b.body ?? '', todayIso(), b.birthday ?? null)
+    .run();
+
+  if (source === 'Birthday Pledge' && b.birthday) {
+    await c.env.DB.prepare(
+      "INSERT INTO tasks (id, title, assignee, due_date, priority, status, related_type, related_label) VALUES (?,?,'Stewardship Coordinator',?,'Normal','Open','Donation','Birthday Pledge')"
+    )
+      .bind(uid('tsk'), `Send birthday fundraiser reminder to ${name}`, b.birthday)
+      .run();
+  }
+  await logActivity(c.env.DB, 'inbox', `New ${source} entry from ${name}.`);
+  const row = await c.env.DB.prepare('SELECT * FROM messages WHERE id = ?')
+    .bind(id)
+    .first<Record<string, unknown>>();
+  return c.json(mapMessage(row!), 201);
+});
+
+// Public volunteer shifts & RSVPs
+app.get('/api/public/volunteer-shifts', async (c) => {
+  const clientKey = c.req.query('clientKey') ?? '';
+  const [shiftsR, rsvpsR] = await Promise.all([
+    c.env.DB.prepare('SELECT * FROM volunteer_shifts ORDER BY sort_order ASC, created_at ASC').all<
+      Record<string, unknown>
+    >(),
+    c.env.DB.prepare('SELECT shift_id, client_key FROM volunteer_rsvps').all<Record<string, unknown>>(),
+  ]);
+  const counts = new Map<string, number>();
+  const mine = new Set<string>();
+  for (const r of rsvpsR.results) {
+    const sid = String(r.shift_id);
+    counts.set(sid, (counts.get(sid) ?? 0) + 1);
+    if (clientKey && String(r.client_key) === clientKey) mine.add(sid);
+  }
+  return c.json(
+    shiftsR.results.map((s) => {
+      const id = String(s.id);
+      return {
+        id,
+        date: String(s.date_label),
+        time: String(s.time_label),
+        title: String(s.title),
+        location: String(s.location),
+        type: s.shift_type,
+        capacity: Number(s.capacity ?? 10),
+        rsvpCount: counts.get(id) ?? 0,
+        rsvped: mine.has(id),
+      };
+    })
+  );
+});
+
+app.post('/api/public/volunteer-shifts/:id/rsvp', async (c) => {
+  const shiftId = c.req.param('id');
+  const parsed = volunteerRsvpSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: formatZodError(parsed.error) }, 400);
+  const shift = await c.env.DB.prepare('SELECT id, title FROM volunteer_shifts WHERE id = ?')
+    .bind(shiftId)
+    .first<{ id: string; title: string }>();
+  if (!shift) return c.json({ error: 'Shift not found.' }, 404);
+
+  const b = parsed.data;
+  await c.env.DB.prepare(
+    `INSERT INTO volunteer_rsvps (id, shift_id, client_key, volunteer_name, volunteer_email)
+     VALUES (?,?,?,?,?)
+     ON CONFLICT (shift_id, client_key)
+     DO UPDATE SET volunteer_name = COALESCE(excluded.volunteer_name, volunteer_rsvps.volunteer_name),
+                   volunteer_email = COALESCE(excluded.volunteer_email, volunteer_rsvps.volunteer_email)`
+  )
+    .bind(uid('rsvp'), shiftId, b.clientKey, b.name || null, b.email || null)
+    .run();
+
+  const cnt = await c.env.DB.prepare(
+    'SELECT COUNT(*) AS count FROM volunteer_rsvps WHERE shift_id = ?'
+  )
+    .bind(shiftId)
+    .first<{ count: number }>();
+  await logActivity(c.env.DB, 'task', `Volunteer RSVP for "${shift.title}"${b.name ? ` (${b.name})` : ''}.`);
+  return c.json({ shiftId, rsvped: true, rsvpCount: cnt?.count ?? 1 }, 201);
+});
+
+app.delete('/api/public/volunteer-shifts/:id/rsvp', async (c) => {
+  const shiftId = c.req.param('id');
+  const body = (await c.req.json().catch(() => ({}))) as { clientKey?: string };
+  const clientKey = c.req.query('clientKey') || body.clientKey || '';
+  if (!clientKey) return c.json({ error: 'clientKey is required.' }, 400);
+
+  await c.env.DB.prepare('DELETE FROM volunteer_rsvps WHERE shift_id = ? AND client_key = ?')
+    .bind(shiftId, clientKey)
+    .run();
+  const cnt = await c.env.DB.prepare(
+    'SELECT COUNT(*) AS count FROM volunteer_rsvps WHERE shift_id = ?'
+  )
+    .bind(shiftId)
+    .first<{ count: number }>();
+  return c.json({ shiftId, rsvped: false, rsvpCount: cnt?.count ?? 0 });
+});
+
+// Donorbox webhook (idempotent + optional Web Crypto HMAC-SHA256)
+app.post('/api/webhooks/donorbox', async (c) => {
+  const rawBody = await c.req.text();
+  const secret = c.env.DONORBOX_WEBHOOK_SECRET?.trim();
+  if (secret) {
+    const sig = c.req.header('x-donorbox-signature') || c.req.header('donorbox-signature');
+    if (!(await verifyDonorboxSignature(rawBody, sig, secret))) {
+      return c.json({ error: 'Invalid webhook signature.' }, 401);
+    }
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawBody || '{}');
+  } catch {
+    return c.json({ error: 'Invalid JSON body.' }, 400);
+  }
+  const events = Array.isArray(parsed) ? parsed : [parsed];
+  let inserted = 0;
+  for (const evt of events) {
+    const payload = (evt && typeof evt === 'object' ? evt : {}) as Record<string, unknown>;
+    const externalId = String(payload.id ?? payload.donation_id ?? '').trim();
+    const amount = Number(payload.amount ?? payload.donation_amount ?? 0);
+    if (!externalId || !Number.isFinite(amount) || amount <= 0) continue;
+    const donorObj =
+      payload.donor && typeof payload.donor === 'object'
+        ? (payload.donor as Record<string, unknown>)
+        : {};
+    const donorName =
+      String(
+        payload.donor_name ??
+          `${String(donorObj.first_name ?? '')} ${String(donorObj.last_name ?? '')}`.trim()
+      ).trim() || 'Donorbox Supporter';
+    const email = String(donorObj.email ?? payload.email ?? 'donor@example.com').trim();
+    const freqRaw = String(payload.donation_type ?? payload.frequency ?? 'one_time').toLowerCase();
+    const frequency = freqRaw.includes('month')
+      ? 'Monthly'
+      : freqRaw.includes('quarter')
+      ? 'Quarterly'
+      : 'One-time';
+    const date = String(payload.donation_date ?? todayIso()).slice(0, 10);
+    const comment = payload.comment ? String(payload.comment) : null;
+    const id = `donorbox-${externalId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
+    const res = await c.env.DB.prepare(
+      `INSERT OR IGNORE INTO donations (
+        id, donor_name, email, amount, frequency, method, date, comment,
+        stewardship_status, tax_receipt_sent
+      ) VALUES (?,?,?,?,?, 'Donorbox', ?, ?, 'Pending Letter', 0)`
+    )
+      .bind(id, donorName, email, amount, frequency, date, comment)
+      .run();
+    if ((res.meta.changes ?? 0) > 0) {
+      inserted += 1;
+      await logActivity(c.env.DB, 'donation', `Synced Donorbox gift $${amount} from ${donorName}.`);
+    }
+  }
+  return c.json({ ok: true, inserted });
+});
+
+// Mount feature routers
+app.route('/', usersRoutes);
+app.route('/', workflowsRoutes);
+app.route('/', chatRoutes);
+app.route('/', crmRoutes);
+
+// Unknown API routes return JSON 404
+app.all('/api/*', (c) => c.json({ error: 'API endpoint not found.' }, 404));
+
+// Everything else falls through to Workers Static Assets (SPA fallback handles client routes)
+app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw));
+
+app.onError((err, c) => {
+  console.error(JSON.stringify({ level: 'error', msg: err.message, path: c.req.path }));
+  return c.json({ error: 'Internal server error.' }, 500);
+});
+
+export default app;

@@ -129,7 +129,9 @@ export function TeamChatPage() {
     if (!activeChannelId) return;
     void loadMessages(activeChannelId, search);
     const timer = window.setInterval(() => {
-      if (!search.trim()) void loadMessages(activeChannelId);
+      if (!search.trim() && document.visibilityState === 'visible') {
+        void loadMessages(activeChannelId);
+      }
     }, 5000);
     return () => window.clearInterval(timer);
   }, [activeChannelId, search]);

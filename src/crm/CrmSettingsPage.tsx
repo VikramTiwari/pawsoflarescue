@@ -31,13 +31,11 @@ export function CrmSettingsPage() {
         <p className="text-[14px] text-[#666666]">
           Connected storage:{' '}
           <strong className="text-[#5a2d54] uppercase">
-            {backendMode === 'postgres'
-              ? 'PostgreSQL (DATABASE_URL)'
-              : backendMode === 'pglite'
-              ? 'Embedded PostgreSQL (PGlite)'
+            {backendMode === 'd1'
+              ? 'Cloudflare D1 (SQLite) + R2 Storage'
               : 'Browser localStorage (offline fallback)'}
           </strong>
-          . Export JSON anytime to back up or migrate to Neon, Supabase, or Railway Postgres.
+          . Export JSON anytime to back up or migrate rescue records.
         </p>
       </div>
 
