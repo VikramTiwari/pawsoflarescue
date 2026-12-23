@@ -1,12 +1,15 @@
 import { test, expect, type Page } from '@playwright/test';
 
 async function loginToCrm(page: Page) {
-  await expect(page.getByText('Loading Staff CRM...')).toBeHidden();
   const loginHeading = page.getByRole('heading', { name: 'Paws of L.A. Staff CRM' });
+  const crmReady = page
+    .getByRole('navigation', { name: 'CRM navigation' })
+    .or(page.getByRole('button', { name: 'Open CRM menu' }));
+  await expect(loginHeading.or(crmReady)).toBeVisible();
   if (await loginHeading.isVisible()) {
     await page.getByLabel('Password').fill('paws-admin-dev');
     await page.getByRole('button', { name: 'Sign In to CRM' }).click();
-    await expect(loginHeading).toBeHidden();
+    await expect(crmReady).toBeVisible();
   }
 }
 
@@ -189,6 +192,21 @@ test.describe('Rescue CRM & Live Website Sync', () => {
     await page.getByRole('button', { name: 'Add Task' }).click();
     await expect(page.getByRole('alert')).toContainText('Database write failed.');
     await expect(page.getByText('Should roll back on error')).toBeHidden();
+  });
+
+  test('Cmd+K global quick search jumps directly to matching dog record', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Desktop keyboard shortcut');
+    await page.goto('/crm');
+    await loginToCrm(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    const dlg = page.getByRole('dialog', { name: 'Quick search CRM' });
+    await expect(dlg).toBeVisible();
+    await dlg.getByLabel('Search CRM records').fill('MICK JAGGER');
+    await dlg.getByRole('button', { name: /MICK JAGGER/i }).click();
+    await expect(page).toHaveURL(/\/crm\/dogs\/dog-mick-jagger$/);
   });
 
   test('mobile CRM menu drawer opens and navigates cleanly', async ({ page, isMobile }) => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -13,14 +13,28 @@ import {
   ExternalLink,
   LogOut,
   Menu,
+  Search,
   X,
 } from 'lucide-react';
+import { CrmCommandSearch } from './CrmCommandSearch';
 import { CrmLoginPage } from './CrmLoginPage';
 import { useCrm } from './store';
 
 export function CrmLayout() {
   const { state, authUser, authChecked, logout } = useCrm();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   if (!authChecked) {
     return (
@@ -96,6 +110,17 @@ export function CrmLayout() {
           <p className="text-[12px] text-[#bbe8eb] font-display tracking-[0.08em] uppercase mt-0.5">
             Rescue CRM
           </p>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="mt-3 w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-[7px] bg-white/10 hover:bg-white/20 text-[12px] text-white/90 font-display cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Search className="w-3.5 h-3.5" />
+              Quick Search
+            </span>
+            <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-white/15">⌘K</kbd>
+          </button>
         </div>
         {renderLinks()}
         <div className="p-4 border-t border-white/15 space-y-2">
@@ -189,6 +214,7 @@ export function CrmLayout() {
           <Outlet />
         </main>
       </div>
+      <CrmCommandSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );
 }

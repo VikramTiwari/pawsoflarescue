@@ -16,7 +16,7 @@ interface CrmShift {
 }
 
 export function CrmTasksPage() {
-  const { state, addTask, setTaskStatus, showToast } = useCrm();
+  const { state, addTask, setTaskStatus, deleteTask, showToast } = useCrm();
   const [filter, setFilter] = useState<'All' | 'Open' | 'Urgent' | 'Done'>('All');
   const [shifts, setShifts] = useState<CrmShift[]>([]);
   const [draft, setDraft] = useState({
@@ -183,17 +183,27 @@ export function CrmTasksPage() {
                 </p>
               </div>
             </div>
-            <span
-              className={`text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full ${
-                t.priority === 'Urgent'
-                  ? 'bg-[#fee4e2] text-[#b42318]'
-                  : t.priority === 'High'
-                  ? 'bg-[#ffcd9b] text-[#1a1a1a]'
-                  : 'bg-[#f3edf2] text-[#5a2d54]'
-              }`}
-            >
-              {t.priority}
-            </span>
+            <div className="flex items-center gap-2">
+              <span
+                className={`text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full ${
+                  t.priority === 'Urgent'
+                    ? 'bg-[#fee4e2] text-[#b42318]'
+                    : t.priority === 'High'
+                    ? 'bg-[#ffcd9b] text-[#1a1a1a]'
+                    : 'bg-[#f3edf2] text-[#5a2d54]'
+                }`}
+              >
+                {t.priority}
+              </span>
+              <button
+                type="button"
+                aria-label={`Delete task ${t.title}`}
+                onClick={() => deleteTask(t.id)}
+                className="p-1.5 text-[#888] hover:text-[#b42318] rounded cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         ))}
       </div>

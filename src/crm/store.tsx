@@ -91,19 +91,27 @@ interface CrmContextValue {
   updateDog: (id: string, patch: Partial<CrmDog>) => void;
   moveDogStage: (id: string, stage: DogStage) => void;
   deleteDog: (id: string) => void;
+  uploadDogPhoto: (dogId: string, file: File, setAsCover?: boolean) => Promise<void>;
+  removeDogPhoto: (dogId: string, url: string) => Promise<void>;
   addContact: (
     contact: Omit<CrmContact, 'id' | 'createdAt' | 'notes'> & { initialNote?: string }
   ) => CrmContact;
+  updateContact: (id: string, patch: Partial<CrmContact>) => void;
+  deleteContact: (id: string) => void;
   addContactNote: (contactId: string, text: string) => void;
   addApplication: (app: Omit<CrmApplication, 'id' | 'submittedAt'>) => CrmApplication;
   updateApplication: (id: string, patch: Partial<CrmApplication>) => void;
+  deleteApplication: (id: string) => void;
   setApplicationStatus: (id: string, status: ApplicationStatus) => void;
   approveApplication: (id: string) => void;
   addDonation: (donation: Omit<CrmDonation, 'id' | 'date'> & { date?: string }) => CrmDonation;
   updateDonationStewardship: (id: string, status: StewardshipStatus, receiptSent?: boolean) => void;
   addExpense: (expense: Omit<CrmExpense, 'id'>) => void;
+  updateExpense: (id: string, patch: Partial<CrmExpense>) => void;
+  deleteExpense: (id: string) => void;
   addTask: (task: Omit<CrmTask, 'id'>) => void;
   setTaskStatus: (id: string, status: TaskStatus) => void;
+  deleteTask: (id: string) => void;
   addMessage: (msg: Omit<CrmMessage, 'id' | 'date' | 'status'>) => void;
   resolveMessage: (id: string, answer?: string) => void;
   exportJson: () => string;
@@ -350,6 +358,43 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         'Could not delete dog'
       );
     },
+    async uploadDogPhoto(dogId, file, setAsCover) {
+      const form = new FormData();
+      form.append('photo', file);
+      const query = setAsCover ? '?cover=1' : '';
+      try {
+        const res = await fetch(`/api/crm/dogs/${encodeURIComponent(dogId)}/photos${query}`, {
+          method: 'POST',
+          body: form,
+        });
+        const body = (await res.json().catch(() => null)) as (CrmDog & { error?: string }) | null;
+        if (!res.ok || !body) {
+          showToast('error', body?.error ?? 'Could not upload photo.');
+          return;
+        }
+        setState((prev) => ({
+          ...prev,
+          dogs: prev.dogs.map((d) => (d.id === dogId ? body : d)),
+        }));
+        showToast('success', 'Photo uploaded and optimized as WebP.');
+      } catch {
+        showToast('error', 'Network error uploading photo.');
+      }
+    },
+    async removeDogPhoto(dogId, url) {
+      const res = await apiRequest<CrmDog>(`/api/crm/dogs/${encodeURIComponent(dogId)}/photos`, {
+        method: 'DELETE',
+        body: JSON.stringify({ url }),
+      });
+      if (!res.ok) {
+        showToast('error', `Could not remove photo: ${res.error}`);
+        return;
+      }
+      setState((prev) => ({
+        ...prev,
+        dogs: prev.dogs.map((d) => (d.id === dogId ? res.data : d)),
+      }));
+    },
     addContact({ initialNote, ...input }) {
       const id = uid('cnt');
       const createdAt = todayIso();
@@ -374,6 +419,35 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         'Could not save contact'
       );
       return contact;
+    },
+    updateContact(id, patch) {
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          contacts: prev.contacts.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+          activities: pushActivity(prev, 'contact', `Updated contact record.`),
+        }),
+        `/api/crm/contacts/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: JSON.stringify(patch) },
+        'Could not update contact'
+      );
+    },
+    deleteContact(id) {
+      runOptimistic(
+        (prev) => {
+          const target = prev.contacts.find((c) => c.id === id);
+          return {
+            ...prev,
+            contacts: prev.contacts.filter((c) => c.id !== id),
+            activities: target
+              ? pushActivity(prev, 'contact', `Removed contact ${target.firstName} ${target.lastName}.`)
+              : prev.activities,
+          };
+        },
+        `/api/crm/contacts/${encodeURIComponent(id)}`,
+        { method: 'DELETE' },
+        'Could not delete contact'
+      );
     },
     addContactNote(contactId, text) {
       const clean = text.trim();
@@ -421,6 +495,17 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         `/api/crm/applications/${encodeURIComponent(id)}`,
         { method: 'PATCH', body: JSON.stringify(patch) },
         'Could not update application'
+      );
+    },
+    deleteApplication(id) {
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          applications: prev.applications.filter((a) => a.id !== id),
+        }),
+        `/api/crm/applications/${encodeURIComponent(id)}`,
+        { method: 'DELETE' },
+        'Could not delete application'
       );
     },
     setApplicationStatus(id, status) {
@@ -563,6 +648,28 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         'Could not save expense'
       );
     },
+    updateExpense(id, patch) {
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          expenses: prev.expenses.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+        }),
+        `/api/crm/expenses/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: JSON.stringify(patch) },
+        'Could not update expense'
+      );
+    },
+    deleteExpense(id) {
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          expenses: prev.expenses.filter((e) => e.id !== id),
+        }),
+        `/api/crm/expenses/${encodeURIComponent(id)}`,
+        { method: 'DELETE' },
+        'Could not delete expense'
+      );
+    },
     addTask(input) {
       const id = uid('tsk');
       const task: CrmTask = { ...input, id };
@@ -591,6 +698,17 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         `/api/crm/tasks/${encodeURIComponent(id)}`,
         { method: 'PATCH', body: JSON.stringify({ status }) },
         'Could not update task'
+      );
+    },
+    deleteTask(id) {
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          tasks: prev.tasks.filter((t) => t.id !== id),
+        }),
+        `/api/crm/tasks/${encodeURIComponent(id)}`,
+        { method: 'DELETE' },
+        'Could not delete task'
       );
     },
     addMessage(input) {

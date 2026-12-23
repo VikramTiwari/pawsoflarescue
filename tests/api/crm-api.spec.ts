@@ -307,6 +307,75 @@ test.describe('PostgreSQL CRM REST API', () => {
     expect((await request.delete(`/api/crm/volunteer-shifts/${shift.id}`)).ok()).toBeTruthy();
   });
 
+  test('Dog photo upload converts to WebP and remove deletes cleanly', async ({ request }) => {
+    const createRes = await request.post('/api/crm/dogs', {
+      data: { name: 'PHOTO TEST PUP', stage: 'Intake' },
+    });
+    expect(createRes.status()).toBe(201);
+    const dog = await createRes.json();
+
+    // Minimal valid 1x1 PNG
+    const tinyPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=',
+      'base64'
+    );
+    const upRes = await request.post(`/api/crm/dogs/${dog.id}/photos`, {
+      multipart: {
+        photo: { name: 'pup.png', mimeType: 'image/png', buffer: tinyPng },
+      },
+    });
+    expect(upRes.status()).toBe(201);
+    const updated = await upRes.json();
+    const uploadedUrl = updated.gallery.find((u: string) => u.startsWith('/uploads/'));
+    expect(uploadedUrl).toBeTruthy();
+    expect(uploadedUrl.endsWith('.webp')).toBe(true);
+
+    const imgGet = await request.get(uploadedUrl);
+    expect(imgGet.ok()).toBeTruthy();
+
+    const rmRes = await request.delete(`/api/crm/dogs/${dog.id}/photos`, {
+      data: { url: uploadedUrl },
+    });
+    expect(rmRes.ok()).toBeTruthy();
+    const afterRm = await rmRes.json();
+    expect(afterRm.gallery).not.toContain(uploadedUrl);
+
+    await request.delete(`/api/crm/dogs/${dog.id}`);
+  });
+
+  test('Contacts/expenses/applications edit & delete endpoints work cleanly', async ({
+    request,
+  }) => {
+    const cnt = await (
+      await request.post('/api/crm/contacts', {
+        data: { firstName: 'EditMe', lastName: 'User', email: 'editme@example.com' },
+      })
+    ).json();
+    const patchedCnt = await (
+      await request.patch(`/api/crm/contacts/${cnt.id}`, { data: { city: 'Santa Monica, CA' } })
+    ).json();
+    expect(patchedCnt.city).toBe('Santa Monica, CA');
+    expect((await request.delete(`/api/crm/contacts/${cnt.id}`)).ok()).toBeTruthy();
+
+    const exp = await (
+      await request.post('/api/crm/expenses', {
+        data: { item: 'Crate pad', amount: 30, category: 'SUPPLIES' },
+      })
+    ).json();
+    const patchedExp = await (
+      await request.patch(`/api/crm/expenses/${exp.id}`, { data: { amount: 42 } })
+    ).json();
+    expect(patchedExp.amount).toBe(42);
+    expect((await request.delete(`/api/crm/expenses/${exp.id}`)).ok()).toBeTruthy();
+
+    const app = await (
+      await request.post('/api/crm/applications', {
+        data: { type: 'Foster', applicantName: 'Temp App', email: 'temp@example.com' },
+      })
+    ).json();
+    expect((await request.delete(`/api/crm/applications/${app.id}`)).ok()).toBeTruthy();
+  });
+
   test('Export, invalid import guard, and unknown API 404', async ({ request }) => {
     expect((await request.get('/api/does-not-exist')).status()).toBe(404);
     const exportRes = await request.get('/api/crm/export');

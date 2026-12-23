@@ -1,5 +1,6 @@
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, Trash2 } from 'lucide-react';
+import { ChevronLeft, Trash2, Upload, Star, X } from 'lucide-react';
 import { useCrm } from './store';
 import type { DogStage, MedicalRecord } from './types';
 
@@ -19,7 +20,9 @@ const MED_LABELS: { key: keyof Omit<MedicalRecord, 'microchipNumber'>; label: st
 export function CrmDogDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { state, updateDog, moveDogStage, deleteDog } = useCrm();
+  const { state, updateDog, moveDogStage, deleteDog, uploadDogPhoto, removeDogPhoto } = useCrm();
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const dog = state.dogs.find((d) => d.id === id);
 
   if (!dog) {
@@ -183,6 +186,79 @@ export function CrmDogDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Photo Gallery & Upload */}
+      <section className="bg-white rounded-[12px] p-6 border border-[#e5dfd7] shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display font-bold text-[19px] text-[#5a2d54]">
+              Photos &amp; Gallery ({dog.gallery.length})
+            </h2>
+            <p className="text-[12.5px] text-[#666]">
+              Uploaded photos are automatically resized and saved as WebP.
+            </p>
+          </div>
+          <div>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              aria-label="Upload dog photo"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setUploading(true);
+                await uploadDogPhoto(dog.id, file);
+                setUploading(false);
+                if (fileRef.current) fileRef.current.value = '';
+              }}
+            />
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => fileRef.current?.click()}
+              className="inline-flex items-center gap-1.5 bg-[#5a2d54] hover:bg-[#452040] disabled:opacity-60 text-white text-[13px] font-display font-semibold px-4 py-2 rounded-full cursor-pointer"
+            >
+              <Upload className="w-4 h-4" />
+              {uploading ? 'Uploading...' : 'Upload Photo'}
+            </button>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
+          {dog.gallery.map((url) => {
+            const isCover = dog.thumbnail === url;
+            return (
+              <div
+                key={url}
+                className="relative group rounded-[8px] overflow-hidden border border-[#e5dfd7] bg-[#f8f4ee]"
+              >
+                <img src={url} alt={dog.name} className="w-full h-[110px] object-cover" />
+                <div className="p-1.5 flex items-center justify-between gap-1 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => updateDog(dog.id, { thumbnail: url })}
+                    className={`inline-flex items-center gap-1 cursor-pointer ${
+                      isCover ? 'text-[#5a2d54] font-bold' : 'text-[#666] hover:text-[#5a2d54]'
+                    }`}
+                  >
+                    <Star className={`w-3 h-3 ${isCover ? 'fill-[#5a2d54]' : ''}`} />
+                    {isCover ? 'Cover' : 'Set Cover'}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Remove photo ${url}`}
+                    onClick={() => void removeDogPhoto(dog.id, url)}
+                    className="p-0.5 text-[#888] hover:text-[#b42318] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Medical Checklist + Expenses */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

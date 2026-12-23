@@ -5,6 +5,8 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
+import multer from 'multer';
+import sharp from 'sharp';
 import type { z } from 'zod';
 import { buildSeedState } from '../src/crm/seedData';
 import type { CrmContact, CrmState } from '../src/crm/types';
@@ -40,8 +42,10 @@ import {
   formatZodError,
   importBackupSchema,
   updateApplicationSchema,
+  updateContactSchema,
   updateDogSchema,
   updateDonationSchema,
+  updateExpenseSchema,
   updateMessageSchema,
   updateTaskSchema,
   volunteerRsvpSchema,
@@ -107,8 +111,24 @@ function routeParam(val: string | string[]): string {
   return Array.isArray(val) ? val[0] ?? '' : val;
 }
 
-export function createApp(db: DbClient, options?: { staticDir?: string }) {
+export function createApp(
+  db: DbClient,
+  options?: { staticDir?: string; uploadDir?: string }
+) {
   const app = express();
+  const uploadDir = options?.uploadDir ?? path.join(process.cwd(), 'data', 'uploads');
+  fs.mkdirSync(uploadDir, { recursive: true });
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter(_req, file, cb) {
+      if (/^image\/(jpeg|png|webp|gif)$/i.test(file.mimetype)) {
+        cb(null, true);
+      } else {
+        cb(new Error('Only JPEG, PNG, WebP, or GIF images are allowed.'));
+      }
+    },
+  });
   app.set('trust proxy', 1);
   app.use(
     helmet({
@@ -665,7 +685,7 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
         `UPDATE dogs SET
           name = $2, short_subtitle = $3, age = $4, weight = $5, breed = $6,
           location = $7, stage = $8, foster_contact_id = $9, adopter_contact_id = $10,
-          show_on_website = $11, medical = $12, notes = $13
+          show_on_website = $11, medical = $12, notes = $13, thumbnail = $14, gallery = $15
          WHERE id = $1 RETURNING *`,
         [
           id,
@@ -681,6 +701,8 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
           Boolean(showOnWebsite),
           JSON.stringify(mergedMedical),
           p.notes ?? cur.notes,
+          p.thumbnail ?? cur.thumbnail,
+          JSON.stringify(p.gallery ?? cur.gallery),
         ]
       );
       await logActivity(
@@ -690,6 +712,91 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
           ? `Moved ${cur.name} from ${cur.stage} to ${p.stage}.`
           : `Updated profile for ${String(p.name ?? cur.name)}.`
       );
+      res.json(mapDog(rows[0]));
+    })
+  );
+
+  app.post(
+    '/api/crm/dogs/:id/photos',
+    (req, res, next) => {
+      upload.single('photo')(req, res, (err) => {
+        if (err) {
+          res.status(400).json({ error: err instanceof Error ? err.message : 'Upload failed.' });
+          return;
+        }
+        next();
+      });
+    },
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      if (!req.file) {
+        res.status(400).json({ error: 'Photo file is required.' });
+        return;
+      }
+      const existingR = await db.query('SELECT * FROM dogs WHERE id = $1', [id]);
+      if (existingR.rows.length === 0) {
+        res.status(404).json({ error: 'Dog not found.' });
+        return;
+      }
+      const cur = mapDog(existingR.rows[0]);
+      const safeId = id.replace(/[^a-zA-Z0-9_-]/g, '');
+      const filename = `${safeId}-${Date.now().toString(36)}.webp`;
+      const outPath = path.join(uploadDir, filename);
+      await sharp(req.file.buffer)
+        .rotate()
+        .resize(1400, 1400, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 82 })
+        .toFile(outPath);
+
+      const url = `/uploads/${filename}`;
+      const gallery = [...cur.gallery, url];
+      const setCover = req.query.cover === '1' || !cur.thumbnail;
+      const thumbnail = setCover ? url : cur.thumbnail;
+      const { rows } = await db.query(
+        'UPDATE dogs SET thumbnail = $2, gallery = $3 WHERE id = $1 RETURNING *',
+        [id, thumbnail, JSON.stringify(gallery)]
+      );
+      await logActivity(db, 'dog', `Uploaded photo for ${cur.name}.`);
+      res.status(201).json(mapDog(rows[0]));
+    })
+  );
+
+  app.delete(
+    '/api/crm/dogs/:id/photos',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const url =
+        typeof req.query.url === 'string'
+          ? req.query.url
+          : typeof req.body?.url === 'string'
+          ? req.body.url
+          : '';
+      if (!url) {
+        res.status(400).json({ error: 'Photo url is required.' });
+        return;
+      }
+      const existingR = await db.query('SELECT * FROM dogs WHERE id = $1', [id]);
+      if (existingR.rows.length === 0) {
+        res.status(404).json({ error: 'Dog not found.' });
+        return;
+      }
+      const cur = mapDog(existingR.rows[0]);
+      const gallery = cur.gallery.filter((g) => g !== url);
+      const thumbnail =
+        cur.thumbnail === url
+          ? gallery[0] ?? '/images/home-adoptable-mick.webp'
+          : cur.thumbnail;
+      const { rows } = await db.query(
+        'UPDATE dogs SET thumbnail = $2, gallery = $3 WHERE id = $1 RETURNING *',
+        [id, thumbnail, JSON.stringify(gallery)]
+      );
+      if (url.startsWith('/uploads/')) {
+        const base = path.basename(url);
+        const filePath = path.join(uploadDir, base);
+        if (filePath.startsWith(path.resolve(uploadDir)) && fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+        }
+      }
       res.json(mapDog(rows[0]));
     })
   );
@@ -800,6 +907,46 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
       );
       await logActivity(db, 'contact', `Added case note: "${text.slice(0, 60)}"`);
       res.status(201).json({ id: nid, date, text });
+    })
+  );
+
+  app.patch(
+    '/api/crm/contacts/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const ex = await db.query('SELECT * FROM contacts WHERE id = $1', [id]);
+      if (ex.rows.length === 0) {
+        res.status(404).json({ error: 'Contact not found.' });
+        return;
+      }
+      const cur = ex.rows[0];
+      const p = parseBody(updateContactSchema, req, res);
+      if (!p) return;
+      await db.query(
+        `UPDATE contacts SET
+          first_name = $2, last_name = $3, email = $4, phone = $5, city = $6,
+          roles = $7, housing = $8, landlord_consent = $9,
+          age_verified_21 = $10, age_verified_25 = $11, background_check = $12,
+          volunteer_area = $13
+         WHERE id = $1`,
+        [
+          id,
+          p.firstName ?? String(cur.first_name),
+          p.lastName ?? String(cur.last_name),
+          p.email ?? String(cur.email),
+          p.phone ?? String(cur.phone ?? ''),
+          p.city ?? String(cur.city ?? ''),
+          JSON.stringify(p.roles ?? cur.roles ?? []),
+          p.housing ?? String(cur.housing ?? 'Unknown'),
+          p.landlordConsent ?? Boolean(cur.landlord_consent),
+          p.ageVerified21 ?? Boolean(cur.age_verified_21),
+          p.ageVerified25 ?? Boolean(cur.age_verified_25),
+          p.backgroundCheck ?? Boolean(cur.background_check),
+          p.volunteerArea === undefined ? cur.volunteer_area ?? null : p.volunteerArea,
+        ]
+      );
+      const state = await loadFullState(db);
+      res.json(state.contacts.find((c) => c.id === id));
     })
   );
 
@@ -965,6 +1112,19 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
     })
   );
 
+  app.delete(
+    '/api/crm/applications/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const { rows } = await db.query('DELETE FROM applications WHERE id = $1 RETURNING id', [id]);
+      if (rows.length === 0) {
+        res.status(404).json({ error: 'Application not found.' });
+        return;
+      }
+      res.json({ deleted: true, id });
+    })
+  );
+
   // DONATIONS
   app.get(
     '/api/crm/donations',
@@ -1059,6 +1219,36 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
       );
       await logActivity(db, 'expense', `Logged $${amount.toFixed(2)} ${String(b.category ?? 'MEDICAL')} expense.`);
       res.status(201).json(mapExpense(rows[0]));
+    })
+  );
+
+  app.patch(
+    '/api/crm/expenses/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const ex = await db.query('SELECT * FROM expenses WHERE id = $1', [id]);
+      if (ex.rows.length === 0) {
+        res.status(404).json({ error: 'Expense not found.' });
+        return;
+      }
+      const cur = mapExpense(ex.rows[0]);
+      const p = parseBody(updateExpenseSchema, req, res);
+      if (!p) return;
+      const { rows } = await db.query(
+        `UPDATE expenses SET dog_id = $2, dog_name = $3, category = $4, item = $5, vendor = $6, amount = $7, date = $8
+         WHERE id = $1 RETURNING *`,
+        [
+          id,
+          p.dogId === undefined ? cur.dogId ?? null : p.dogId || null,
+          p.dogName ?? cur.dogName,
+          p.category ?? cur.category,
+          p.item ?? cur.item,
+          p.vendor ?? cur.vendor,
+          p.amount ?? cur.amount,
+          p.date ?? cur.date,
+        ]
+      );
+      res.json(mapExpense(rows[0]));
     })
   );
 
@@ -1208,6 +1398,9 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'API endpoint not found.' });
   });
+
+  // Uploaded dog photos
+  app.use('/uploads', express.static(uploadDir, { maxAge: '7d' }));
 
   // Optional static SPA hosting (for prod + Playwright)
   if (options?.staticDir && fs.existsSync(options.staticDir)) {

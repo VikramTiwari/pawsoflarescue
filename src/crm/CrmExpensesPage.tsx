@@ -1,12 +1,12 @@
 import { FormEvent, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useCrm } from './store';
 import type { ExpenseCategory } from './types';
 
 const CATEGORIES: ExpenseCategory[] = ['MEDICAL', 'SUPPLIES', 'EXTRA TLC'];
 
 export function CrmExpensesPage() {
-  const { state, addExpense } = useCrm();
+  const { state, addExpense, deleteExpense } = useCrm();
   const [catFilter, setCatFilter] = useState<ExpenseCategory | 'All'>('All');
   const [draft, setDraft] = useState({
     dogId: state.dogs[0]?.id ?? '',
@@ -165,6 +165,7 @@ export function CrmExpensesPage() {
               <th className="px-4 py-3">Item</th>
               <th className="px-4 py-3">Vendor</th>
               <th className="px-4 py-3">Amount</th>
+              <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#f0ebe5]">
@@ -180,6 +181,16 @@ export function CrmExpensesPage() {
                 <td className="px-4 py-3">{e.item}</td>
                 <td className="px-4 py-3 text-[#666]">{e.vendor}</td>
                 <td className="px-4 py-3 font-bold">${e.amount.toFixed(2)}</td>
+                <td className="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    aria-label={`Delete expense ${e.item}`}
+                    onClick={() => deleteExpense(e.id)}
+                    className="p-1.5 text-[#888] hover:text-[#b42318] rounded cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Plus, Search, X } from 'lucide-react';
+import { Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useCrm } from './store';
 import type { ContactRole } from './types';
 
@@ -14,12 +14,21 @@ const ROLES: ContactRole[] = [
 ];
 
 export function CrmContactsPage() {
-  const { state, addContact, addContactNote } = useCrm();
+  const { state, addContact, updateContact, deleteContact, addContactNote } = useCrm();
   const [roleFilter, setRoleFilter] = useState<ContactRole | 'All'>('All');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [noteText, setNoteText] = useState('');
   const [showAdd, setShowAdd] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    city: '',
+    housing: 'Unknown' as 'Own' | 'Rent' | 'Unknown',
+  });
   const [draft, setDraft] = useState({
     firstName: '',
     lastName: '',
@@ -178,16 +187,49 @@ export function CrmContactsPage() {
         {/* Selected Profile */}
         {selected && (
           <aside className="bg-white rounded-[12px] border border-[#e5dfd7] p-6 space-y-5 h-fit">
-            <div>
-              <h2 className="font-display font-bold text-[24px] text-[#5a2d54]">
-                {selected.firstName} {selected.lastName}
-              </h2>
-              <p className="text-[14px] text-[#555555]">
-                {selected.email} {selected.phone ? `· ${selected.phone}` : ''}
-              </p>
-              <p className="text-[13px] text-[#767676]">
-                {selected.city} · Housing: {selected.housing}
-              </p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-display font-bold text-[24px] text-[#5a2d54]">
+                  {selected.firstName} {selected.lastName}
+                </h2>
+                <p className="text-[14px] text-[#555555]">
+                  {selected.email} {selected.phone ? `· ${selected.phone}` : ''}
+                </p>
+                <p className="text-[13px] text-[#767676]">
+                  {selected.city} · Housing: {selected.housing}
+                </p>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label={`Edit ${selected.firstName} ${selected.lastName}`}
+                  onClick={() => {
+                    setEditingId(selected.id);
+                    setEditDraft({
+                      firstName: selected.firstName,
+                      lastName: selected.lastName,
+                      email: selected.email,
+                      phone: selected.phone,
+                      city: selected.city,
+                      housing: selected.housing,
+                    });
+                  }}
+                  className="p-1.5 text-[#5a2d54] hover:bg-[#f3edf2] rounded cursor-pointer"
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Delete ${selected.firstName} ${selected.lastName}`}
+                  onClick={() => {
+                    deleteContact(selected.id);
+                    setSelectedId(null);
+                  }}
+                  className="p-1.5 text-[#b42318] hover:bg-[#fef3f2] rounded cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-2 text-[11.5px] font-display font-semibold">
@@ -364,6 +406,51 @@ export function CrmContactsPage() {
               <button type="submit" className="btn-plum text-[14px] px-6 py-2 cursor-pointer">
                 Save Contact
               </button>
+            </div>
+          </form>
+        </div>
+      )}
+      {/* Edit Contact Modal */}
+      {editingId && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit Contact"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+          onClick={() => setEditingId(null)}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              updateContact(editingId, {
+                firstName: editDraft.firstName.trim(),
+                lastName: editDraft.lastName.trim() || '-',
+                email: editDraft.email.trim(),
+                phone: editDraft.phone.trim(),
+                city: editDraft.city.trim(),
+                housing: editDraft.housing,
+              });
+              setEditingId(null);
+            }}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-[12px] p-6 w-full max-w-[440px] space-y-3 shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-display font-bold text-[20px] text-[#5a2d54]">Edit Contact</h2>
+              <button type="button" aria-label="Close edit modal" onClick={() => setEditingId(null)} className="text-[#666] cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <input required aria-label="Edit First Name" value={editDraft.firstName} onChange={(e) => setEditDraft({ ...editDraft, firstName: e.target.value })} className="px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px]" />
+              <input aria-label="Edit Last Name" value={editDraft.lastName} onChange={(e) => setEditDraft({ ...editDraft, lastName: e.target.value })} className="px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px]" />
+              <input required type="email" aria-label="Edit Email" value={editDraft.email} onChange={(e) => setEditDraft({ ...editDraft, email: e.target.value })} className="col-span-2 px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px]" />
+              <input aria-label="Edit Phone" value={editDraft.phone} onChange={(e) => setEditDraft({ ...editDraft, phone: e.target.value })} className="px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px]" />
+              <input aria-label="Edit City" value={editDraft.city} onChange={(e) => setEditDraft({ ...editDraft, city: e.target.value })} className="px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px]" />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setEditingId(null)} className="px-4 py-2 text-[14px] border border-[#cfcfcf] rounded-full cursor-pointer">Cancel</button>
+              <button type="submit" className="btn-plum text-[14px] px-5 py-2 cursor-pointer">Save Changes</button>
             </div>
           </form>
         </div>

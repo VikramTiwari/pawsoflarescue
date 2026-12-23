@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { CheckCircle2, Plus, X } from 'lucide-react';
+import { CheckCircle2, Plus, Trash2, X } from 'lucide-react';
 import { useCrm } from './store';
 import type { ApplicationStatus, ApplicationType } from './types';
 
@@ -16,8 +16,14 @@ const STATUSES: ApplicationStatus[] = [
 ];
 
 export function CrmApplicationsPage() {
-  const { state, addApplication, setApplicationStatus, updateApplication, approveApplication } =
-    useCrm();
+  const {
+    state,
+    addApplication,
+    setApplicationStatus,
+    updateApplication,
+    deleteApplication,
+    approveApplication,
+  } = useCrm();
   const [typeFilter, setTypeFilter] = useState<ApplicationType | 'All'>('All');
   const [showAdd, setShowAdd] = useState(false);
   const [draft, setDraft] = useState({
@@ -160,6 +166,14 @@ export function CrmApplicationsPage() {
                     Approve &amp; Sync Contact
                   </button>
                 )}
+                <button
+                  type="button"
+                  aria-label={`Delete application for ${app.applicantName}`}
+                  onClick={() => deleteApplication(app.id)}
+                  className="p-1.5 text-[#888] hover:text-[#b42318] rounded cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
             </div>
 
