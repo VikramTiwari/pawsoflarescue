@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { buildSeedState } from './seedData';
+import { ToastBanner, type ToastMessage } from './ToastBanner';
 import type {
   ActivityEntry,
   ApplicationStatus,
@@ -40,17 +41,33 @@ function loadFallbackState(): CrmState {
   }
 }
 
-async function apiJson<T>(url: string, init?: RequestInit): Promise<T | null> {
+type ApiResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; status: number; error: string };
+
+async function apiRequest<T>(url: string, init?: RequestInit): Promise<ApiResult<T>> {
   try {
     const res = await fetch(url, {
       ...init,
       headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
     });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
+    const body = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        error: body?.error ?? `Request failed (${res.status}).`,
+      };
+    }
+    return { ok: true, data: body as T };
   } catch {
-    return null;
+    return { ok: false, status: 0, error: 'Network error: unable to reach server.' };
   }
+}
+
+async function apiJson<T>(url: string, init?: RequestInit): Promise<T | null> {
+  const result = await apiRequest<T>(url, init);
+  return result.ok ? result.data : null;
 }
 
 interface AuthUser {
@@ -61,6 +78,10 @@ interface AuthUser {
 interface CrmContextValue {
   state: CrmState;
   backendMode: 'postgres' | 'pglite' | 'local';
+  loading: boolean;
+  toast: ToastMessage | null;
+  showToast: (kind: 'success' | 'error', text: string) => void;
+  dismissToast: () => void;
   authUser: AuthUser | null;
   authChecked: boolean;
   login: (password: string, email?: string) => Promise<{ ok: boolean; error?: string }>;
@@ -94,17 +115,73 @@ const CrmContext = createContext<CrmContextValue | null>(null);
 
 export function CrmProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<CrmState>(() => loadFallbackState());
+  const stateRef = useRef<CrmState>(state);
+  stateRef.current = state;
   const [backendMode, setBackendMode] = useState<'postgres' | 'pglite' | 'local'>('local');
+  const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
 
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  }, []);
+
+  const showToast = useCallback((kind: 'success' | 'error', text: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast({ id: uid('toast'), kind, text });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 4500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  function runOptimistic(
+    updater: (prev: CrmState) => CrmState,
+    url: string,
+    init: RequestInit,
+    errorPrefix: string
+  ) {
+    const snapshot = stateRef.current;
+    setState((prev) => {
+      const next = updater(prev);
+      stateRef.current = next;
+      return next;
+    });
+    void apiRequest(url, init).then((res) => {
+      if (!res.ok && backendMode !== 'local') {
+        setState(snapshot);
+        stateRef.current = snapshot;
+        showToast('error', `${errorPrefix}: ${res.error}`);
+      }
+    });
+  }
+
   async function hydrateAuthenticatedState() {
-    const health = await apiJson<{ ok: boolean; db: 'postgres' | 'pglite' }>('/api/health');
-    if (!health?.ok) return;
-    const remote = await apiJson<CrmState>('/api/crm/state');
-    if (remote) {
-      setState(remote);
-      setBackendMode(health.db);
+    setLoading(true);
+    try {
+      const health = await apiJson<{ ok: boolean; db: 'postgres' | 'pglite' }>('/api/health');
+      if (!health?.ok) return;
+      const remote = await apiJson<CrmState>('/api/crm/state');
+      if (remote) {
+        setState(remote);
+        setBackendMode(health.db);
+      }
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -168,6 +245,10 @@ export function CrmProvider({ children }: { children: ReactNode }) {
   const value: CrmContextValue = {
     state,
     backendMode,
+    loading,
+    toast,
+    showToast,
+    dismissToast,
     authUser,
     authChecked,
     async login(password, email) {
@@ -204,60 +285,70 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       const slug =
         `${input.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || id}-${Math.random().toString(36).slice(2, 5)}`;
       const dog: CrmDog = { ...input, id, slug };
-      setState((prev) => ({
-        ...prev,
-        dogs: [dog, ...prev.dogs],
-        activities: pushActivity(prev, 'dog', `Added rescue dog ${dog.name} (${dog.stage}).`),
-      }));
-      void apiJson('/api/crm/dogs', { method: 'POST', body: JSON.stringify(dog) });
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          dogs: [dog, ...prev.dogs],
+          activities: pushActivity(prev, 'dog', `Added rescue dog ${dog.name} (${dog.stage}).`),
+        }),
+        '/api/crm/dogs',
+        { method: 'POST', body: JSON.stringify(dog) },
+        'Could not save dog'
+      );
       return dog;
     },
     updateDog(id, patch) {
-      setState((prev) => {
-        const target = prev.dogs.find((d) => d.id === id);
-        if (!target) return prev;
-        return {
-          ...prev,
-          dogs: prev.dogs.map((d) => (d.id === id ? { ...d, ...patch } : d)),
-          activities: pushActivity(prev, 'dog', `Updated profile for ${patch.name ?? target.name}.`),
-        };
-      });
-      void apiJson(`/api/crm/dogs/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      });
+      runOptimistic(
+        (prev) => {
+          const target = prev.dogs.find((d) => d.id === id);
+          if (!target) return prev;
+          return {
+            ...prev,
+            dogs: prev.dogs.map((d) => (d.id === id ? { ...d, ...patch } : d)),
+            activities: pushActivity(prev, 'dog', `Updated profile for ${patch.name ?? target.name}.`),
+          };
+        },
+        `/api/crm/dogs/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: JSON.stringify(patch) },
+        'Could not update dog'
+      );
     },
     moveDogStage(id, stage) {
-      setState((prev) => {
-        const target = prev.dogs.find((d) => d.id === id);
-        if (!target || target.stage === stage) return prev;
-        return {
-          ...prev,
-          dogs: prev.dogs.map((d) =>
-            d.id === id
-              ? { ...d, stage, showOnWebsite: stage === 'Adopted' ? false : d.showOnWebsite }
-              : d
-          ),
-          activities: pushActivity(prev, 'dog', `Moved ${target.name} from ${target.stage} to ${stage}.`),
-        };
-      });
-      void apiJson(`/api/crm/dogs/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ stage }),
-      });
+      runOptimistic(
+        (prev) => {
+          const target = prev.dogs.find((d) => d.id === id);
+          if (!target || target.stage === stage) return prev;
+          return {
+            ...prev,
+            dogs: prev.dogs.map((d) =>
+              d.id === id
+                ? { ...d, stage, showOnWebsite: stage === 'Adopted' ? false : d.showOnWebsite }
+                : d
+            ),
+            activities: pushActivity(prev, 'dog', `Moved ${target.name} from ${target.stage} to ${stage}.`),
+          };
+        },
+        `/api/crm/dogs/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: JSON.stringify({ stage }) },
+        'Could not move dog stage'
+      );
     },
     deleteDog(id) {
-      setState((prev) => {
-        const target = prev.dogs.find((d) => d.id === id);
-        return {
-          ...prev,
-          dogs: prev.dogs.filter((d) => d.id !== id),
-          activities: target
-            ? pushActivity(prev, 'dog', `Removed dog record ${target.name}.`)
-            : prev.activities,
-        };
-      });
-      void apiJson(`/api/crm/dogs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      runOptimistic(
+        (prev) => {
+          const target = prev.dogs.find((d) => d.id === id);
+          return {
+            ...prev,
+            dogs: prev.dogs.filter((d) => d.id !== id),
+            activities: target
+              ? pushActivity(prev, 'dog', `Removed dog record ${target.name}.`)
+              : prev.activities,
+          };
+        },
+        `/api/crm/dogs/${encodeURIComponent(id)}`,
+        { method: 'DELETE' },
+        'Could not delete dog'
+      );
     },
     addContact({ initialNote, ...input }) {
       const id = uid('cnt');
@@ -268,249 +359,271 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         createdAt,
         notes: initialNote ? [{ id: uid('n'), date: createdAt, text: initialNote }] : [],
       };
-      setState((prev) => ({
-        ...prev,
-        contacts: [contact, ...prev.contacts],
-        activities: pushActivity(
-          prev,
-          'contact',
-          `Added contact ${contact.firstName} ${contact.lastName} (${contact.roles.join(', ')}).`
-        ),
-      }));
-      void apiJson('/api/crm/contacts', {
-        method: 'POST',
-        body: JSON.stringify({ ...input, id, initialNote }),
-      });
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          contacts: [contact, ...prev.contacts],
+          activities: pushActivity(
+            prev,
+            'contact',
+            `Added contact ${contact.firstName} ${contact.lastName} (${contact.roles.join(', ')}).`
+          ),
+        }),
+        '/api/crm/contacts',
+        { method: 'POST', body: JSON.stringify({ ...input, id, initialNote }) },
+        'Could not save contact'
+      );
       return contact;
     },
     addContactNote(contactId, text) {
       const clean = text.trim();
       if (!clean) return;
-      setState((prev) => ({
-        ...prev,
-        contacts: prev.contacts.map((c) =>
-          c.id === contactId
-            ? { ...c, notes: [{ id: uid('n'), date: todayIso(), text: clean }, ...c.notes] }
-            : c
-        ),
-        activities: pushActivity(prev, 'contact', `Added case note: "${clean.slice(0, 60)}"`),
-      }));
-      void apiJson(`/api/crm/contacts/${encodeURIComponent(contactId)}/notes`, {
-        method: 'POST',
-        body: JSON.stringify({ text: clean }),
-      });
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          contacts: prev.contacts.map((c) =>
+            c.id === contactId
+              ? { ...c, notes: [{ id: uid('n'), date: todayIso(), text: clean }, ...c.notes] }
+              : c
+          ),
+          activities: pushActivity(prev, 'contact', `Added case note: "${clean.slice(0, 60)}"`),
+        }),
+        `/api/crm/contacts/${encodeURIComponent(contactId)}/notes`,
+        { method: 'POST', body: JSON.stringify({ text: clean }) },
+        'Could not save note'
+      );
     },
     addApplication(input) {
       const id = uid('app');
       const app: CrmApplication = { ...input, id, submittedAt: todayIso() };
-      setState((prev) => ({
-        ...prev,
-        applications: [app, ...prev.applications],
-        activities: pushActivity(
-          prev,
-          'application',
-          `New ${app.type} submission from ${app.applicantName}${app.dogName ? ` (${app.dogName})` : ''}.`
-        ),
-      }));
-      void apiJson(authUser ? '/api/crm/applications' : '/api/public/applications', {
-        method: 'POST',
-        body: JSON.stringify(app),
-      });
-      return app;
-    },
-    updateApplication(id, patch) {
-      setState((prev) => ({
-        ...prev,
-        applications: prev.applications.map((a) => (a.id === id ? { ...a, ...patch } : a)),
-      }));
-      void apiJson(`/api/crm/applications/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      });
-    },
-    setApplicationStatus(id, status) {
-      setState((prev) => {
-        const target = prev.applications.find((a) => a.id === id);
-        if (!target) return prev;
-        return {
+      runOptimistic(
+        (prev) => ({
           ...prev,
-          applications: prev.applications.map((a) => (a.id === id ? { ...a, status } : a)),
-          activities: pushActivity(prev, 'application', `${target.applicantName} (${target.type}) → ${status}.`),
-        };
-      });
-      void apiJson(`/api/crm/applications/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status }),
-      });
-    },
-    approveApplication(id) {
-      setState((prev) => {
-        const app = prev.applications.find((a) => a.id === id);
-        if (!app) return prev;
-        const [firstName, ...rest] = app.applicantName.trim().split(' ');
-        const lastName = rest.join(' ') || 'Applicant';
-        const role: ContactRole =
-          app.type === 'Adoption'
-            ? 'Adopter'
-            : app.type === 'Foster'
-            ? 'Foster'
-            : app.type === 'Volunteer'
-            ? 'Volunteer'
-            : app.type === 'P.A.S.S.'
-            ? 'PASS Family'
-            : 'STAY Family';
-        const existing = prev.contacts.find(
-          (c) => c.email.toLowerCase() === app.email.toLowerCase()
-        );
-        const contacts = existing
-          ? prev.contacts.map((c) =>
-              c.id === existing.id && !c.roles.includes(role)
-                ? { ...c, roles: [...c.roles, role] }
-                : c
-            )
-          : [
-              {
-                id: uid('cnt'),
-                firstName: firstName || app.applicantName,
-                lastName,
-                email: app.email,
-                phone: app.phone,
-                city: app.city || 'Los Angeles, CA',
-                roles: [role],
-                housing: app.housing ?? 'Unknown',
-                landlordConsent: Boolean(app.landlordConsent),
-                ageVerified21: true,
-                ageVerified25: app.type === 'Foster',
-                backgroundCheck: false,
-                notes: [{ id: uid('n'), date: todayIso(), text: `Approved ${app.type} application.` }],
-                createdAt: todayIso(),
-              } as CrmContact,
-              ...prev.contacts,
-            ];
-        return {
-          ...prev,
-          contacts,
-          applications: prev.applications.map((a) =>
-            a.id === id ? { ...a, status: 'Approved' } : a
-          ),
+          applications: [app, ...prev.applications],
           activities: pushActivity(
             prev,
             'application',
-            `Approved ${app.type} application for ${app.applicantName} and synced Contact.`
+            `New ${app.type} submission from ${app.applicantName}${app.dogName ? ` (${app.dogName})` : ''}.`
           ),
-        };
-      });
-      void apiJson(`/api/crm/applications/${encodeURIComponent(id)}/approve`, { method: 'POST' });
+        }),
+        authUser ? '/api/crm/applications' : '/api/public/applications',
+        { method: 'POST', body: JSON.stringify(app) },
+        'Could not submit application'
+      );
+      return app;
+    },
+    updateApplication(id, patch) {
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          applications: prev.applications.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+        }),
+        `/api/crm/applications/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: JSON.stringify(patch) },
+        'Could not update application'
+      );
+    },
+    setApplicationStatus(id, status) {
+      runOptimistic(
+        (prev) => {
+          const target = prev.applications.find((a) => a.id === id);
+          if (!target) return prev;
+          return {
+            ...prev,
+            applications: prev.applications.map((a) => (a.id === id ? { ...a, status } : a)),
+            activities: pushActivity(prev, 'application', `${target.applicantName} (${target.type}) → ${status}.`),
+          };
+        },
+        `/api/crm/applications/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: JSON.stringify({ status }) },
+        'Could not update status'
+      );
+    },
+    approveApplication(id) {
+      runOptimistic(
+        (prev) => {
+          const app = prev.applications.find((a) => a.id === id);
+          if (!app) return prev;
+          const [firstName, ...rest] = app.applicantName.trim().split(' ');
+          const lastName = rest.join(' ') || 'Applicant';
+          const role: ContactRole =
+            app.type === 'Adoption'
+              ? 'Adopter'
+              : app.type === 'Foster'
+              ? 'Foster'
+              : app.type === 'Volunteer'
+              ? 'Volunteer'
+              : app.type === 'P.A.S.S.'
+              ? 'PASS Family'
+              : 'STAY Family';
+          const existing = prev.contacts.find(
+            (c) => c.email.toLowerCase() === app.email.toLowerCase()
+          );
+          const contacts = existing
+            ? prev.contacts.map((c) =>
+                c.id === existing.id && !c.roles.includes(role)
+                  ? { ...c, roles: [...c.roles, role] }
+                  : c
+              )
+            : [
+                {
+                  id: uid('cnt'),
+                  firstName: firstName || app.applicantName,
+                  lastName,
+                  email: app.email,
+                  phone: app.phone,
+                  city: app.city || 'Los Angeles, CA',
+                  roles: [role],
+                  housing: app.housing ?? 'Unknown',
+                  landlordConsent: Boolean(app.landlordConsent),
+                  ageVerified21: true,
+                  ageVerified25: app.type === 'Foster',
+                  backgroundCheck: false,
+                  notes: [{ id: uid('n'), date: todayIso(), text: `Approved ${app.type} application.` }],
+                  createdAt: todayIso(),
+                } as CrmContact,
+                ...prev.contacts,
+              ];
+          return {
+            ...prev,
+            contacts,
+            applications: prev.applications.map((a) =>
+              a.id === id ? { ...a, status: 'Approved' } : a
+            ),
+            activities: pushActivity(
+              prev,
+              'application',
+              `Approved ${app.type} application for ${app.applicantName} and synced Contact.`
+            ),
+          };
+        },
+        `/api/crm/applications/${encodeURIComponent(id)}/approve`,
+        { method: 'POST' },
+        'Could not approve application'
+      );
     },
     addDonation(input) {
       const id = uid('don');
       const donation: CrmDonation = { ...input, id, date: input.date || todayIso() };
-      setState((prev) => ({
-        ...prev,
-        donations: [donation, ...prev.donations],
-        activities: pushActivity(
-          prev,
-          'donation',
-          `Logged $${donation.amount.toFixed(0)} ${donation.frequency} gift from ${donation.donorName} (${donation.method}).`
-        ),
-      }));
-      void apiJson(authUser ? '/api/crm/donations' : '/api/public/donations', {
-        method: 'POST',
-        body: JSON.stringify(donation),
-      });
-      return donation;
-    },
-    updateDonationStewardship(id, stewardshipStatus, receiptSent) {
-      setState((prev) => {
-        const target = prev.donations.find((d) => d.id === id);
-        if (!target) return prev;
-        return {
+      runOptimistic(
+        (prev) => ({
           ...prev,
-          donations: prev.donations.map((d) =>
-            d.id === id
-              ? { ...d, stewardshipStatus, taxReceiptSent: receiptSent ?? d.taxReceiptSent }
-              : d
-          ),
+          donations: [donation, ...prev.donations],
           activities: pushActivity(
             prev,
             'donation',
-            `Stewardship for ${target.donorName} ($${target.amount}) → ${stewardshipStatus}.`
+            `Logged $${donation.amount.toFixed(0)} ${donation.frequency} gift from ${donation.donorName} (${donation.method}).`
           ),
-        };
-      });
-      void apiJson(`/api/crm/donations/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ stewardshipStatus, taxReceiptSent: receiptSent }),
-      });
+        }),
+        authUser ? '/api/crm/donations' : '/api/public/donations',
+        { method: 'POST', body: JSON.stringify(donation) },
+        'Could not save donation'
+      );
+      return donation;
+    },
+    updateDonationStewardship(id, stewardshipStatus, receiptSent) {
+      runOptimistic(
+        (prev) => {
+          const target = prev.donations.find((d) => d.id === id);
+          if (!target) return prev;
+          return {
+            ...prev,
+            donations: prev.donations.map((d) =>
+              d.id === id
+                ? { ...d, stewardshipStatus, taxReceiptSent: receiptSent ?? d.taxReceiptSent }
+                : d
+            ),
+            activities: pushActivity(
+              prev,
+              'donation',
+              `Stewardship for ${target.donorName} ($${target.amount}) → ${stewardshipStatus}.`
+            ),
+          };
+        },
+        `/api/crm/donations/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: JSON.stringify({ stewardshipStatus, taxReceiptSent: receiptSent }) },
+        'Could not update donation'
+      );
     },
     addExpense(input) {
       const id = uid('exp');
       const expense: CrmExpense = { ...input, id };
-      setState((prev) => ({
-        ...prev,
-        expenses: [expense, ...prev.expenses],
-        activities: pushActivity(
-          prev,
-          'expense',
-          `Logged $${expense.amount.toFixed(2)} ${expense.category} expense for ${expense.dogName}.`
-        ),
-      }));
-      void apiJson('/api/crm/expenses', { method: 'POST', body: JSON.stringify(expense) });
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          expenses: [expense, ...prev.expenses],
+          activities: pushActivity(
+            prev,
+            'expense',
+            `Logged $${expense.amount.toFixed(2)} ${expense.category} expense for ${expense.dogName}.`
+          ),
+        }),
+        '/api/crm/expenses',
+        { method: 'POST', body: JSON.stringify(expense) },
+        'Could not save expense'
+      );
     },
     addTask(input) {
       const id = uid('tsk');
       const task: CrmTask = { ...input, id };
-      setState((prev) => ({
-        ...prev,
-        tasks: [task, ...prev.tasks],
-        activities: pushActivity(prev, 'task', `Created task: ${task.title}.`),
-      }));
-      void apiJson('/api/crm/tasks', { method: 'POST', body: JSON.stringify(task) });
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          tasks: [task, ...prev.tasks],
+          activities: pushActivity(prev, 'task', `Created task: ${task.title}.`),
+        }),
+        '/api/crm/tasks',
+        { method: 'POST', body: JSON.stringify(task) },
+        'Could not save task'
+      );
     },
     setTaskStatus(id, status) {
-      setState((prev) => {
-        const target = prev.tasks.find((t) => t.id === id);
-        if (!target) return prev;
-        return {
-          ...prev,
-          tasks: prev.tasks.map((t) => (t.id === id ? { ...t, status } : t)),
-          activities: pushActivity(prev, 'task', `Task "${target.title}" → ${status}.`),
-        };
-      });
-      void apiJson(`/api/crm/tasks/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status }),
-      });
+      runOptimistic(
+        (prev) => {
+          const target = prev.tasks.find((t) => t.id === id);
+          if (!target) return prev;
+          return {
+            ...prev,
+            tasks: prev.tasks.map((t) => (t.id === id ? { ...t, status } : t)),
+            activities: pushActivity(prev, 'task', `Task "${target.title}" → ${status}.`),
+          };
+        },
+        `/api/crm/tasks/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: JSON.stringify({ status }) },
+        'Could not update task'
+      );
     },
     addMessage(input) {
       const id = uid('msg');
       const msg: CrmMessage = { ...input, id, date: todayIso(), status: 'Open' };
-      setState((prev) => ({
-        ...prev,
-        messages: [msg, ...prev.messages],
-        activities: pushActivity(prev, 'inbox', `New ${msg.source} entry from ${msg.name}.`),
-      }));
-      void apiJson(authUser ? '/api/crm/messages' : '/api/public/messages', {
-        method: 'POST',
-        body: JSON.stringify(msg),
-      });
+      runOptimistic(
+        (prev) => ({
+          ...prev,
+          messages: [msg, ...prev.messages],
+          activities: pushActivity(prev, 'inbox', `New ${msg.source} entry from ${msg.name}.`),
+        }),
+        authUser ? '/api/crm/messages' : '/api/public/messages',
+        { method: 'POST', body: JSON.stringify(msg) },
+        'Could not submit message'
+      );
     },
     resolveMessage(id, answer) {
-      setState((prev) => {
-        const target = prev.messages.find((m) => m.id === id);
-        if (!target) return prev;
-        return {
-          ...prev,
-          messages: prev.messages.map((m) =>
-            m.id === id ? { ...m, status: 'Resolved', answer: answer ?? m.answer } : m
-          ),
-          activities: pushActivity(prev, 'inbox', `Resolved ${target.source} from ${target.name}.`),
-        };
-      });
-      void apiJson(`/api/crm/messages/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status: 'Resolved', answer }),
-      });
+      runOptimistic(
+        (prev) => {
+          const target = prev.messages.find((m) => m.id === id);
+          if (!target) return prev;
+          return {
+            ...prev,
+            messages: prev.messages.map((m) =>
+              m.id === id ? { ...m, status: 'Resolved', answer: answer ?? m.answer } : m
+            ),
+            activities: pushActivity(prev, 'inbox', `Resolved ${target.source} from ${target.name}.`),
+          };
+        },
+        `/api/crm/messages/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: JSON.stringify({ status: 'Resolved', answer }) },
+        'Could not resolve message'
+      );
     },
     exportJson() {
       return JSON.stringify(state, null, 2);
@@ -537,7 +650,12 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     },
   };
 
-  return <CrmContext.Provider value={value}>{children}</CrmContext.Provider>;
+  return (
+    <CrmContext.Provider value={value}>
+      {children}
+      <ToastBanner toast={toast} onDismiss={dismissToast} />
+    </CrmContext.Provider>
+  );
 }
 
 export function useCrm(): CrmContextValue {

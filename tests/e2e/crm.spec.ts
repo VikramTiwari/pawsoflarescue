@@ -168,6 +168,29 @@ test.describe('Rescue CRM & Live Website Sync', () => {
     await expect(page.getByRole('status')).toContainText('Reset CRM');
   });
 
+  test('optimistic mutation rolls back and shows error toast on API failure', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Desktop rollback verification');
+    await page.goto('/crm/tasks');
+    await loginToCrm(page);
+    await page.route('**/api/crm/tasks', (route) => {
+      if (route.request().method() === 'POST') {
+        return route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'Database write failed.' }),
+        });
+      }
+      return route.continue();
+    });
+    await page.getByLabel('New task description').fill('Should roll back on error');
+    await page.getByRole('button', { name: 'Add Task' }).click();
+    await expect(page.getByRole('alert')).toContainText('Database write failed.');
+    await expect(page.getByText('Should roll back on error')).toBeHidden();
+  });
+
   test('mobile CRM menu drawer opens and navigates cleanly', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'Mobile CRM drawer test');
     await page.goto('/crm');
