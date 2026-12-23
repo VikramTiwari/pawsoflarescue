@@ -58,7 +58,7 @@ export function RehomingPage() {
         <div className="bg-white rounded-[4px] p-8 sm:p-12 shadow-[0_2px_10px_rgba(0,0,0,0.03)] max-w-[820px] mx-auto">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-8 mb-8">
             <img
-              src="/images/adopt-step-1.jpg"
+              src="/images/adopt-step-1.webp"
               alt="Checklist icon"
               className="w-[150px] h-[150px] object-contain shrink-0 rounded-full"
             />

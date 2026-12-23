@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS dogs (
   attributes JSONB NOT NULL DEFAULT '[]'::jsonb,
   summary_paragraphs JSONB NOT NULL DEFAULT '[]'::jsonb,
   full_bio_paragraphs JSONB NOT NULL DEFAULT '[]'::jsonb,
-  thumbnail TEXT NOT NULL DEFAULT '/images/home-adoptable-mick.jpg',
+  thumbnail TEXT NOT NULL DEFAULT '/images/home-adoptable-mick.webp',
   gallery JSONB NOT NULL DEFAULT '[]'::jsonb,
   stage TEXT NOT NULL DEFAULT 'Intake',
   intake_date TEXT NOT NULL,

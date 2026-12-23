@@ -61,7 +61,7 @@ export function VirtuallyVolunteerPage() {
             </a>
           </div>
           <img
-            src="/images/vvp-hero.png"
+            src="/images/vvp-hero.webp"
             alt="Virtual volunteer helping rescue dogs"
             className="w-full max-w-[440px] mx-auto rounded-[12px] object-contain"
           />
@@ -75,9 +75,9 @@ export function VirtuallyVolunteerPage() {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {[
-            { img: '/images/vvp-01.jpg', title: '1. Sign Up' },
-            { img: '/images/vvp-02.jpg', title: '2. Check your email' },
-            { img: '/images/vvp-03.jpg', title: "3. Choose activities you're interested in!" },
+            { img: '/images/vvp-01.webp', title: '1. Sign Up' },
+            { img: '/images/vvp-02.webp', title: '2. Check your email' },
+            { img: '/images/vvp-03.webp', title: "3. Choose activities you're interested in!" },
           ].map((s) => (
             <div key={s.title} className="space-y-4">
               <img
@@ -96,7 +96,7 @@ export function VirtuallyVolunteerPage() {
       <section className="bg-[#f2f9fa] py-16 px-6">
         <div className="max-w-[1000px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <img
-            src="/images/vvp-why.jpg"
+            src="/images/vvp-why.webp"
             alt="Happy community advocate smiling"
             className="w-full h-[360px] object-cover rounded-[12px]"
           />
@@ -127,17 +127,17 @@ export function VirtuallyVolunteerPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {[
             {
-              img: '/images/vvp-phone.png',
+              img: '/images/vvp-phone.webp',
               title: 'Engage with us socially',
               text: 'Follow us! Give us feedback & cheer us on. This is the easiest way to make a big impact and help us expand our network.',
             },
             {
-              img: '/images/vvp-heart.png',
+              img: '/images/vvp-heart.webp',
               title: 'Start a fundraiser',
               text: 'One of the most impactful ways you can help dogs is helping to raise the necessary funds to care for rescues.',
             },
             {
-              img: '/images/vvp-amazon.png',
+              img: '/images/vvp-amazon.webp',
               title: "Use Ralph's",
               text: "Make an impact by adding us as your Ralph's charity of choice.",
             },

@@ -71,7 +71,7 @@ export function FaqAskGizmoPage() {
         <div className="grid grid-cols-1 md:grid-cols-[360px_1fr] gap-10 items-center max-w-[880px] mx-auto mb-16">
           <div className="flex justify-center">
             <img
-              src="/images/gizmo-upright.png"
+              src="/images/gizmo-upright.webp"
               alt="Gizmo, Paws of L.A. Rescue mascot wearing glasses and a bow tie"
               className="w-full max-w-[330px] h-auto object-contain"
             />

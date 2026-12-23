@@ -8,7 +8,7 @@ export function VolunteerJobsPage() {
       {/* Top Banner */}
       <div className="w-full h-[260px] sm:h-[310px] overflow-hidden">
         <img
-          src="/images/vjobs-banner.jpeg"
+          src="/images/vjobs-banner.webp"
           alt="Volunteer hugging a smiling golden rescue dog"
           className="w-full h-full object-cover object-center"
         />

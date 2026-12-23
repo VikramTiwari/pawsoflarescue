@@ -93,7 +93,7 @@
 }
 
 .paw-watermark {
-  background-image: url('/images/hero-paws-overlay.png');
+  background-image: url('/images/hero-paws-overlay.webp');
   background-repeat: no-repeat;
   background-size: 980px auto;
   background-position: center bottom -80px;
@@ -102,7 +102,7 @@
 }
 
 .hero-paw-watermark {
-  background-image: url('/images/hero-paws-overlay.png');
+  background-image: url('/images/hero-paws-overlay.webp');
   background-repeat: no-repeat;
   background-size: 960px auto;
   background-position: right -60px top -20px;

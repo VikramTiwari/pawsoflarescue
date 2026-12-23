@@ -4,7 +4,7 @@ import { DonorBoxWidget } from '../components/DonorBoxWidget';
 
 const HELP_CARDS = [
   {
-    image: '/images/donate-fb-fund.png',
+    image: '/images/donate-fb-fund.webp',
     title: 'DIY Fundraiser',
     text: 'Quickest & free way to fundraise for our dogs!',
     cta: 'Get started >',
@@ -12,7 +12,7 @@ const HELP_CARDS = [
     external: true,
   },
   {
-    image: '/images/ralphs-logo.png',
+    image: '/images/ralphs-logo.webp',
     title: "Shop at Ralph's?",
     text: "Link us as your Community Ralph's Rewards charity!",
     cta: 'Add us! >',
@@ -20,7 +20,7 @@ const HELP_CARDS = [
     external: true,
   },
   {
-    image: '/images/donate-amazon-smile.jpg',
+    image: '/images/donate-amazon-smile.webp',
     title: 'Make an impact via AmazonSmile',
     text: 'Add us as your Amazon charity of choice!',
     cta: 'Add us! >',
@@ -28,7 +28,7 @@ const HELP_CARDS = [
     external: true,
   },
   {
-    image: '/images/donate-rooney.png',
+    image: '/images/donate-rooney.webp',
     title: 'Pledge your birthday',
     text: "We'll send you a reminder for a free way to pledge for the paws for your birthday!",
     cta: 'Pledge today! >',
@@ -104,7 +104,7 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
 
               <div className="flex items-center justify-center">
                 <img
-                  src="/images/donate-badge-circle.png"
+                  src="/images/donate-badge-circle.webp"
                   alt="Paws of L.A. Rescue — The best breeds are the ones in need."
                   className="w-full max-w-[440px] h-auto object-contain"
                 />
@@ -222,7 +222,7 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
             </p>
           </div>
           <img
-            src="/images/donate-dog-tlc.jpg"
+            src="/images/donate-dog-tlc.webp"
             alt="Rescue dog receiving loving veterinary and foster care"
             className="w-full h-[260px] object-cover rounded-[10px]"
           />

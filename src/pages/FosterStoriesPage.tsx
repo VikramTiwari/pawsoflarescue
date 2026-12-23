@@ -7,21 +7,21 @@ const STORIES = [
     title: "Santana's #FosterFail Story",
     quote:
       '"...the best way to describe it is, watching a dog for a friend you haven’t met yet..."',
-    image: '/images/story-santana.jpg',
+    image: '/images/story-santana.webp',
   },
   {
     slug: 'my-foster-story-seasoned-foster',
     title: "What Fostering meant to Biggie's Foster Dad",
     quote:
       '"People don’t realize how just a small step by fostering a dog can make such a big difference..."',
-    image: '/images/story-biggie.jpg',
+    image: '/images/story-biggie.webp',
   },
   {
     slug: 'my-foster-story-stanley',
     title: "Pawl Stanley's Foster Story",
     quote:
       '"It\'s one less dog being dumped into a shelter or one less dog left to die in the shelter.."',
-    image: '/images/story-pawl-stanley.jpg',
+    image: '/images/story-pawl-stanley.webp',
   },
 ];
 
@@ -72,7 +72,7 @@ export function FosterStoriesPage() {
       <section className="bg-[#f2f9fa] py-16 px-6">
         <div className="max-w-[960px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <img
-            src="/images/story-carlos-banner.jpg"
+            src="/images/story-carlos-banner.webp"
             alt="Happy rescue dog in loving foster home"
             className="w-full h-[300px] object-cover rounded-[12px]"
           />

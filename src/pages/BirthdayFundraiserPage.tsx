@@ -43,7 +43,7 @@ export function BirthdayFundraiserPage() {
       <div className="max-w-[920px] mx-auto grid grid-cols-1 md:grid-cols-[0.9fr_1.1fr] gap-10 items-center">
         <div className="flex justify-center">
           <img
-            src="/images/donate-rooney.png"
+            src="/images/donate-rooney.webp"
             alt="Rooney celebrating rescue birthdays"
             className="w-full max-w-[320px] h-auto object-contain"
           />

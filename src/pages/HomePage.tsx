@@ -14,7 +14,7 @@ export function HomePage() {
           {/* Left Copy */}
           <div className="pb-12 md:pb-16 pt-2 flex flex-col items-start">
             <img
-              src="/images/logo.png"
+              src="/images/logo.webp"
               alt="Paws of L.A. Rescue logo"
               className="h-[78px] w-auto object-contain mb-5"
             />
@@ -38,7 +38,7 @@ export function HomePage() {
           {/* Right Puppy Cutout */}
           <div className="flex justify-center md:justify-end self-end">
             <img
-              src="/images/hero-dog.png"
+              src="/images/hero-dog.webp"
               alt="Happy fluffy rescue puppy sitting calmly"
               className="w-full max-w-[470px] h-auto object-contain block select-none"
             />
@@ -51,7 +51,7 @@ export function HomePage() {
         <div className="max-w-[1000px] mx-auto px-6 grid grid-cols-1 md:grid-cols-2 items-center gap-10 md:gap-14">
           <div className="flex justify-center md:justify-end">
             <img
-              src="/images/home-stay.jpg"
+              src="/images/home-stay.webp"
               alt="Woman smiling and hugging her rescue dog"
               className="w-full max-w-[410px] aspect-[4/3.1] object-cover rounded-[12px]"
             />
@@ -108,7 +108,7 @@ export function HomePage() {
         <div className="max-w-[1060px] mx-auto px-6 grid grid-cols-1 md:grid-cols-[1.1fr_1fr] items-center gap-10 md:gap-12">
           <div>
             <img
-              src="/images/home-adoptable-mick.jpg"
+              src="/images/home-adoptable-mick.webp"
               alt="Mick Jagger smiling happily on green grass"
               className="w-full aspect-square object-cover rounded-[12px]"
             />
@@ -162,7 +162,7 @@ export function HomePage() {
             className="mb-3 hover:opacity-90 transition-opacity"
           >
             <img
-              src="/images/ralphs-logo.png"
+              src="/images/ralphs-logo.webp"
               alt="Ralphs Community Rewards"
               className="w-[155px] h-auto object-contain mx-auto"
             />

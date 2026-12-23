@@ -37,7 +37,7 @@ export function ShopPage() {
             </div>
             <div className="flex justify-center">
               <img
-                src="/images/shop-sweatshirt.png"
+                src="/images/shop-sweatshirt.webp"
                 alt="Volunteer wearing cozy rescue sweatshirt with a smiling golden dog"
                 className="w-full max-w-[440px] h-auto object-contain rounded-[4px] shadow-[10px_10px_0px_rgba(0,0,0,0.08)]"
               />
@@ -63,7 +63,7 @@ export function ShopPage() {
             </div>
             <div className="flex justify-center">
               <img
-                src="/images/shop-banner.png"
+                src="/images/shop-banner.webp"
                 alt="Paws of L.A. Rescue Bonfire merchandise collection"
                 className="w-full max-w-[440px] h-auto object-contain rounded-[4px] shadow-[10px_10px_0px_rgba(0,0,0,0.08)]"
               />

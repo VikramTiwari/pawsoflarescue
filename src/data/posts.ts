@@ -42,7 +42,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "When you foster with Paws of L.A. Rescue, you’re not alone!",
-    "cover": "/images/post-gizmoanswered-fostering.png",
+    "cover": "/images/post-gizmoanswered-fostering.webp",
     "videoUrl": "",
     "paragraphs": [
       "Gizmo, what are some common foster concerns? ~ Emma",
@@ -93,7 +93,7 @@ export const BLOG_POSTS: BlogPost[] = [
     "displayDate": "Mar 6, 2023",
     "categories": [],
     "excerpt": "Senior dogs are often overlooked at the shelter. But, they can be great companions! Here are five reasons you should adopt a senior dog.",
-    "cover": "/images/post-reasonstoadoptaseniordog.png",
+    "cover": "/images/post-reasonstoadoptaseniordog.webp",
     "videoUrl": "",
     "paragraphs": [
       "Typically, senior dogs are often overlooked at the shelter. But, they can be great companions! Here are five reasons you should adopt a senior dog.",
@@ -125,7 +125,7 @@ export const BLOG_POSTS: BlogPost[] = [
     "displayDate": "Feb 23, 2023",
     "categories": [],
     "excerpt": "Winter is a tough time for us and our pups. It gets dark early, it’s cold, and rainy. It might affect your walk schedule or usual outdoor excursions. \nHere are some indoor activities to keep your pup active this winter season.\nPuzzle games...",
-    "cover": "/images/post-indooractivities.jpg",
+    "cover": "/images/post-indooractivities.webp",
     "videoUrl": "",
     "paragraphs": [
       "Winter is a tough time for us and our pups. It gets dark early, it’s cold, and rainy. It might affect your walk schedule or usual outdoor excursions.",
@@ -164,7 +164,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "My Foster Story"
     ],
     "excerpt": "Fostering dogs gives a temporary space for dogs awaiting their forever home. While it is temporary, you take on the responsibility to provide them with all the love and support that they need.",
-    "cover": "/images/post-whyfosteradog.jpg",
+    "cover": "/images/post-whyfosteradog.webp",
     "videoUrl": "",
     "paragraphs": [
       "Fostering provides life-changing experiences for rescue dogs in need. But, in return it is also an enriching and rewarding experience for the foster parent.",
@@ -200,7 +200,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Events"
     ],
     "excerpt": "Again, our friends at FitDog selected us as their charity of choice for their annual Valentine's Day Dog Photoshoot with Meghan Rowland. Another 2 days of furry friends raising money for rescue dogs!",
-    "cover": "/images/post-2023valentinesphotosfitdog.png",
+    "cover": "/images/post-2023valentinesphotosfitdog.webp",
     "videoUrl": "",
     "paragraphs": [
       "Again, our friends at FitDog selected us as their charity of choice for their annual Valentine's Day Dog Photoshoot . Another 2 days of furry friends raising money for rescue dogs!",
@@ -226,7 +226,7 @@ export const BLOG_POSTS: BlogPost[] = [
     "displayDate": "Feb 7, 2023",
     "categories": [],
     "excerpt": "Your new family member will need for you to 1. Establish trust, 2. Get active...",
-    "cover": "/images/post-post-tipsforsocializing.png",
+    "cover": "/images/post-post-tipsforsocializing.webp",
     "videoUrl": "",
     "paragraphs": [
       "Rescuing a dog is an incredible experience that can bring a new source of love and joy to the life of you and your family forever. You may be eager to introduce your new furry best friend to your loved ones or hit the dog park for some outdoor fun. But, the road to achieving a confident and social pup is a long yet rewarding one.",
@@ -264,7 +264,7 @@ export const BLOG_POSTS: BlogPost[] = [
     "displayDate": "Jan 22, 2023",
     "categories": [],
     "excerpt": "Los Angeles isn’t always the best place for our four-legged friends, with its busy traffic and endless highways. However, once you look...",
-    "cover": "/images/post-dogfriendlyactivites-losangeles.png",
+    "cover": "/images/post-dogfriendlyactivites-losangeles.webp",
     "videoUrl": "",
     "paragraphs": [
       "Los Angeles isn’t always the best place for our four-legged friends, with its busy traffic and endless highways. However, once you look for it, the opportunities for a fun and nature-filled day with your pup are endless! If you are looking for free and quality dog-friendly sites in Los",
@@ -309,7 +309,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Events"
     ],
     "excerpt": "Another festive day of fundraising for the pups in need with our partners at the top Santa Monica taproom, L.A. Draught for our \"Holiday...",
-    "cover": "/images/post-2022holidaydogphotos.jpeg",
+    "cover": "/images/post-2022holidaydogphotos.webp",
     "videoUrl": "",
     "paragraphs": [
       "Another festive day of fundraising for the pups in need with our partners at the top Santa Monica taproom, L.A. Draught for our \"Holiday Dog Photoshoot.\"",
@@ -341,7 +341,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "Jessica Powell, CPDT-KA, BSc and Owner of Proud Paws Dog Training walks us through what is wrong with retractable leashes.",
-    "cover": "/images/post-post-gizmoanswered-retractableleashes.png",
+    "cover": "/images/post-post-gizmoanswered-retractableleashes.webp",
     "videoUrl": "",
     "paragraphs": [
       "Gizmo, what's so wrong with retractable leashes? ~ Marwa",
@@ -383,7 +383,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Events"
     ],
     "excerpt": "All October month long The Mermaid had a special Cocktails for a Cause menu, where a part of proceeds were dedicated to our rescue efforts!",
-    "cover": "/images/post-2022themermaidoctoberfundraiser.jpg",
+    "cover": "/images/post-2022themermaidoctoberfundraiser.webp",
     "videoUrl": "https://video.wixstatic.com/video/db6629_65a62480086c4ef3bf9f867774ced169/1080p/mp4/file.mp4",
     "paragraphs": [
       "All October long The Mermaid had a special Cocktails for a Cause menu where a part of proceeds were dedicated to our rescue efforts!",
@@ -405,7 +405,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Events"
     ],
     "excerpt": "It was spooktacular day of fundraising for the pups in need!  We partnered up again with our fave Santa Monica taproom, L.A. Draught for our \"Howl-oween Dog Photoshoot.\"",
-    "cover": "/images/post-2022howloweenphotosladraught.png",
+    "cover": "/images/post-2022howloweenphotosladraught.webp",
     "videoUrl": "",
     "paragraphs": [
       "It was spooktacular day of fundraising for the pups in need! We partnered up again with our fave Santa Monica taproom, L.A. Draught for our \"Howl-oween Dog Photoshoot.\"",
@@ -433,7 +433,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "Gizmo, what's the hype around CBD?",
-    "cover": "/images/post-gizmoanswered-dopedog.png",
+    "cover": "/images/post-gizmoanswered-dopedog.webp",
     "videoUrl": "",
     "paragraphs": [
       "Gizmo, what's the hype around CBD? ~ Emma",
@@ -473,7 +473,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Events"
     ],
     "excerpt": "Our friends at FitDog selected us as their charity of choice for their annual \"Valentine's Day Dog Photoshoot.\"",
-    "cover": "/images/post-2022valentinesphotosfitdog.jpg",
+    "cover": "/images/post-2022valentinesphotosfitdog.webp",
     "videoUrl": "",
     "paragraphs": [
       "Our friends at FitDog selected us as their charity of choice for their annual \" Valentine's Day Dog Photoshoot .\" It was two days of furry love bugs raising money for rescue dogs!",
@@ -495,7 +495,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Events"
     ],
     "excerpt": "It was a festive day of fundraising for the pups in need!  We partnered with our fave Santa Monica taproom, L.A. Draught...",
-    "cover": "/images/post-2021holidayphotosladraught.png",
+    "cover": "/images/post-2021holidayphotosladraught.webp",
     "videoUrl": "",
     "paragraphs": [
       "It was a festive day of fundraising for the pups in need! We partnered with our fave Santa Monica taproom, L.A. Draught for our \"Holiday Dog Photoshoot.\"",
@@ -517,7 +517,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "\"Tips & Tricks\" Video Tutorials"
     ],
     "excerpt": "Credits: Luisiana Lin, James Daniel⁣⁣⁣⁣, Sylvia Wes Summer safety tips to keep your dog safe and healthy. Foxtails are a nuisance weed...",
-    "cover": "/images/post-tnt-foxtails.jpg",
+    "cover": "/images/post-tnt-foxtails.webp",
     "videoUrl": "https://video.wixstatic.com/video/db6629_55220036a6a94c28b776298c911961fc/1080p/mp4/file.mp4",
     "paragraphs": [
       "Credits: Luisiana Lin, James Daniel⁣⁣⁣⁣, Sylvia Wes",
@@ -562,7 +562,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "\"Tips & Tricks\" Video Tutorials"
     ],
     "excerpt": "Did you know only 8 states have vehicle restraint laws? Whether you have a small pup at 11 pounds or big dog over 80 pounds, that is 80lbs projectile moving through a vehicle unrestrained. Check out the Center for Pet Safety on up to date crash test passing equipment.",
-    "cover": "/images/post-tnt-vehiclesafety.png",
+    "cover": "/images/post-tnt-vehiclesafety.webp",
     "videoUrl": "https://video.wixstatic.com/video/db6629_a4cd1edf88f44ed7b0e18e85f13382d7/1080p/mp4/file.mp4",
     "paragraphs": [
       "Credits: Luisiana Lin, James Daniel⁣⁣⁣⁣, Sylvia Wes",
@@ -592,7 +592,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "Getting Online Vet Care is Just an App Download Away. Online veterinary care is an incredibly effective way to get an answer, fast. Technology has come a long way. You can now connect instantly to a veterinarian through an app, 24/7. The peace of mind pet parents get from knowing they are chatting with a licensed veterinarian who can actually help them is priceless. I’ll let my friends at Airvet explain further…",
-    "cover": "/images/post-gizmoanswered-airvet.png",
+    "cover": "/images/post-gizmoanswered-airvet.webp",
     "videoUrl": "",
     "paragraphs": [
       "Gizmo, what's the deal with virtual vet appointments? ~ Amber",
@@ -625,7 +625,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Happily Ever Afters"
     ],
     "excerpt": "Well little Tina, you’ve truly taken us all on a windy road this year. Our soulful lady was dropped off at a shelter with a wound on her back and placed on a medical rescue only list. Off we went to pick her up. When her wound healed and she was spayed, the vet found a small mass. During this time she had to see a specialist to confirm if her luxated patella needed surgery. Did not! A couple of weeks later, that mass was removed. After THAT...",
-    "cover": "/images/post-tina-success-story.png",
+    "cover": "/images/post-tina-success-story.webp",
     "videoUrl": "",
     "paragraphs": [
       "Well little Tina, you’ve truly taken us all on a windy road this year. Our soulful lady was dropped off at a shelter with a wound on her back and placed on a medical rescue only list. Off we went to pick her up.",
@@ -651,7 +651,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "\"Tips & Tricks\" Video Tutorials"
     ],
     "excerpt": "Sitting around watching a show or did you just end a training lesson with your dog? End your day with a good Puppy Massage! A massage is meant to desensitize your dog (any age!) for basic handling like grooming, vets etc… Do this at least once a day like when you’re watching TV or right before bed.",
-    "cover": "/images/post-tnt-puppymassage.png",
+    "cover": "/images/post-tnt-puppymassage.webp",
     "videoUrl": "https://video.wixstatic.com/video/db6629_95fc4bf2e1c740f8961ff8e7e176c09d/1080p/mp4/file.mp4",
     "paragraphs": [
       "Credits: Luisiana Lin, James Daniel⁣⁣⁣⁣, Sylvia Wes",
@@ -682,7 +682,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Happily Ever Afters"
     ],
     "excerpt": "With his mind on a family and a family on his mind - Snoop’s (& our) wish has come true! He’s officially found his forever home! ⁣",
-    "cover": "/images/post-snoop-success-story.png",
+    "cover": "/images/post-snoop-success-story.webp",
     "videoUrl": "",
     "paragraphs": [
       "With his mind on a family and a family on his mind - Snoop’s (& our) wish has come true! He’s officially found his forever home!",
@@ -705,7 +705,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Happily Ever Afters"
     ],
     "excerpt": "We received a call from a Good Samaritan that these brothers were hanging outside at a friends farm 24/7 and needed homes. Concerned about the dogs being neglected and in summer heat, Paws of L.A. Rescue came to sweep these boys off their paws! It was quite the challenge and their story prior to our care is clouded.",
-    "cover": "/images/post-simon-garfunkel-succes-story.png",
+    "cover": "/images/post-simon-garfunkel-succes-story.webp",
     "videoUrl": "",
     "paragraphs": [
       "We received a call from a Good Samaritan that these brothers were hanging outside at a friends farm 24/7 and needed homes. Concerned about the dogs being neglected and in summer heat, Paws of L.A. Rescue came to sweep these boys off their paws! ⁣",
@@ -736,7 +736,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "What's a pawfect gift for my dog's friends? Ready-to-gift dog presents are hard to come by. Well, Petphoria has solved this problem by creating ready-to-gift delicious dog treats that are beautifully crafted and 100% organic!",
-    "cover": "/images/post-gizmoanswered-petphoria.png",
+    "cover": "/images/post-gizmoanswered-petphoria.webp",
     "videoUrl": "",
     "paragraphs": [
       "Giz, what's a pawfect gift for my dog's friends? ~Kelly",
@@ -766,7 +766,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Happily Ever Afters"
     ],
     "excerpt": "Sep 22, 2020",
-    "cover": "/images/post-fergie-success-story.jpeg",
+    "cover": "/images/post-fergie-success-story.webp",
     "videoUrl": "",
     "paragraphs": [
       "Listen up y’all. Cause this is it: It took almost 400 days of destiny lining up perfection for this Dutchess to land her forever family. ⁣⁣⁣",
@@ -797,7 +797,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Happily Ever Afters"
     ],
     "excerpt": "Last month, we received a message of a family wanting to relinquish their 9 month old puppy.  Although devastating, we knew he could get by with a little help from his friends at Paws of L.A. Rescue. The day we met Lennon, we knew he needed guidance and we were just the team to step in and provide it!",
-    "cover": "/images/post-johnlennon-success-story.jpg",
+    "cover": "/images/post-johnlennon-success-story.webp",
     "videoUrl": "",
     "paragraphs": [
       "In late June, we received a message of a family wanting to relinquish their 9 month old puppy. He’d accidentally killed the family’s bunny. Although devastating, we knew he could get by with a little help from his friends at Paws of L.A. Rescue.",
@@ -825,7 +825,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "That's an excellent question. There are many brands out there to choose from and not many veterinarians will discuss CBD yet since the California Veterinary Medical Board, has not yet allowed vets to prescribe CBD products. One fave of mine is a Los Angeles based company called VETCBD.",
-    "cover": "/images/post-gizmoanswered-vetcbd.jpg",
+    "cover": "/images/post-gizmoanswered-vetcbd.webp",
     "videoUrl": "",
     "paragraphs": [
       "Gizmo, what's a dog CBD brand you recommend? ~Ciarra",
@@ -864,7 +864,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "My Foster Story"
     ],
     "excerpt": "Jul 26, 2020",
-    "cover": "/images/post-my-fosterfail-story.jpeg",
+    "cover": "/images/post-my-fosterfail-story.webp",
     "videoUrl": "",
     "paragraphs": [
       "I was very surprised with fostering. The best way to describe it is, watching a dog for a friend you haven’t met yet. The rescues make sure to match you with a foster where you and the dog can help each other grow and thrive. It can be hard to let them move on to another family, but it is so fulfilling knowing you changed the course of both the pups and their family's future by just a little bit of love in the right moment of transition.",
@@ -884,7 +884,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "My Foster Story"
     ],
     "excerpt": "People don’t realize how just a small step by fostering a dog can make such a big difference. Dogs don’t judge and have the biggest heart.",
-    "cover": "/images/post-my-foster-story-seasoned-foster.jpg",
+    "cover": "/images/post-my-foster-story-seasoned-foster.webp",
     "videoUrl": "",
     "paragraphs": [
       "I love fostering and getting to know new dogs. I have so much joy knowing that what we do makes a difference in a dogs life. I never realized how rewarding it was to see a scared fragile dog come out of its shell. They really do love unconditionally and enjoy being around humans.",
@@ -904,7 +904,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "Yo creo que te interesaría conocer una compañía estupenda, es de mi amigo Kenric Hwang, y se llama Max & Neo Dog Gear! No sólo te ofrecen productos de CALIDAD, como correas, collares y juguetes, sino que ofrecen mucho más.",
-    "cover": "/images/post-askgizmo-esp-max-neo.jpg",
+    "cover": "/images/post-askgizmo-esp-max-neo.webp",
     "videoUrl": "",
     "paragraphs": [
       "¿Gizmo ¿Qué marca de productos para perros recomiendas, que los padres nuevos puedan pagar? ~ Cayley",
@@ -947,7 +947,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "Easy! I think you'd be interested to learn about my pal Kenrick Hwang's brilliant company called Max & Neo Dog Gear! Not only do they have QUALITY products, but read below about...",
-    "cover": "/images/post-gizmoanswered-max-neo.jpg",
+    "cover": "/images/post-gizmoanswered-max-neo.webp",
     "videoUrl": "",
     "paragraphs": [
       "Gizmo, what's a dog supply brand you recommend that new dog parent's can support? ~ Cayley",
@@ -988,7 +988,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "My Foster Story"
     ],
     "excerpt": "Fostering was an educational learning experience. An adventure!",
-    "cover": "/images/post-my-foster-story-stanley.jpg",
+    "cover": "/images/post-my-foster-story-stanley.webp",
     "videoUrl": "",
     "paragraphs": [
       "Fostering was an educational learning experience. An adventure!",
@@ -1009,7 +1009,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "\"Tips & Tricks\" Video Tutorials"
     ],
     "excerpt": "Having your dog learn “go to your bed” or “place” is one of the most valuable tools in your doggy training tool kit.  Here is a detailed step by step on how to train a “place” cue.  Remember, this cue can be taken “on the road” and useful in numerous social settings such visiting a friend's house!",
-    "cover": "/images/post-tnt-place.png",
+    "cover": "/images/post-tnt-place.webp",
     "videoUrl": "https://video.wixstatic.com/video/db6629_0e45d946e01345c09bde2d6bb0f63b56/1080p/mp4/file.mp4",
     "paragraphs": [
       "Tips & Tricks with Sylvia Wes:",
@@ -1062,7 +1062,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "Ever unsure of what exactly and when exactly dog vaccines, dewormers, flea meds, spay/neuter and microchipping should be taken care of? We've got the answers so you can easily keep track of your loved ones care! Please always consult with your vet first.",
-    "cover": "/images/post-gizmoanswered-vaccines.png",
+    "cover": "/images/post-gizmoanswered-vaccines.webp",
     "videoUrl": "",
     "paragraphs": [
       "This week Danielle asked: Which vaccines are my dogs supposed to be on?",
@@ -1100,7 +1100,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "¿Qué vacunas tendría que administrarle a mi perro?  Soy Giz. Veo que no estas segura de cuales son, exactamente, las vacunas que tendrías que administrarle a tu perro y cuándo (incluidos los antiparasitarios, medicina contra las pulgas, la esterilización y el microchip).",
-    "cover": "/images/post-vacunas.png",
+    "cover": "/images/post-vacunas.webp",
     "videoUrl": "",
     "paragraphs": [
       "Esta semana Danielle preguntó: ¿Qué vacunas tendría que administrarle a mi perro?",
@@ -1135,7 +1135,7 @@ export const BLOG_POSTS: BlogPost[] = [
     "displayDate": "May 4, 2020",
     "categories": [],
     "excerpt": "How ya livin’ Biggie Smalls? It’s official... Biggie has been adopted!",
-    "cover": "/images/post-biggiesmalls-success-story.jpeg",
+    "cover": "/images/post-biggiesmalls-success-story.webp",
     "videoUrl": "",
     "paragraphs": [
       "How ya livin’ Biggie Smalls? 🎤 It’s official... Biggie has been adopted!",
@@ -1159,7 +1159,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "Feb 28, 2020",
-    "cover": "/images/post-gizmoanswered-1.jpg",
+    "cover": "/images/post-gizmoanswered-1.webp",
     "videoUrl": "",
     "paragraphs": [
       "This week Maryanna asked: How necessary is a microchip or tracking your pet?",
@@ -1189,7 +1189,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "Last week Paws of L.A. Rescue announced the launch of our new dog-centric advice column: “Ask Gizmo!\" For his opening week Gizmo selected a great question from Rosie to answer, but he also brought his good friend Sylvia Wes!",
-    "cover": "/images/post-gizmoansweredweek1.png",
+    "cover": "/images/post-gizmoansweredweek1.webp",
     "videoUrl": "",
     "paragraphs": [
       "Last week Paws of L.A. Rescue announced the launch of our new dog-centric advice column:",
@@ -1232,7 +1232,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "Feb 10, 2020",
-    "cover": "/images/post-askgizmo.png",
+    "cover": "/images/post-askgizmo.webp",
     "videoUrl": "",
     "paragraphs": [
       "Paws of L.A. Rescue is excited to announce the launch of our new dog-centric advice column:",
@@ -1259,7 +1259,7 @@ export const BLOG_POSTS: BlogPost[] = [
     "displayDate": "Feb 3, 2020",
     "categories": [],
     "excerpt": "Feb 3, 2020",
-    "cover": "/images/post-carlos-santana-s-happily-ever-after.jpeg",
+    "cover": "/images/post-carlos-santana-s-happily-ever-after.webp",
     "videoUrl": "",
     "paragraphs": [
       "As it often happens, friends of Paws of L.A. Rescue asked if we could help a little senior chi that was looking for a safe and loving place to call home. His owner who had loved him from the time he was little, found himself in a position where he had to give him up and his family did not want him either. With a heavy heart, he handed his tiny companion to a friend to care for. Unfortunately, he was also not in a good place to care for him either. One evening, by chance, our friends were walking their dogs and ran into this gentleman and they began to talk. This led to one phone call and it wasn’t long before he was safe in our loving arms.",
@@ -1291,7 +1291,7 @@ export const BLOG_POSTS: BlogPost[] = [
     "displayDate": "Mar 9, 2019",
     "categories": [],
     "excerpt": "In November 2018, Paws of L.A. Rescue answered a plea for help. A little terrier trembled in fear as he sat awaiting his fate at Baldwin Park Shelter. We pulled him and within minutes of his freedom ride, he began to crash. He was diagnosed with pneumonia and the doctor was not sure he was going to make it.",
-    "cover": "/images/post-fred.png",
+    "cover": "/images/post-fred.webp",
     "videoUrl": "",
     "paragraphs": [
       "In November 2018, Paws of L.A. Rescue answered a plea for help. A little terrier trembled in fear as he sat awaiting his fate at Baldwin Park Shelter. We pulled him and within minutes of his freedom ride, he began to crash. He was diagnosed with pneumonia and the doctor was not sure he was going to make it,but this little entertainer was meant to dance again, so together we began the fight for his life. With YOUR donations, this little boy survived and within a month, he left E.R. and into the sunset.",

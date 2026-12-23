@@ -6,19 +6,19 @@ const ADOPTION_STORIES = [
     title: "Biggie Smalls' Happily Ever After!",
     quote: '"I wanted to find a dog to adopt that maybe wouldn\'t be first on many peoples list to adopt..."',
     excerpt: "How ya livin' Biggie Smalls? It's official... Biggie has been adopted!",
-    image: '/images/story-adopt-1.jpeg',
+    image: '/images/story-adopt-1.webp',
   },
   {
     slug: '_fred',
     title: "Fred Astaire's Happily Ever After!",
     excerpt: 'A little terrier trembled in fear as he sat awaiting his fate at Baldwin Park Shelter.',
-    image: '/images/story-fred.png',
+    image: '/images/story-fred.webp',
   },
   {
     slug: 'carlos-santana-s-happily-ever-after',
     title: "Carlos Santana's Happily Ever After!",
     excerpt: 'As it often happens, friends of Paws of L.A. Rescue asked if we could help a little senior chi.',
-    image: '/images/story-frame21.jpg',
+    image: '/images/story-frame21.webp',
   },
 ];
 
@@ -27,19 +27,19 @@ const FOSTER_STORIES = [
     slug: 'my-fosterfail-story',
     title: "Santana's #FosterFail Story",
     excerpt: '"...the best way to describe it is, watching a dog for a friend you haven’t met yet..."',
-    image: '/images/story-santana.jpg',
+    image: '/images/story-santana.webp',
   },
   {
     slug: 'my-foster-story-seasoned-foster',
     title: "What Fostering meant to Biggie's Foster Dad",
     excerpt: '"People don’t realize how just a small step by fostering a dog can make such a big difference..."',
-    image: '/images/story-biggie.jpg',
+    image: '/images/story-biggie.webp',
   },
   {
     slug: 'my-foster-story-stanley',
     title: "Pawl Stanley's Foster Story",
     excerpt: '"It\'s one less dog being dumped into a shelter or one less dog left to die in the shelter.."',
-    image: '/images/story-pawl-stanley.jpg',
+    image: '/images/story-pawl-stanley.webp',
   },
 ];
 

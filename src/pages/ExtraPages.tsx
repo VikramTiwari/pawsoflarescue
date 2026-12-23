@@ -35,7 +35,7 @@ export function AskGizmoPage() {
       <div className="max-w-[820px] mx-auto bg-white rounded-[16px] p-8 sm:p-12 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-8 items-center">
           <img
-            src="/images/gizmo-upright.png"
+            src="/images/gizmo-upright.webp"
             alt="Gizmo, Paws of L.A. Rescue mascot"
             className="w-full max-w-[240px] mx-auto object-contain"
           />
@@ -111,7 +111,7 @@ export function VolunteerThankYouPage() {
   return (
     <div className="relative w-full min-h-[480px] flex items-center justify-center overflow-hidden px-6 py-16">
       <img
-        src="/images/volunteer-thanks.jpg"
+        src="/images/volunteer-thanks.webp"
         alt="Happy rescue dog thanking volunteers"
         className="absolute inset-0 w-full h-full object-cover"
       />
@@ -198,7 +198,7 @@ export function FeaturesPage() {
           featured in media and television spotlights across Los Angeles and beyond.
         </p>
         <img
-          src="/images/foster-hero.jpg"
+          src="/images/foster-hero.webp"
           alt="Paws of L.A. Rescue team and dogs below the Hollywood Sign"
           className="w-full max-h-[420px] object-cover rounded-[12px]"
         />
@@ -220,11 +220,11 @@ export function FeaturesPage() {
 
 export function MuffinFacePage() {
   const images = [
-    '/images/muffin-1.jpg',
-    '/images/muffin-2.jpg',
-    '/images/muffin-3.jpg',
-    '/images/muffin-4.jpg',
-    '/images/muffin-5.jpg',
+    '/images/muffin-1.webp',
+    '/images/muffin-2.webp',
+    '/images/muffin-3.webp',
+    '/images/muffin-4.webp',
+    '/images/muffin-5.webp',
   ];
   return (
     <div className="w-full bg-white py-12 px-6">

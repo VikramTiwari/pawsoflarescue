@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import compression from 'compression';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { buildSeedState } from '../src/crm/seedData';
@@ -37,6 +38,7 @@ function routeParam(val: string | string[]): string {
 
 export function createApp(db: DbClient, options?: { staticDir?: string }) {
   const app = express();
+  app.use(compression());
   app.use(cors());
   app.use(express.json({ limit: '2mb' }));
 
@@ -153,8 +155,8 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
           JSON.stringify(Array.isArray(b.attributes) ? b.attributes : ['Vaccinated', 'Microchipped']),
           JSON.stringify(Array.isArray(b.summaryParagraphs) ? b.summaryParagraphs : [String(b.shortSubtitle ?? `Meet ${name}!`)]),
           JSON.stringify(Array.isArray(b.fullBioParagraphs) ? b.fullBioParagraphs : [String(b.shortSubtitle ?? `Meet ${name}!`)]),
-          String(b.thumbnail ?? '/images/home-adoptable-mick.jpg'),
-          JSON.stringify(Array.isArray(b.gallery) ? b.gallery : [String(b.thumbnail ?? '/images/home-adoptable-mick.jpg')]),
+          String(b.thumbnail ?? '/images/home-adoptable-mick.webp'),
+          JSON.stringify(Array.isArray(b.gallery) ? b.gallery : [String(b.thumbnail ?? '/images/home-adoptable-mick.webp')]),
           String(b.stage ?? 'Intake'),
           String(b.intakeDate ?? todayIso()),
           String(b.source ?? 'City Shelter'),
@@ -763,8 +765,30 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
 
   // Optional static SPA hosting (for prod + Playwright)
   if (options?.staticDir && fs.existsSync(options.staticDir)) {
-    app.use(express.static(options.staticDir));
+    app.use(
+      '/assets',
+      express.static(path.join(options.staticDir, 'assets'), {
+        maxAge: '365d',
+        immutable: true,
+      })
+    );
+    app.use(
+      '/images',
+      express.static(path.join(options.staticDir, 'images'), {
+        maxAge: '7d',
+      })
+    );
+    app.use(
+      express.static(options.staticDir, {
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      })
+    );
     app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(options.staticDir!, 'index.html'));
     });
   }

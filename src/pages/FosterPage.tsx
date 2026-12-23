@@ -62,21 +62,21 @@ const FOSTER_STORIES = [
     title: 'My #FosterFail story with a four-legged friend',
     quote:
       "It changed my mind about the breeds I'm compatible with, I never thought I would ever love a chihuahua, but it let me see past breeds and see their individual personalities more.",
-    image: '/images/story-santana.jpg',
+    image: '/images/story-santana.webp',
   },
   {
     slug: 'my-foster-story-stanley',
     title: "Pawl Stanley's Foster-to-Adopt Story",
     quote:
       "I was very surprised with fostering, the best way to describe it is, watching a dog for a friend you haven't met yet.",
-    image: '/images/story-pawl-stanley.jpg',
+    image: '/images/story-pawl-stanley.webp',
   },
   {
     slug: 'my-foster-story-seasoned-foster',
     title: "Biggie's Foster Father shares his experience",
     quote:
       "People don't realize how just a small step like fostering a dog, can make such a big difference...",
-    image: '/images/story-biggie.jpg',
+    image: '/images/story-biggie.webp',
   },
 ];
 
@@ -122,7 +122,7 @@ export function FosterPage() {
 
           <div>
             <img
-              src="/images/foster-hero.jpg"
+              src="/images/foster-hero.webp"
               alt="Paws of L.A. Rescue fosters and dogs beneath the Hollywood Sign"
               className="w-full h-[360px] sm:h-[400px] object-cover rounded-[2px]"
             />

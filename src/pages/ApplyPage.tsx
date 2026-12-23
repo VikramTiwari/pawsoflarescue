@@ -9,7 +9,7 @@ export function ApplyPage() {
         {/* Adoption Panel */}
         <div className="grid grid-cols-1 sm:grid-cols-2 bg-white">
           <img
-            src="/images/apply-adopt.jpeg"
+            src="/images/apply-adopt.webp"
             alt="Happy adoptive couple on the beach with their rescue dog"
             className="w-full h-[320px] sm:h-full sm:min-h-[420px] object-cover"
           />
@@ -35,7 +35,7 @@ export function ApplyPage() {
         {/* Foster Panel */}
         <div className="grid grid-cols-1 sm:grid-cols-2 bg-white">
           <img
-            src="/images/apply-foster.jpeg"
+            src="/images/apply-foster.webp"
             alt="Small black and tan rescue pup wrapped in a blue blanket"
             className="w-full h-[320px] sm:h-full sm:min-h-[420px] object-cover"
           />
@@ -66,7 +66,7 @@ export function ApplyPage() {
       <section className="grid grid-cols-1 lg:grid-cols-2 min-h-[380px]">
         <div className="relative flex flex-col items-center justify-center text-center px-8 py-14 bg-[#f5f3f5] overflow-hidden">
           <img
-            src="/images/volunteer-6.jpeg"
+            src="/images/volunteer-6.webp"
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover opacity-12"
@@ -104,7 +104,7 @@ export function ApplyPage() {
 
         <div className="relative flex items-center justify-center px-8 py-14 bg-[#5a2d54]/70 overflow-hidden">
           <img
-            src="/images/volunteer-6.jpeg"
+            src="/images/volunteer-6.webp"
             alt="Smiling rescue volunteers holding adorable dogs"
             className="absolute inset-0 w-full h-full object-cover"
           />

@@ -49,7 +49,7 @@ export function Header() {
           aria-label="Paws of L.A. Rescue Home"
         >
           <img
-            src="/images/logo.png"
+            src="/images/logo.webp"
             alt="Paws of L.A. Rescue"
             className="h-[62px] w-auto object-contain"
           />

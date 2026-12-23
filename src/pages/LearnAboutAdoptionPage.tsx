@@ -22,27 +22,27 @@ const WHY_ADOPT_ITEMS = [
 
 const ADOPTION_STEPS = [
   {
-    image: '/images/adopt-step-1.jpg',
+    image: '/images/adopt-step-1.webp',
     title: 'Send us your application',
     text: 'Fill out our adoption application below.',
   },
   {
-    image: '/images/adopt-step-2.jpg',
+    image: '/images/adopt-step-2.webp',
     title: 'Call and consultation',
     text: 'Once submitted, we will review your application and reach out to set up a consultation, evaluate your needs and preferences.',
   },
   {
-    image: '/images/adopt-step-3.jpg',
+    image: '/images/adopt-step-3.webp',
     title: 'Meet and Greet',
     text: 'If we believe the dog is a right fit for your home, we will arrange a meet and greet.',
   },
   {
-    image: '/images/adopt-step-4.jpg',
+    image: '/images/adopt-step-4.webp',
     title: 'Home check and trial period',
     text: 'If the meet and greet goes well, a home check will be scheduled. The opportunity for a trial period with the dog in your house as a part of your day, before any adoption is finalized to ensure it is a good match.',
   },
   {
-    image: '/images/adopt-step-5.jpg',
+    image: '/images/adopt-step-5.webp',
     title: 'Official adoption',
     text: 'When both parties agree this is a good match after the trial period, we will send you the Adoption Contract for signing-along with transferring the microchip and copies of medical records.',
   },
@@ -81,7 +81,7 @@ export function LearnAboutAdoptionPage() {
 
           <div>
             <img
-              src="/images/why-adopt.jpg"
+              src="/images/why-adopt.webp"
               alt="Rescue chihuahua peeking warmly out of a dark blanket"
               className="w-full aspect-square object-cover rounded-[4px]"
             />
@@ -159,7 +159,7 @@ export function LearnAboutAdoptionPage() {
       <section className="w-full grid grid-cols-1 md:grid-cols-2 min-h-[360px] mt-12">
         <div className="overflow-hidden">
           <img
-            src="/images/not-ready-laptop.jpg"
+            src="/images/not-ready-laptop.webp"
             alt="Volunteer working on laptop outdoors"
             className="w-full h-full object-cover min-h-[260px]"
           />

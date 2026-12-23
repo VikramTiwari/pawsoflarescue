@@ -5,16 +5,16 @@ import { EXTERNAL_LINKS } from '../data/siteData';
 import { HIGHLIGHTED_VOLUNTEER_CARDS } from '../data/volunteerJobs';
 
 const COLLAGE_IMAGES = [
-  { src: '/images/volunteer-1.jpeg', alt: 'Volunteer holding rescue dog outdoors' },
-  { src: '/images/volunteer-2.jpeg', alt: 'Two dogs playing on green grass' },
-  { src: '/images/volunteer-6.jpeg', alt: 'Rescue team and pups at community event' },
-  { src: '/images/volunteer-3.jpeg', alt: 'Pair of rescue dogs relaxing side by side' },
-  { src: '/images/volunteer-7.jpeg', alt: 'Smiling volunteer cuddling dark rescue pup' },
-  { src: '/images/volunteer-4.jpeg', alt: 'Mick Jagger getting a gentle treat' },
-  { src: '/images/volunteer-5.jpeg', alt: 'Marc Madison and Richard Peraza volunteering' },
-  { src: '/images/volunteer-8.png', alt: 'Team walk with rescue dogs' },
-  { src: '/images/volunteer-9.jpeg', alt: 'Volunteer comforting small rescue dog' },
-  { src: '/images/volunteer-10.jpeg', alt: 'Foster dog posing with pink bandana' },
+  { src: '/images/volunteer-1.webp', alt: 'Volunteer holding rescue dog outdoors' },
+  { src: '/images/volunteer-2.webp', alt: 'Two dogs playing on green grass' },
+  { src: '/images/volunteer-6.webp', alt: 'Rescue team and pups at community event' },
+  { src: '/images/volunteer-3.webp', alt: 'Pair of rescue dogs relaxing side by side' },
+  { src: '/images/volunteer-7.webp', alt: 'Smiling volunteer cuddling dark rescue pup' },
+  { src: '/images/volunteer-4.webp', alt: 'Mick Jagger getting a gentle treat' },
+  { src: '/images/volunteer-5.webp', alt: 'Marc Madison and Richard Peraza volunteering' },
+  { src: '/images/volunteer-8.webp', alt: 'Team walk with rescue dogs' },
+  { src: '/images/volunteer-9.webp', alt: 'Volunteer comforting small rescue dog' },
+  { src: '/images/volunteer-10.webp', alt: 'Foster dog posing with pink bandana' },
 ];
 
 export function VolunteerPage() {
@@ -48,7 +48,7 @@ export function VolunteerPage() {
 
           <div className="order-1 md:order-2">
             <img
-              src="/images/volunteer-1.jpeg"
+              src="/images/volunteer-1.webp"
               alt="Smiling volunteer holding a small white rescue dog"
               className="w-full h-[380px] sm:h-[460px] object-cover"
             />

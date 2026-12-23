@@ -31,7 +31,7 @@ export function StayPage() {
           <div className="relative bg-[#f8f4ee] overflow-hidden flex items-end justify-center pt-10 px-6">
             <div aria-hidden="true" className="absolute inset-0 hero-paw-watermark" />
             <img
-              src="/images/hero-dog.png"
+              src="/images/hero-dog.webp"
               alt="Rescue dog waiting comfortably with family"
               className="relative w-full max-w-[480px] h-auto object-contain block"
             />

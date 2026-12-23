@@ -45,7 +45,7 @@ export function Footer() {
                   className="hover:opacity-85 transition-opacity"
                 >
                   <img
-                    src="/images/social-facebook.png"
+                    src="/images/social-facebook.webp"
                     alt="Facebook"
                     className="w-[28px] h-[28px] rounded-full object-cover"
                   />
@@ -58,7 +58,7 @@ export function Footer() {
                   className="hover:opacity-85 transition-opacity"
                 >
                   <img
-                    src="/images/social-instagram.png"
+                    src="/images/social-instagram.webp"
                     alt="Instagram"
                     className="w-[28px] h-[28px] rounded-full object-cover"
                   />
@@ -71,7 +71,7 @@ export function Footer() {
                   className="hover:opacity-85 transition-opacity"
                 >
                   <img
-                    src="/images/social-amazon.png"
+                    src="/images/social-amazon.webp"
                     alt="Amazon"
                     className="w-[28px] h-[28px] rounded-full object-cover"
                   />
@@ -86,12 +86,12 @@ export function Footer() {
           {/* Transparency Badges */}
           <div className="flex items-center gap-4 pt-1">
             <img
-              src="/images/badge-guidestar.png"
+              src="/images/badge-guidestar.webp"
               alt="GuideStar Silver Seal of Transparency"
               className="w-[82px] h-[82px] object-contain"
             />
             <img
-              src="/images/badge-adoptapet.png"
+              src="/images/badge-adoptapet.webp"
               alt="Adopt-a-Pet.com Approved Shelter 2022"
               className="w-[86px] h-[82px] object-contain"
             />

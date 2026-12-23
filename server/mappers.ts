@@ -25,7 +25,7 @@ export function mapDog(r: Record<string, unknown>): CrmDog {
     attributes: (r.attributes as string[]) ?? [],
     summaryParagraphs: (r.summary_paragraphs as string[]) ?? [],
     fullBioParagraphs: (r.full_bio_paragraphs as string[]) ?? [],
-    thumbnail: String(r.thumbnail ?? '/images/home-adoptable-mick.jpg'),
+    thumbnail: String(r.thumbnail ?? '/images/home-adoptable-mick.webp'),
     gallery: (r.gallery as string[]) ?? [],
     stage: r.stage as CrmDog['stage'],
     intakeDate: String(r.intake_date ?? ''),
