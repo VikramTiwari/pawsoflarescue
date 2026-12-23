@@ -112,6 +112,8 @@ export const FOOTER_COLUMNS = {
     links: [
       { label: 'Our Mission', to: '/mission' },
       { label: 'Contact Us', to: '/contact' },
+      { label: 'Process Guides', to: '/workflows' },
+      { label: 'Member Portal', to: '/login' },
       { label: 'Staff CRM', to: '/crm' },
     ],
   },

@@ -51,8 +51,13 @@ const ALL_ROUTES = [
   '/crm/donations',
   '/crm/expenses',
   '/crm/tasks',
+  '/crm/workflows',
+  '/crm/team',
   '/crm/inbox',
   '/crm/settings',
+  '/login',
+  '/portal',
+  '/workflows',
 ];
 
 test.describe('Cross-Route Health, Images, Errors & Responsive Overflow', () => {

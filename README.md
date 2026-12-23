@@ -40,6 +40,18 @@ npm run test:e2e     # Run Playwright UI E2E tests (desktop + mobile)
 npx playwright test  # Run API + E2E suites together
 ```
 
+### Multi-Role Accounts & Guided Workflows
+- **Roles (`users` table)**: `admin`, `coordinator`, `volunteer`, `foster`, and `pet_parent`.
+- **Self-Registration**: `/login` allows anyone to sign up as a `pet_parent` or `volunteer` (`POST /api/auth/register`). Admins manage all roles, accounts, and password resets at `/crm/team`.
+- **Member Portal (`/portal`)**: Personalized hub showing active workflows, own applications, own donations, volunteer shift RSVPs, profile editor, and password change.
+- **Guided Workflows (`/workflows`, `/portal/workflows`, `/crm/workflows`)**: 6 built-in step-by-step playbooks (Adoption Journey, Fundraising & Donor Stewardship, Foster Placement, Dog Intake & Medical Clearance, Volunteer Onboarding, and S.T.A.Y. / P.A.S.S. Support) readable by anyone and trackable with persisted step checkoffs, notes, and custom staff templates.
+- **Development Demo Accounts** (seeded only outside `NODE_ENV=production`):
+  - Admin: `staff@pawsoflarescue.org` / `paws-admin-dev`
+  - Coordinator: `care@pawsoflarescue.org` / `paws-coord-dev`
+  - Volunteer: `volunteer@pawsoflarescue.org` / `paws-vol-dev`
+  - Foster: `foster@pawsoflarescue.org` / `paws-foster-dev`
+  - Pet Parent: `parent@pawsoflarescue.org` / `paws-parent-dev`
+
 ### Hosting Cheaply With PostgreSQL
 1. Create a free PostgreSQL database on **Neon** or **Supabase** (or ~$5/mo Railway Postgres).
 2. Set environment variables:

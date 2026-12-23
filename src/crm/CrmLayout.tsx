@@ -9,6 +9,8 @@ import {
   Receipt,
   CheckSquare,
   Inbox,
+  ListChecks,
+  Shield,
   Settings,
   ExternalLink,
   LogOut,
@@ -16,6 +18,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { isStaffRole, USER_ROLE_LABELS } from '../portal/types';
 import { CrmCommandSearch } from './CrmCommandSearch';
 import { CrmLoginPage } from './CrmLoginPage';
 import { useCrm } from './store';
@@ -48,6 +51,35 @@ export function CrmLayout() {
     return <CrmLoginPage />;
   }
 
+  if (!isStaffRole(authUser.role)) {
+    return (
+      <div className="min-h-screen bg-[#f8f4ee] flex items-center justify-center px-5">
+        <div className="max-w-[440px] w-full bg-white rounded-[16px] p-8 border border-[#e5dfd7] shadow-md text-center space-y-4">
+          <Shield className="w-10 h-10 text-[#5a2d54] mx-auto" />
+          <h1 className="font-display font-bold text-[24px] text-[#5a2d54]">
+            Staff Access Required
+          </h1>
+          <p className="text-[14px] text-[#555555]">
+            You are signed in as <strong>{authUser.name}</strong> ({USER_ROLE_LABELS[authUser.role]}
+            ). Use the Member Portal for your workflows, shifts, applications, and gifts.
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link to="/portal" className="btn-plum text-[13.5px] px-5 py-2.5">
+              Go to Member Portal
+            </Link>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="px-5 py-2.5 rounded-full border border-[#5a2d54] text-[#5a2d54] text-[13.5px] font-display font-semibold cursor-pointer"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const openApps = state.applications.filter(
     (a) => a.status !== 'Approved' && a.status !== 'Declined'
   ).length;
@@ -62,7 +94,11 @@ export function CrmLayout() {
     { to: '/crm/donations', label: 'Donations', icon: HeartHandshake },
     { to: '/crm/expenses', label: 'Expenses', icon: Receipt },
     { to: '/crm/tasks', label: 'Tasks', icon: CheckSquare, badge: openTasks },
+    { to: '/crm/workflows', label: 'Workflows', icon: ListChecks },
     { to: '/crm/inbox', label: 'Inbox & Gizmo', icon: Inbox, badge: openInbox },
+    ...(authUser.role === 'admin'
+      ? [{ to: '/crm/team', label: 'Team & Accounts', icon: Shield }]
+      : []),
     { to: '/crm/settings', label: 'Data & Backup', icon: Settings },
   ];
 

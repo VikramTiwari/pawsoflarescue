@@ -31,6 +31,23 @@ const CrmInboxPage = lazy(() => import('./crm/CrmInboxPage').then((m) => ({ defa
 const CrmSettingsPage = lazy(() =>
   import('./crm/CrmSettingsPage').then((m) => ({ default: m.CrmSettingsPage }))
 );
+const CrmTeamPage = lazy(() =>
+  import('./crm/CrmTeamPage').then((m) => ({ default: m.CrmTeamPage }))
+);
+
+// Lazy-loaded multi-role Member Portal & Guided Workflows
+const LoginPage = lazy(() =>
+  import('./portal/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const PortalLayout = lazy(() =>
+  import('./portal/PortalLayout').then((m) => ({ default: m.PortalLayout }))
+);
+const PortalDashboardPage = lazy(() =>
+  import('./portal/PortalDashboardPage').then((m) => ({ default: m.PortalDashboardPage }))
+);
+const WorkflowsPage = lazy(() =>
+  import('./portal/WorkflowsPage').then((m) => ({ default: m.WorkflowsPage }))
+);
 
 // Lazy-loaded public routes (keeps initial homepage bundle tiny, especially posts.ts)
 const StayPage = lazy(() => import('./pages/StayPage').then((m) => ({ default: m.StayPage })));
@@ -146,6 +163,9 @@ const ROUTE_TITLES: Record<string, string> = {
   '/birthdayfundraiser': 'Birthday Fundraiser | Paws of L.A. Rescue',
   '/newslettersignup': 'NEWSLETTERSIGNUP | Paws of L.A. Rescue',
   '/crm': 'Rescue CRM | Paws of L.A. Rescue',
+  '/login': 'Account Login | Paws of L.A. Rescue',
+  '/portal': 'Member Portal | Paws of L.A. Rescue',
+  '/workflows': 'Guided Workflows | Paws of L.A. Rescue',
 };
 
 function RouteFallback() {
@@ -211,8 +231,31 @@ export default function App() {
           <Route path="donations" element={<CrmDonationsPage />} />
           <Route path="expenses" element={<CrmExpensesPage />} />
           <Route path="tasks" element={<CrmTasksPage />} />
+          <Route path="workflows" element={<WorkflowsPage isCrmView />} />
           <Route path="inbox" element={<CrmInboxPage />} />
+          <Route path="team" element={<CrmTeamPage />} />
           <Route path="settings" element={<CrmSettingsPage />} />
+        </Route>
+
+        {/* Unified Multi-Role Login & Member Portal */}
+        <Route
+          path="/login"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <LoginPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/portal"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <PortalLayout />
+            </Suspense>
+          }
+        >
+          <Route index element={<PortalDashboardPage />} />
+          <Route path="workflows" element={<WorkflowsPage isCrmView />} />
         </Route>
 
         {/* Public Website */}
@@ -249,6 +292,7 @@ export default function App() {
                 <Route path="/shop" element={<ShopPage />} />
                 <Route path="/birthdayfundraiser" element={<BirthdayFundraiserPage />} />
                 <Route path="/newslettersignup" element={<NewsletterSignupPage />} />
+                <Route path="/workflows" element={<WorkflowsPage />} />
                 <Route path="/thankyou" element={<ThankYouPage variant="adoption" />} />
                 <Route path="/donate-thank-you" element={<ThankYouPage variant="donation" />} />
                 <Route path="/askgizmo" element={<AskGizmoPage />} />

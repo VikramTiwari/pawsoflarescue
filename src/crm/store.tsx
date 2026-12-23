@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { isStaffRole, type AuthUser, type UserRole } from '../portal/types';
 import { buildSeedState } from './seedData';
 import { ToastBanner, type ToastMessage } from './ToastBanner';
 import type {
@@ -70,11 +71,6 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T | null> {
   return result.ok ? result.data : null;
 }
 
-interface AuthUser {
-  email: string;
-  role: string;
-}
-
 interface CrmContextValue {
   state: CrmState;
   backendMode: 'postgres' | 'pglite' | 'local';
@@ -84,7 +80,16 @@ interface CrmContextValue {
   dismissToast: () => void;
   authUser: AuthUser | null;
   authChecked: boolean;
-  login: (password: string, email?: string) => Promise<{ ok: boolean; error?: string }>;
+  login: (password: string, email?: string) => Promise<{ ok: boolean; user?: AuthUser; error?: string }>;
+  register: (input: {
+    name: string;
+    email: string;
+    password: string;
+    role: 'pet_parent' | 'volunteer';
+    phone?: string;
+    city?: string;
+  }) => Promise<{ ok: boolean; user?: AuthUser; error?: string }>;
+  updateAuthUser: (user: AuthUser) => void;
   logout: () => Promise<void>;
   refreshState: () => Promise<void>;
   addDog: (dog: Omit<CrmDog, 'id' | 'slug'>) => CrmDog;
@@ -209,10 +214,23 @@ export function CrmProvider({ children }: { children: ReactNode }) {
 
       if (me?.authenticated && me.user) {
         setAuthUser(me.user);
-        const remote = await apiJson<CrmState>('/api/crm/state');
-        if (remote && active) {
-          setState(remote);
-          setBackendMode(health.db);
+        setBackendMode(health.db);
+        if (isStaffRole(me.user.role as UserRole)) {
+          const remote = await apiJson<CrmState>('/api/crm/state');
+          if (remote && active) {
+            setState(remote);
+          }
+        } else {
+          const publicDogs = await apiJson<CrmDog[]>('/api/public/dogs');
+          if (publicDogs && active) {
+            setState((prev) => ({
+              ...prev,
+              dogs: [
+                ...publicDogs,
+                ...prev.dogs.filter((d) => !d.showOnWebsite && !publicDogs.some((pd) => pd.id === d.id)),
+              ],
+            }));
+          }
         }
       } else {
         setAuthUser(null);
@@ -275,11 +293,37 @@ export function CrmProvider({ children }: { children: ReactNode }) {
           return { ok: false, error: data.error ?? 'Invalid staff password.' };
         }
         setAuthUser(data.user);
-        await hydrateAuthenticatedState();
-        return { ok: true };
+        if (isStaffRole(data.user.role)) {
+          await hydrateAuthenticatedState();
+        }
+        return { ok: true, user: data.user };
       } catch {
         return { ok: false, error: 'Unable to reach server. Please try again.' };
       }
+    },
+    async register(input) {
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(input),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          user?: AuthUser;
+          error?: string;
+        };
+        if (!res.ok || !data.user) {
+          return { ok: false, error: data.error ?? 'Could not create account.' };
+        }
+        setAuthUser(data.user);
+        return { ok: true, user: data.user };
+      } catch {
+        return { ok: false, error: 'Unable to reach server. Please try again.' };
+      }
+    },
+    updateAuthUser(user) {
+      setAuthUser(user);
     },
     async logout() {
       await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
@@ -480,7 +524,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
             `New ${app.type} submission from ${app.applicantName}${app.dogName ? ` (${app.dogName})` : ''}.`
           ),
         }),
-        authUser ? '/api/crm/applications' : '/api/public/applications',
+        isStaffRole(authUser?.role) ? '/api/crm/applications' : '/api/public/applications',
         { method: 'POST', body: JSON.stringify(app) },
         'Could not submit application'
       );
@@ -600,7 +644,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
             `Logged $${donation.amount.toFixed(0)} ${donation.frequency} gift from ${donation.donorName} (${donation.method}).`
           ),
         }),
-        authUser ? '/api/crm/donations' : '/api/public/donations',
+        isStaffRole(authUser?.role) ? '/api/crm/donations' : '/api/public/donations',
         { method: 'POST', body: JSON.stringify(donation) },
         'Could not save donation'
       );
@@ -720,7 +764,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
           messages: [msg, ...prev.messages],
           activities: pushActivity(prev, 'inbox', `New ${msg.source} entry from ${msg.name}.`),
         }),
-        authUser ? '/api/crm/messages' : '/api/public/messages',
+        isStaffRole(authUser?.role) ? '/api/crm/messages' : '/api/public/messages',
         { method: 'POST', body: JSON.stringify(msg) },
         'Could not submit message'
       );

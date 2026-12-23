@@ -12,6 +12,8 @@ const PUBLIC_AUDIT_ROUTES = [
   '/donate',
   '/contact',
   '/faq-askgizmo',
+  '/login',
+  '/workflows',
 ];
 
 const CRM_AUDIT_ROUTES = [
@@ -22,7 +24,10 @@ const CRM_AUDIT_ROUTES = [
   '/crm/donations',
   '/crm/expenses',
   '/crm/tasks',
+  '/crm/workflows',
+  '/crm/team',
   '/crm/inbox',
+  '/portal',
 ];
 
 test.describe('Axe Accessibility Audit (critical & serious)', () => {
