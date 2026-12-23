@@ -1,0 +1,779 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import cors from 'cors';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import { buildSeedState } from '../src/crm/seedData';
+import type { CrmContact, CrmState } from '../src/crm/types';
+import type { DbClient } from './db';
+import {
+  loadFullState,
+  mapApplication,
+  mapDog,
+  mapDonation,
+  mapExpense,
+  mapMessage,
+  mapTask,
+} from './mappers';
+import { insertFullState } from './seed';
+
+function uid(prefix: string): string {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+async function logActivity(db: DbClient, kind: string, text: string): Promise<void> {
+  await db.query(
+    'INSERT INTO activities (id, timestamp, text, kind) VALUES ($1, $2, $3, $4)',
+    [uid('act'), new Date().toISOString(), text, kind]
+  );
+}
+
+function routeParam(val: string | string[]): string {
+  return Array.isArray(val) ? val[0] ?? '' : val;
+}
+
+export function createApp(db: DbClient, options?: { staticDir?: string }) {
+  const app = express();
+  app.use(cors());
+  app.use(express.json({ limit: '2mb' }));
+
+  const wrap =
+    (fn: (req: Request, res: Response) => Promise<void>) =>
+    (req: Request, res: Response, next: NextFunction) => {
+      Promise.resolve(fn(req, res)).catch(next);
+    };
+
+  // Health
+  app.get(
+    '/api/health',
+    wrap(async (_req, res) => {
+      const { rows } = await db.query<{ count: string }>(
+        'SELECT COUNT(*)::text AS count FROM dogs'
+      );
+      res.json({ ok: true, db: db.mode, dogsCount: Number(rows[0]?.count ?? 0) });
+    })
+  );
+
+  // Public adoptable dogs
+  app.get(
+    '/api/public/dogs',
+    wrap(async (_req, res) => {
+      const { rows } = await db.query(
+        'SELECT * FROM dogs WHERE show_on_website = TRUE ORDER BY created_at DESC, id ASC'
+      );
+      res.json(rows.map(mapDog));
+    })
+  );
+
+  // Full CRM snapshot / backup / reset
+  app.get(
+    '/api/crm/state',
+    wrap(async (_req, res) => {
+      res.json(await loadFullState(db));
+    })
+  );
+
+  app.get(
+    '/api/crm/export',
+    wrap(async (_req, res) => {
+      const state = await loadFullState(db);
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="paws-of-la-crm-${todayIso()}.json"`
+      );
+      res.send(JSON.stringify(state, null, 2));
+    })
+  );
+
+  app.post(
+    '/api/crm/import',
+    wrap(async (req, res) => {
+      const payload = req.body as Partial<CrmState>;
+      if (!Array.isArray(payload?.dogs) || !Array.isArray(payload?.contacts)) {
+        res.status(400).json({ error: 'Invalid backup: dogs and contacts arrays are required.' });
+        return;
+      }
+      await insertFullState(db, { ...buildSeedState(), ...payload });
+      res.json(await loadFullState(db));
+    })
+  );
+
+  app.post(
+    '/api/crm/reset',
+    wrap(async (_req, res) => {
+      await insertFullState(db, buildSeedState());
+      res.json(await loadFullState(db));
+    })
+  );
+
+  // DOGS
+  app.get(
+    '/api/crm/dogs',
+    wrap(async (_req, res) => {
+      const { rows } = await db.query('SELECT * FROM dogs ORDER BY created_at DESC, id ASC');
+      res.json(rows.map(mapDog));
+    })
+  );
+
+  app.post(
+    '/api/crm/dogs',
+    wrap(async (req, res) => {
+      const b = req.body ?? {};
+      const name = String(b.name ?? '').trim().toUpperCase();
+      if (!name) {
+        res.status(400).json({ error: 'Dog name is required.' });
+        return;
+      }
+      const id = String(b.id || uid('dog'));
+      const baseSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || id;
+      const slug = `${baseSlug}-${Math.random().toString(36).slice(2, 5)}`;
+      const { rows } = await db.query(
+        `INSERT INTO dogs (
+          id, slug, name, short_subtitle, age, weight, breed, location, location_note,
+          attributes, summary_paragraphs, full_bio_paragraphs, thumbnail, gallery,
+          stage, intake_date, source, foster_contact_id, adopter_contact_id,
+          show_on_website, medical, notes
+        ) VALUES (
+          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22
+        ) RETURNING *`,
+        [
+          id,
+          b.slug ? String(b.slug) : slug,
+          name,
+          String(b.shortSubtitle ?? `${name} is ready for a loving home.`),
+          String(b.age ?? 'Unknown'),
+          String(b.weight ?? 'TBD'),
+          String(b.breed ?? 'Mixed Breed'),
+          String(b.location ?? 'Los Angeles, CA'),
+          b.locationNote ?? null,
+          JSON.stringify(Array.isArray(b.attributes) ? b.attributes : ['Vaccinated', 'Microchipped']),
+          JSON.stringify(Array.isArray(b.summaryParagraphs) ? b.summaryParagraphs : [String(b.shortSubtitle ?? `Meet ${name}!`)]),
+          JSON.stringify(Array.isArray(b.fullBioParagraphs) ? b.fullBioParagraphs : [String(b.shortSubtitle ?? `Meet ${name}!`)]),
+          String(b.thumbnail ?? '/images/home-adoptable-mick.jpg'),
+          JSON.stringify(Array.isArray(b.gallery) ? b.gallery : [String(b.thumbnail ?? '/images/home-adoptable-mick.jpg')]),
+          String(b.stage ?? 'Intake'),
+          String(b.intakeDate ?? todayIso()),
+          String(b.source ?? 'City Shelter'),
+          b.fosterContactId ?? null,
+          b.adopterContactId ?? null,
+          Boolean(b.showOnWebsite),
+          JSON.stringify(
+            b.medical ?? {
+              wellnessExam: false,
+              spayedNeutered: false,
+              vaccinated: false,
+              heartwormTest: false,
+              fleaTick: false,
+              dewormed: false,
+              bloodPanel: false,
+              microchipped: false,
+            }
+          ),
+          String(b.notes ?? ''),
+        ]
+      );
+      await logActivity(db, 'dog', `Added rescue dog ${name} (${String(b.stage ?? 'Intake')}).`);
+      res.status(201).json(mapDog(rows[0]));
+    })
+  );
+
+  app.patch(
+    '/api/crm/dogs/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const existingR = await db.query('SELECT * FROM dogs WHERE id = $1', [id]);
+      if (existingR.rows.length === 0) {
+        res.status(404).json({ error: 'Dog not found.' });
+        return;
+      }
+      const cur = mapDog(existingR.rows[0]);
+      const p = req.body ?? {};
+      const nextStage = p.stage ?? cur.stage;
+      const showOnWebsite =
+        nextStage === 'Adopted' && p.showOnWebsite === undefined
+          ? false
+          : p.showOnWebsite ?? cur.showOnWebsite;
+      const { rows } = await db.query(
+        `UPDATE dogs SET
+          name = $2, short_subtitle = $3, age = $4, weight = $5, breed = $6,
+          location = $7, stage = $8, foster_contact_id = $9, adopter_contact_id = $10,
+          show_on_website = $11, medical = $12, notes = $13
+         WHERE id = $1 RETURNING *`,
+        [
+          id,
+          p.name ?? cur.name,
+          p.shortSubtitle ?? cur.shortSubtitle,
+          p.age ?? cur.age,
+          p.weight ?? cur.weight,
+          p.breed ?? cur.breed,
+          p.location ?? cur.location,
+          nextStage,
+          p.fosterContactId === undefined ? cur.fosterContactId ?? null : p.fosterContactId || null,
+          p.adopterContactId === undefined ? cur.adopterContactId ?? null : p.adopterContactId || null,
+          Boolean(showOnWebsite),
+          JSON.stringify(p.medical ?? cur.medical),
+          p.notes ?? cur.notes,
+        ]
+      );
+      await logActivity(
+        db,
+        'dog',
+        p.stage && p.stage !== cur.stage
+          ? `Moved ${cur.name} from ${cur.stage} to ${p.stage}.`
+          : `Updated profile for ${String(p.name ?? cur.name)}.`
+      );
+      res.json(mapDog(rows[0]));
+    })
+  );
+
+  app.delete(
+    '/api/crm/dogs/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const { rows } = await db.query('DELETE FROM dogs WHERE id = $1 RETURNING name', [id]);
+      if (rows.length === 0) {
+        res.status(404).json({ error: 'Dog not found.' });
+        return;
+      }
+      await logActivity(db, 'dog', `Removed dog record ${String(rows[0].name)}.`);
+      res.json({ deleted: true, id });
+    })
+  );
+
+  // CONTACTS
+  app.get(
+    '/api/crm/contacts',
+    wrap(async (_req, res) => {
+      const state = await loadFullState(db);
+      res.json(state.contacts);
+    })
+  );
+
+  app.post(
+    '/api/crm/contacts',
+    wrap(async (req, res) => {
+      const b = req.body ?? {};
+      const firstName = String(b.firstName ?? '').trim();
+      const email = String(b.email ?? '').trim();
+      if (!firstName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        res.status(400).json({ error: 'Valid firstName and email are required.' });
+        return;
+      }
+      const id = String(b.id || uid('cnt'));
+      const createdAt = todayIso();
+      const roles = Array.isArray(b.roles) ? b.roles : ['Volunteer'];
+      await db.query(
+        `INSERT INTO contacts (
+          id, first_name, last_name, email, phone, city, roles, housing,
+          landlord_consent, age_verified_21, age_verified_25, background_check,
+          volunteer_area, created_at
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+        [
+          id,
+          firstName,
+          String(b.lastName ?? '-').trim() || '-',
+          email,
+          String(b.phone ?? ''),
+          String(b.city ?? 'Los Angeles, CA'),
+          JSON.stringify(roles),
+          String(b.housing ?? 'Unknown'),
+          Boolean(b.landlordConsent),
+          Boolean(b.ageVerified21),
+          Boolean(b.ageVerified25),
+          Boolean(b.backgroundCheck),
+          b.volunteerArea ?? null,
+          createdAt,
+        ]
+      );
+      const notes: CrmContact['notes'] = [];
+      if (b.initialNote) {
+        const nid = uid('n');
+        await db.query(
+          'INSERT INTO contact_notes (id, contact_id, date, text) VALUES ($1,$2,$3,$4)',
+          [nid, id, createdAt, String(b.initialNote)]
+        );
+        notes.push({ id: nid, date: createdAt, text: String(b.initialNote) });
+      }
+      await logActivity(db, 'contact', `Added contact ${firstName} ${String(b.lastName ?? '')}.`);
+      res.status(201).json({
+        id,
+        firstName,
+        lastName: String(b.lastName ?? '-'),
+        email,
+        phone: String(b.phone ?? ''),
+        city: String(b.city ?? 'Los Angeles, CA'),
+        roles,
+        housing: String(b.housing ?? 'Unknown'),
+        landlordConsent: Boolean(b.landlordConsent),
+        ageVerified21: Boolean(b.ageVerified21),
+        ageVerified25: Boolean(b.ageVerified25),
+        backgroundCheck: Boolean(b.backgroundCheck),
+        volunteerArea: b.volunteerArea ?? undefined,
+        notes,
+        createdAt,
+      });
+    })
+  );
+
+  app.post(
+    '/api/crm/contacts/:id/notes',
+    wrap(async (req, res) => {
+      const contactId = routeParam(req.params.id);
+      const text = String(req.body?.text ?? '').trim();
+      if (!text) {
+        res.status(400).json({ error: 'Note text is required.' });
+        return;
+      }
+      const existing = await db.query('SELECT id FROM contacts WHERE id = $1', [contactId]);
+      if (existing.rows.length === 0) {
+        res.status(404).json({ error: 'Contact not found.' });
+        return;
+      }
+      const nid = uid('n');
+      const date = todayIso();
+      await db.query(
+        'INSERT INTO contact_notes (id, contact_id, date, text) VALUES ($1,$2,$3,$4)',
+        [nid, contactId, date, text]
+      );
+      await logActivity(db, 'contact', `Added case note: "${text.slice(0, 60)}"`);
+      res.status(201).json({ id: nid, date, text });
+    })
+  );
+
+  app.delete(
+    '/api/crm/contacts/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const { rows } = await db.query('DELETE FROM contacts WHERE id = $1 RETURNING id', [id]);
+      if (rows.length === 0) {
+        res.status(404).json({ error: 'Contact not found.' });
+        return;
+      }
+      res.json({ deleted: true, id });
+    })
+  );
+
+  // APPLICATIONS
+  app.get(
+    '/api/crm/applications',
+    wrap(async (_req, res) => {
+      const { rows } = await db.query('SELECT * FROM applications ORDER BY submitted_at DESC, id DESC');
+      res.json(rows.map(mapApplication));
+    })
+  );
+
+  app.post(
+    '/api/crm/applications',
+    wrap(async (req, res) => {
+      const b = req.body ?? {};
+      const applicantName = String(b.applicantName ?? '').trim();
+      const email = String(b.email ?? '').trim();
+      if (!applicantName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        res.status(400).json({ error: 'Valid applicantName and email are required.' });
+        return;
+      }
+      const id = String(b.id || uid('app'));
+      const { rows } = await db.query(
+        `INSERT INTO applications (
+          id, type, status, applicant_name, email, phone, city, dog_name,
+          summary, submitted_at, assigned_to, reviewer_notes, housing, landlord_consent, documents
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`,
+        [
+          id,
+          String(b.type ?? 'Adoption'),
+          String(b.status ?? 'New'),
+          applicantName,
+          email,
+          String(b.phone ?? ''),
+          String(b.city ?? 'Los Angeles, CA'),
+          b.dogName ?? null,
+          String(b.summary ?? ''),
+          todayIso(),
+          String(b.assignedTo ?? 'Rescue Care Coordinator'),
+          String(b.reviewerNotes ?? ''),
+          b.housing ?? null,
+          typeof b.landlordConsent === 'boolean' ? b.landlordConsent : null,
+          b.documents ? JSON.stringify(b.documents) : null,
+        ]
+      );
+      await logActivity(
+        db,
+        'application',
+        `New ${String(b.type ?? 'Adoption')} submission from ${applicantName}.`
+      );
+      res.status(201).json(mapApplication(rows[0]));
+    })
+  );
+
+  app.patch(
+    '/api/crm/applications/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const ex = await db.query('SELECT * FROM applications WHERE id = $1', [id]);
+      if (ex.rows.length === 0) {
+        res.status(404).json({ error: 'Application not found.' });
+        return;
+      }
+      const cur = mapApplication(ex.rows[0]);
+      const p = req.body ?? {};
+      const { rows } = await db.query(
+        `UPDATE applications SET status = $2, reviewer_notes = $3, documents = $4 WHERE id = $1 RETURNING *`,
+        [
+          id,
+          p.status ?? cur.status,
+          p.reviewerNotes ?? cur.reviewerNotes,
+          p.documents ? JSON.stringify(p.documents) : cur.documents ? JSON.stringify(cur.documents) : null,
+        ]
+      );
+      if (p.status && p.status !== cur.status) {
+        await logActivity(db, 'application', `${cur.applicantName} (${cur.type}) → ${String(p.status)}.`);
+      }
+      res.json(mapApplication(rows[0]));
+    })
+  );
+
+  app.post(
+    '/api/crm/applications/:id/approve',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const ex = await db.query('SELECT * FROM applications WHERE id = $1', [id]);
+      if (ex.rows.length === 0) {
+        res.status(404).json({ error: 'Application not found.' });
+        return;
+      }
+      const appRec = mapApplication(ex.rows[0]);
+      const role =
+        appRec.type === 'Adoption'
+          ? 'Adopter'
+          : appRec.type === 'Foster'
+          ? 'Foster'
+          : appRec.type === 'Volunteer'
+          ? 'Volunteer'
+          : appRec.type === 'P.A.S.S.'
+          ? 'PASS Family'
+          : 'STAY Family';
+      const existingCnt = await db.query(
+        'SELECT * FROM contacts WHERE LOWER(email) = LOWER($1)',
+        [appRec.email]
+      );
+      let contactId: string;
+      if (existingCnt.rows.length > 0) {
+        contactId = String(existingCnt.rows[0].id);
+        const roles = (existingCnt.rows[0].roles as string[]) ?? [];
+        if (!roles.includes(role)) {
+          await db.query('UPDATE contacts SET roles = $2 WHERE id = $1', [
+            contactId,
+            JSON.stringify([...roles, role]),
+          ]);
+        }
+      } else {
+        contactId = uid('cnt');
+        const [firstName, ...rest] = appRec.applicantName.trim().split(' ');
+        await db.query(
+          `INSERT INTO contacts (
+            id, first_name, last_name, email, phone, city, roles, housing,
+            landlord_consent, age_verified_21, age_verified_25, background_check, created_at
+          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+          [
+            contactId,
+            firstName || appRec.applicantName,
+            rest.join(' ') || 'Applicant',
+            appRec.email,
+            appRec.phone,
+            appRec.city || 'Los Angeles, CA',
+            JSON.stringify([role]),
+            appRec.housing ?? 'Unknown',
+            Boolean(appRec.landlordConsent),
+            true,
+            appRec.type === 'Foster',
+            false,
+            todayIso(),
+          ]
+        );
+      }
+      const { rows } = await db.query(
+        'UPDATE applications SET status = $2, contact_id = $3 WHERE id = $1 RETURNING *',
+        [id, 'Approved', contactId]
+      );
+      await logActivity(
+        db,
+        'application',
+        `Approved ${appRec.type} application for ${appRec.applicantName} and synced Contact.`
+      );
+      res.json({ application: mapApplication(rows[0]), contactId });
+    })
+  );
+
+  // DONATIONS
+  app.get(
+    '/api/crm/donations',
+    wrap(async (_req, res) => {
+      const { rows } = await db.query('SELECT * FROM donations ORDER BY date DESC, id DESC');
+      res.json(rows.map(mapDonation));
+    })
+  );
+
+  app.post(
+    '/api/crm/donations',
+    wrap(async (req, res) => {
+      const b = req.body ?? {};
+      const amount = Number(b.amount);
+      const donorName = String(b.donorName ?? '').trim();
+      if (!donorName || !Number.isFinite(amount) || amount <= 0) {
+        res.status(400).json({ error: 'donorName and positive amount are required.' });
+        return;
+      }
+      const id = String(b.id || uid('don'));
+      const { rows } = await db.query(
+        `INSERT INTO donations (
+          id, donor_name, email, amount, frequency, method, date, honoree, comment,
+          stewardship_status, tax_receipt_sent
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
+        [
+          id,
+          donorName,
+          String(b.email ?? 'donor@example.com'),
+          amount,
+          String(b.frequency ?? 'One-time'),
+          String(b.method ?? 'Donorbox'),
+          String(b.date ?? todayIso()),
+          b.honoree ?? null,
+          b.comment ?? null,
+          String(b.stewardshipStatus ?? 'Pending Letter'),
+          Boolean(b.taxReceiptSent),
+        ]
+      );
+      await logActivity(db, 'donation', `Logged $${amount} gift from ${donorName}.`);
+      res.status(201).json(mapDonation(rows[0]));
+    })
+  );
+
+  app.patch(
+    '/api/crm/donations/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const ex = await db.query('SELECT * FROM donations WHERE id = $1', [id]);
+      if (ex.rows.length === 0) {
+        res.status(404).json({ error: 'Donation not found.' });
+        return;
+      }
+      const cur = mapDonation(ex.rows[0]);
+      const p = req.body ?? {};
+      const { rows } = await db.query(
+        'UPDATE donations SET stewardship_status = $2, tax_receipt_sent = $3 WHERE id = $1 RETURNING *',
+        [id, p.stewardshipStatus ?? cur.stewardshipStatus, p.taxReceiptSent ?? cur.taxReceiptSent]
+      );
+      res.json(mapDonation(rows[0]));
+    })
+  );
+
+  // EXPENSES
+  app.get(
+    '/api/crm/expenses',
+    wrap(async (_req, res) => {
+      const { rows } = await db.query('SELECT * FROM expenses ORDER BY date DESC, id DESC');
+      res.json(rows.map(mapExpense));
+    })
+  );
+
+  app.post(
+    '/api/crm/expenses',
+    wrap(async (req, res) => {
+      const b = req.body ?? {};
+      const amount = Number(b.amount);
+      const item = String(b.item ?? '').trim();
+      if (!item || !Number.isFinite(amount) || amount <= 0) {
+        res.status(400).json({ error: 'item and positive amount are required.' });
+        return;
+      }
+      const id = String(b.id || uid('exp'));
+      const { rows } = await db.query(
+        `INSERT INTO expenses (id, dog_id, dog_name, category, item, vendor, amount, date)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
+        [
+          id,
+          b.dogId || null,
+          String(b.dogName ?? 'General Rescue'),
+          String(b.category ?? 'MEDICAL'),
+          item,
+          String(b.vendor ?? ''),
+          amount,
+          String(b.date ?? todayIso()),
+        ]
+      );
+      await logActivity(db, 'expense', `Logged $${amount.toFixed(2)} ${String(b.category ?? 'MEDICAL')} expense.`);
+      res.status(201).json(mapExpense(rows[0]));
+    })
+  );
+
+  app.delete(
+    '/api/crm/expenses/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const { rows } = await db.query('DELETE FROM expenses WHERE id = $1 RETURNING id', [id]);
+      if (rows.length === 0) {
+        res.status(404).json({ error: 'Expense not found.' });
+        return;
+      }
+      res.json({ deleted: true, id });
+    })
+  );
+
+  // TASKS
+  app.get(
+    '/api/crm/tasks',
+    wrap(async (_req, res) => {
+      const { rows } = await db.query('SELECT * FROM tasks ORDER BY due_date ASC, id DESC');
+      res.json(rows.map(mapTask));
+    })
+  );
+
+  app.post(
+    '/api/crm/tasks',
+    wrap(async (req, res) => {
+      const b = req.body ?? {};
+      const title = String(b.title ?? '').trim();
+      if (!title) {
+        res.status(400).json({ error: 'Task title is required.' });
+        return;
+      }
+      const id = String(b.id || uid('tsk'));
+      const { rows } = await db.query(
+        `INSERT INTO tasks (id, title, assignee, due_date, priority, status, related_type, related_label)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
+        [
+          id,
+          title,
+          String(b.assignee ?? 'Rescue Care Coordinator'),
+          String(b.dueDate ?? todayIso()),
+          String(b.priority ?? 'Normal'),
+          String(b.status ?? 'Open'),
+          b.relatedType ?? null,
+          b.relatedLabel ?? null,
+        ]
+      );
+      await logActivity(db, 'task', `Created task: ${title}.`);
+      res.status(201).json(mapTask(rows[0]));
+    })
+  );
+
+  app.patch(
+    '/api/crm/tasks/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const ex = await db.query('SELECT * FROM tasks WHERE id = $1', [id]);
+      if (ex.rows.length === 0) {
+        res.status(404).json({ error: 'Task not found.' });
+        return;
+      }
+      const cur = mapTask(ex.rows[0]);
+      const p = req.body ?? {};
+      const { rows } = await db.query(
+        'UPDATE tasks SET status = $2, priority = $3 WHERE id = $1 RETURNING *',
+        [id, p.status ?? cur.status, p.priority ?? cur.priority]
+      );
+      res.json(mapTask(rows[0]));
+    })
+  );
+
+  app.delete(
+    '/api/crm/tasks/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const { rows } = await db.query('DELETE FROM tasks WHERE id = $1 RETURNING id', [id]);
+      if (rows.length === 0) {
+        res.status(404).json({ error: 'Task not found.' });
+        return;
+      }
+      res.json({ deleted: true, id });
+    })
+  );
+
+  // MESSAGES / GIZMO / BIRTHDAYS / NEWSLETTER
+  app.get(
+    '/api/crm/messages',
+    wrap(async (_req, res) => {
+      const { rows } = await db.query('SELECT * FROM messages ORDER BY date DESC, id DESC');
+      res.json(rows.map(mapMessage));
+    })
+  );
+
+  app.post(
+    '/api/crm/messages',
+    wrap(async (req, res) => {
+      const b = req.body ?? {};
+      const email = String(b.email ?? '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        res.status(400).json({ error: 'Valid email is required.' });
+        return;
+      }
+      const id = String(b.id || uid('msg'));
+      const { rows } = await db.query(
+        `INSERT INTO messages (id, source, name, email, phone, subject, body, date, status, birthday)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+        [
+          id,
+          String(b.source ?? 'Contact Form'),
+          String(b.name ?? 'Supporter'),
+          email,
+          b.phone ?? null,
+          String(b.subject ?? 'Website Inquiry'),
+          String(b.body ?? ''),
+          todayIso(),
+          'Open',
+          b.birthday ?? null,
+        ]
+      );
+      await logActivity(
+        db,
+        'inbox',
+        `New ${String(b.source ?? 'Contact Form')} entry from ${String(b.name ?? email)}.`
+      );
+      res.status(201).json(mapMessage(rows[0]));
+    })
+  );
+
+  app.patch(
+    '/api/crm/messages/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const ex = await db.query('SELECT * FROM messages WHERE id = $1', [id]);
+      if (ex.rows.length === 0) {
+        res.status(404).json({ error: 'Message not found.' });
+        return;
+      }
+      const cur = mapMessage(ex.rows[0]);
+      const p = req.body ?? {};
+      const { rows } = await db.query(
+        'UPDATE messages SET status = $2, answer = $3 WHERE id = $1 RETURNING *',
+        [id, p.status ?? cur.status, p.answer ?? cur.answer ?? null]
+      );
+      res.json(mapMessage(rows[0]));
+    })
+  );
+
+  // Unknown API route
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
+  // Optional static SPA hosting (for prod + Playwright)
+  if (options?.staticDir && fs.existsSync(options.staticDir)) {
+    app.use(express.static(options.staticDir));
+    app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => {
+      res.sendFile(path.join(options.staticDir!, 'index.html'));
+    });
+  }
+
+  // Error handler
+  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('[api error]', err);
+    res.status(500).json({ error: 'Internal server error.' });
+  });
+
+  return app;
+}
