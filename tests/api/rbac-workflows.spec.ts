@@ -194,4 +194,79 @@ test.describe('Multi-Role RBAC Accounts & Guided Workflows API', () => {
     expect((await staff.delete(`/api/crm/workflows/templates/${tpl.id}`)).ok()).toBeTruthy();
     await staff.dispose();
   });
+
+  test('Team Chat enforces channel RBAC and answers live @crm queries safely by role', async ({
+    playwright,
+  }) => {
+    const anon = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:4591' });
+    expect((await anon.get('/api/chat/channels')).status()).toBe(401);
+    await anon.dispose();
+
+    // Pet parent cannot access #crm-ops and cannot leak org financials via @crm
+    const parent = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:4591' });
+    await parent.post('/api/auth/login', {
+      data: { email: 'parent@pawsoflarescue.org', password: 'paws-parent-dev' },
+    });
+    const parentChannels = await (await parent.get('/api/chat/channels')).json();
+    expect(parentChannels.some((c: { slug: string }) => c.slug === 'general')).toBe(true);
+    expect(parentChannels.some((c: { slug: string }) => c.slug === 'crm-ops')).toBe(false);
+    expect((await parent.get('/api/chat/channels/ch-crm-ops/messages')).status()).toBe(403);
+
+    const parentExp = await (
+      await parent.post('/api/chat/channels/ch-general/messages', {
+        data: { body: '@crm expenses summary' },
+      })
+    ).json();
+    expect(parentExp.botReply.isBot).toBe(true);
+    expect(parentExp.botReply.body).toContain('restricted');
+
+    const parentDogs = await (
+      await parent.post('/api/chat/channels/ch-general/messages', {
+        data: { body: '@crm which dogs are available?' },
+      })
+    ).json();
+    expect(parentDogs.botReply.body).toContain('MICK JAGGER');
+    await parent.dispose();
+
+    // Admin sees #crm-ops, asks live dog + donation + expense questions, creates channel, deletes msg
+    const admin = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:4591' });
+    await admin.post('/api/auth/login', {
+      data: { email: 'staff@pawsoflarescue.org', password: 'paws-admin-dev' },
+    });
+    const adminChannels = await (await admin.get('/api/chat/channels')).json();
+    expect(adminChannels.some((c: { slug: string }) => c.slug === 'crm-ops')).toBe(true);
+
+    const mickQ = await (
+      await admin.post('/api/chat/channels/ch-crm-ops/messages', {
+        data: { body: '@crm tell me about Mick Jagger' },
+      })
+    ).json();
+    expect(mickQ.botReply.body).toContain('MICK JAGGER');
+    expect(mickQ.botReply.linkedUrl).toBe('/crm/dogs/dog-mick-jagger');
+
+    const donQ = await (
+      await admin.post('/api/chat/channels/ch-crm-ops/messages', {
+        data: { body: '@crm total donations' },
+      })
+    ).json();
+    expect(donQ.botReply.body).toContain('Donations snapshot');
+    expect(donQ.botReply.linkedUrl).toBe('/crm/donations');
+
+    const searchMsgs = await (
+      await admin.get('/api/chat/channels/ch-crm-ops/messages?q=mick')
+    ).json();
+    expect(searchMsgs.length).toBeGreaterThanOrEqual(1);
+
+    const newCh = await admin.post('/api/chat/channels', {
+      data: {
+        name: 'holiday-drive',
+        description: 'Winter campaign coordination',
+        allowedRoles: ['admin', 'coordinator', 'volunteer'],
+      },
+    });
+    expect(newCh.status()).toBe(201);
+
+    expect((await admin.delete(`/api/chat/messages/${mickQ.message.id}`)).ok()).toBeTruthy();
+    await admin.dispose();
+  });
 });

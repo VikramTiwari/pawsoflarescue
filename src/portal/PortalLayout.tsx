@@ -7,6 +7,7 @@ import {
   ListChecks,
   LogOut,
   Menu,
+  MessageSquare,
   Shield,
   X,
 } from 'lucide-react';
@@ -38,6 +39,7 @@ export function PortalLayout() {
   const navItems = [
     { to: '/portal', label: 'My Hub', icon: Home, end: true },
     { to: '/portal/workflows', label: 'Guided Workflows', icon: ListChecks },
+    { to: '/portal/chat', label: 'Team Chat', icon: MessageSquare },
     { to: '/volunteercalendar', label: 'Volunteer Calendar', icon: Calendar },
   ];
 

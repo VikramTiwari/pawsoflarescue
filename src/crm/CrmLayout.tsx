@@ -10,6 +10,7 @@ import {
   CheckSquare,
   Inbox,
   ListChecks,
+  MessageSquare,
   Shield,
   Settings,
   ExternalLink,
@@ -95,6 +96,7 @@ export function CrmLayout() {
     { to: '/crm/expenses', label: 'Expenses', icon: Receipt },
     { to: '/crm/tasks', label: 'Tasks', icon: CheckSquare, badge: openTasks },
     { to: '/crm/workflows', label: 'Workflows', icon: ListChecks },
+    { to: '/crm/chat', label: 'Team Chat', icon: MessageSquare },
     { to: '/crm/inbox', label: 'Inbox & Gizmo', icon: Inbox, badge: openInbox },
     ...(authUser.role === 'admin'
       ? [{ to: '/crm/team', label: 'Team & Accounts', icon: Shield }]

@@ -12,6 +12,7 @@ import { buildSeedState } from '../src/crm/seedData';
 import type { CrmContact, CrmState } from '../src/crm/types';
 import { requireStaffAuth } from './auth';
 import type { DbClient } from './db';
+import { createChatRouter } from './routesChat';
 import { createUsersRouter } from './routesUsers';
 import { createWorkflowsRouter } from './routesWorkflows';
 import {
@@ -204,9 +205,10 @@ export function createApp(
     message: { error: 'Too many submissions. Please try again shortly.' },
   });
 
-  // Auth, member accounts, admin team CRUD, and guided workflows routers
+  // Auth, member accounts, admin team CRUD, guided workflows, and internal team chat routers
   app.use(createUsersRouter(db, authLimiter));
   app.use(createWorkflowsRouter(db));
+  app.use(createChatRouter(db));
 
   // Public adoptable dogs
   app.get(

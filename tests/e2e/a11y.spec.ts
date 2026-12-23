@@ -25,9 +25,11 @@ const CRM_AUDIT_ROUTES = [
   '/crm/expenses',
   '/crm/tasks',
   '/crm/workflows',
+  '/crm/chat',
   '/crm/team',
   '/crm/inbox',
   '/portal',
+  '/portal/chat',
 ];
 
 test.describe('Axe Accessibility Audit (critical & serious)', () => {

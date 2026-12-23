@@ -48,6 +48,9 @@ const PortalDashboardPage = lazy(() =>
 const WorkflowsPage = lazy(() =>
   import('./portal/WorkflowsPage').then((m) => ({ default: m.WorkflowsPage }))
 );
+const TeamChatPage = lazy(() =>
+  import('./portal/TeamChatPage').then((m) => ({ default: m.TeamChatPage }))
+);
 
 // Lazy-loaded public routes (keeps initial homepage bundle tiny, especially posts.ts)
 const StayPage = lazy(() => import('./pages/StayPage').then((m) => ({ default: m.StayPage })));
@@ -232,6 +235,7 @@ export default function App() {
           <Route path="expenses" element={<CrmExpensesPage />} />
           <Route path="tasks" element={<CrmTasksPage />} />
           <Route path="workflows" element={<WorkflowsPage isCrmView />} />
+          <Route path="chat" element={<TeamChatPage />} />
           <Route path="inbox" element={<CrmInboxPage />} />
           <Route path="team" element={<CrmTeamPage />} />
           <Route path="settings" element={<CrmSettingsPage />} />
@@ -256,6 +260,7 @@ export default function App() {
         >
           <Route index element={<PortalDashboardPage />} />
           <Route path="workflows" element={<WorkflowsPage isCrmView />} />
+          <Route path="chat" element={<TeamChatPage />} />
         </Route>
 
         {/* Public Website */}

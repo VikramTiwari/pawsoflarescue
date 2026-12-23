@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, Trash2, Upload, Star, X } from 'lucide-react';
+import { ChevronLeft, MessageSquare, Trash2, Upload, Star, X } from 'lucide-react';
 import { useCrm } from './store';
 import type { DogStage, MedicalRecord } from './types';
 
@@ -51,17 +51,26 @@ export function CrmDogDetailPage() {
           <ChevronLeft className="w-4 h-4" />
           Back to Rescue Dogs
         </Link>
-        <button
-          type="button"
-          onClick={() => {
-            deleteDog(dog.id);
-            navigate('/crm/dogs');
-          }}
-          className="inline-flex items-center gap-1.5 text-[13px] text-[#b42318] border border-[#fecdca] bg-white hover:bg-[#fef3f2] px-4 py-1.5 rounded-full cursor-pointer"
-        >
-          <Trash2 className="w-4 h-4" />
-          Delete Record
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to={`/crm/chat?channel=crm-ops&entity=${encodeURIComponent(`Dog:${dog.id}:${dog.name}`)}&url=${encodeURIComponent(`/crm/dogs/${dog.id}`)}`}
+            className="inline-flex items-center gap-1.5 text-[13px] font-display font-semibold text-[#5a2d54] border border-[#5a2d54] bg-white hover:bg-[#f3edf2] px-4 py-1.5 rounded-full"
+          >
+            <MessageSquare className="w-4 h-4" />
+            Ask Team
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              deleteDog(dog.id);
+              navigate('/crm/dogs');
+            }}
+            className="inline-flex items-center gap-1.5 text-[13px] text-[#b42318] border border-[#fecdca] bg-white hover:bg-[#fef3f2] px-4 py-1.5 rounded-full cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" />
+            Delete Record
+          </button>
+        </div>
       </div>
 
       <div className="bg-white rounded-[12px] p-6 border border-[#e5dfd7] shadow-sm grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6">

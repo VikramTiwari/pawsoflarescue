@@ -79,4 +79,29 @@ test.describe('Multi-Role Member Portal & Guided Workflows', () => {
     await expect(page).toHaveURL(/\/crm\/workflows$/);
     await expect(page.getByRole('button', { name: 'New Template' })).toBeVisible();
   });
+
+  test('staff uses Team Chat in /crm/chat to ask live CRM questions and attach dogs', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Desktop team chat & CRM attachment check');
+    await page.goto('/crm/dogs/dog-mick-jagger');
+    await page.getByLabel('Password').fill('paws-admin-dev');
+    await page.getByRole('button', { name: 'Sign In to CRM' }).click();
+
+    await page.getByRole('link', { name: 'Ask Team' }).click();
+    await expect(page).toHaveURL(/\/crm\/chat\?channel=crm-ops/);
+    await expect(page.getByText('Attached Dog: MICK JAGGER')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Total donations', exact: true }).click();
+    await expect(page.getByText(/Donations snapshot:/i).first()).toBeVisible();
+
+    await page.getByLabel('Chat message input').fill('@crm urgent tasks');
+    await page.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(page.getByText(/open task\(s\)/i).first()).toBeVisible();
+
+    await page.reload();
+    await page.getByRole('button', { name: /crm-ops/i }).click();
+    await expect(page.getByText(/Donations snapshot:/i).first()).toBeVisible();
+  });
 });

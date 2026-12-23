@@ -45,6 +45,7 @@ npx playwright test  # Run API + E2E suites together
 - **Self-Registration**: `/login` allows anyone to sign up as a `pet_parent` or `volunteer` (`POST /api/auth/register`). Admins manage all roles, accounts, and password resets at `/crm/team`.
 - **Member Portal (`/portal`)**: Personalized hub showing active workflows, own applications, own donations, volunteer shift RSVPs, profile editor, and password change.
 - **Guided Workflows (`/workflows`, `/portal/workflows`, `/crm/workflows`)**: 6 built-in step-by-step playbooks (Adoption Journey, Fundraising & Donor Stewardship, Foster Placement, Dog Intake & Medical Clearance, Volunteer Onboarding, and S.T.A.Y. / P.A.S.S. Support) readable by anyone and trackable with persisted step checkoffs, notes, and custom staff templates.
+- **Internal Team Chat & CRM Q&A (`/crm/chat`, `/portal/chat`)**: Role-scoped channels (`#general`, `#adoption-team`, `#foster-care`, `#volunteers`, `#fundraising`, and staff-only `#crm-ops`), message search, custom staff channels, dog record deep-links (`Ask Team`), and live `@crm` queries backed by PostgreSQL with strict RBAC filtering (non-staff accounts never receive private donor/expense/contact data).
 - **Development Demo Accounts** (seeded only outside `NODE_ENV=production`):
   - Admin: `staff@pawsoflarescue.org` / `paws-admin-dev`
   - Coordinator: `care@pawsoflarescue.org` / `paws-coord-dev`

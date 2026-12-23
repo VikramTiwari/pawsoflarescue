@@ -52,11 +52,13 @@ const ALL_ROUTES = [
   '/crm/expenses',
   '/crm/tasks',
   '/crm/workflows',
+  '/crm/chat',
   '/crm/team',
   '/crm/inbox',
   '/crm/settings',
   '/login',
   '/portal',
+  '/portal/chat',
   '/workflows',
 ];
 

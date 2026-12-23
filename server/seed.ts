@@ -1,6 +1,7 @@
 import { buildSeedState } from '../src/crm/seedData';
 import type { CrmState } from '../src/crm/types';
 import { seedUsersIfEmpty } from './auth';
+import { seedChatIfEmpty } from './chatSeeds';
 import type { DbClient } from './db';
 import { seedWorkflowsIfEmpty } from './workflowSeeds';
 
@@ -251,6 +252,7 @@ export async function seedIfEmpty(db: DbClient): Promise<boolean> {
   await seedVolunteerShiftsIfEmpty(db);
   await seedUsersIfEmpty(db);
   await seedWorkflowsIfEmpty(db);
+  await seedChatIfEmpty(db);
   const { rows } = await db.query<{ count: string }>('SELECT COUNT(*)::text AS count FROM dogs');
   if (Number(rows[0]?.count ?? 0) > 0) return false;
   await insertFullState(db, buildSeedState());
