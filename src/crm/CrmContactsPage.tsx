@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { Download, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useCrm } from './store';
 import type { ContactRole } from './types';
 
@@ -103,14 +103,24 @@ export function CrmContactsPage() {
             Unified directory of adopters, fosters, volunteers, donors, and PASS/STAY families.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowAdd(true)}
-          className="btn-plum inline-flex items-center gap-1.5 text-[14px] px-5 py-2.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          Add Contact
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/api/crm/export/contacts.csv"
+            download="paws-contacts.csv"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5a2d54] text-[#5a2d54] hover:bg-[#f3edf2] text-[13px] font-display font-semibold"
+          >
+            <Download className="w-4 h-4" />
+            Export CSV
+          </a>
+          <button
+            type="button"
+            onClick={() => setShowAdd(true)}
+            className="btn-plum inline-flex items-center gap-1.5 text-[14px] px-5 py-2.5 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Add Contact
+          </button>
+        </div>
       </div>
 
       {/* Filters */}

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { FileText, Plus, X } from 'lucide-react';
+import { Download, FileText, Plus, Printer, X } from 'lucide-react';
 import { ORG_INFO } from '../data/siteData';
 import { useCrm } from './store';
 import type { CrmDonation, DonationFrequency, DonationMethod, StewardshipStatus } from './types';
@@ -63,14 +63,24 @@ export function CrmDonationsPage() {
             letters.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowAdd(true)}
-          className="btn-plum inline-flex items-center gap-1.5 text-[14px] px-5 py-2.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          Log Donation
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/api/crm/export/donors.csv"
+            download="paws-donors.csv"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5a2d54] text-[#5a2d54] hover:bg-[#f3edf2] text-[13px] font-display font-semibold"
+          >
+            <Download className="w-4 h-4" />
+            Export CSV
+          </a>
+          <button
+            type="button"
+            onClick={() => setShowAdd(true)}
+            className="btn-plum inline-flex items-center gap-1.5 text-[14px] px-5 py-2.5 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Log Donation
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -251,7 +261,7 @@ export function CrmDonationsPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-[12px] p-8 w-full max-w-[500px] space-y-4 shadow-xl"
+            className="printable-receipt bg-white rounded-[12px] p-8 w-full max-w-[500px] space-y-4 shadow-xl"
           >
             <div className="flex justify-between items-start">
               <div>
@@ -260,7 +270,7 @@ export function CrmDonationsPage() {
                 </h2>
                 <p className="text-[12px] text-[#666]">501(c)3 Nonprofit · EIN {ORG_INFO.ein}</p>
               </div>
-              <button type="button" aria-label="Close receipt" onClick={() => setReceiptDonation(null)} className="cursor-pointer">
+              <button type="button" aria-label="Close receipt" onClick={() => setReceiptDonation(null)} className="no-print cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -273,7 +283,15 @@ export function CrmDonationsPage() {
                 this letter for your tax records.
               </p>
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="no-print flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5a2d54] text-[#5a2d54] hover:bg-[#f3edf2] text-[13px] font-display font-semibold cursor-pointer"
+              >
+                <Printer className="w-4 h-4" />
+                Print / Save PDF
+              </button>
               <button
                 type="button"
                 onClick={() => {

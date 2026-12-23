@@ -20,6 +20,12 @@ import {
 } from './auth';
 import type { DbClient } from './db';
 import {
+  buildCsv,
+  buildPetFeedJson,
+  buildPetFeedXml,
+  verifyDonorboxSignature,
+} from './exports';
+import {
   loadFullState,
   mapApplication,
   mapDog,
@@ -151,7 +157,14 @@ export function createApp(
   );
   app.use(compression());
   app.use(cors(buildCorsOptions()));
-  app.use(express.json({ limit: '2mb' }));
+  app.use(
+    express.json({
+      limit: '2mb',
+      verify(req, _res, buf) {
+        (req as Request & { rawBody?: string }).rawBody = buf.toString('utf-8');
+      },
+    })
+  );
 
   const apiWriteLimiter = rateLimit({
     windowMs: 60 * 1000,
@@ -234,6 +247,93 @@ export function createApp(
         'SELECT * FROM dogs WHERE show_on_website = TRUE ORDER BY created_at DESC, id ASC'
       );
       res.json(rows.map(mapDog));
+    })
+  );
+
+  // Public syndication feeds (Petfinder / Adopt-a-Pet friendly)
+  app.get(
+    '/api/public/feed.json',
+    wrap(async (req, res) => {
+      const { rows } = await db.query(
+        'SELECT * FROM dogs WHERE show_on_website = TRUE ORDER BY created_at DESC, id ASC'
+      );
+      const baseUrl =
+        process.env.PUBLIC_SITE_URL?.replace(/\/$/, '') ||
+        `${req.protocol}://${req.get('host')}`;
+      res.json(buildPetFeedJson(rows.map(mapDog), baseUrl));
+    })
+  );
+
+  app.get(
+    '/api/public/feed.xml',
+    wrap(async (req, res) => {
+      const { rows } = await db.query(
+        'SELECT * FROM dogs WHERE show_on_website = TRUE ORDER BY created_at DESC, id ASC'
+      );
+      const baseUrl =
+        process.env.PUBLIC_SITE_URL?.replace(/\/$/, '') ||
+        `${req.protocol}://${req.get('host')}`;
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.send(buildPetFeedXml(rows.map(mapDog), baseUrl));
+    })
+  );
+
+  // Donorbox webhook (idempotent insert + optional HMAC-SHA256 verification)
+  app.post(
+    '/api/webhooks/donorbox',
+    publicIntakeLimiter,
+    wrap(async (req, res) => {
+      const secret = process.env.DONORBOX_WEBHOOK_SECRET?.trim();
+      if (secret) {
+        const rawBody = (req as Request & { rawBody?: string }).rawBody ?? JSON.stringify(req.body ?? {});
+        const sig =
+          req.get('x-donorbox-signature') || req.get('donorbox-signature') || undefined;
+        if (!verifyDonorboxSignature(rawBody, sig, secret)) {
+          res.status(401).json({ error: 'Invalid webhook signature.' });
+          return;
+        }
+      }
+      const events = Array.isArray(req.body) ? req.body : [req.body];
+      let inserted = 0;
+      for (const evt of events) {
+        const payload = (evt && typeof evt === 'object' ? evt : {}) as Record<string, unknown>;
+        const externalId = String(payload.id ?? payload.donation_id ?? '').trim();
+        const amount = Number(payload.amount ?? payload.donation_amount ?? 0);
+        if (!externalId || !Number.isFinite(amount) || amount <= 0) continue;
+        const donorObj =
+          payload.donor && typeof payload.donor === 'object'
+            ? (payload.donor as Record<string, unknown>)
+            : {};
+        const donorName =
+          String(
+            payload.donor_name ??
+              `${String(donorObj.first_name ?? '')} ${String(donorObj.last_name ?? '')}`.trim()
+          ).trim() || 'Donorbox Supporter';
+        const email = String(donorObj.email ?? payload.email ?? 'donor@example.com').trim();
+        const freqRaw = String(payload.donation_type ?? payload.frequency ?? 'one_time').toLowerCase();
+        const frequency = freqRaw.includes('month')
+          ? 'Monthly'
+          : freqRaw.includes('quarter')
+          ? 'Quarterly'
+          : 'One-time';
+        const date = String(payload.donation_date ?? todayIso()).slice(0, 10);
+        const comment = payload.comment ? String(payload.comment) : null;
+        const id = `donorbox-${externalId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+        const r = await db.query(
+          `INSERT INTO donations (
+            id, donor_name, email, amount, frequency, method, date, comment,
+            stewardship_status, tax_receipt_sent
+          ) VALUES ($1,$2,$3,$4,$5,'Donorbox',$6,$7,'Pending Letter',FALSE)
+          ON CONFLICT (id) DO NOTHING
+          RETURNING id`,
+          [id, donorName, email, amount, frequency, date, comment]
+        );
+        if (r.rows.length > 0) {
+          inserted += 1;
+          await logActivity(db, 'donation', `Synced Donorbox gift $${amount} from ${donorName}.`);
+        }
+      }
+      res.status(200).json({ ok: true, inserted });
     })
   );
 
@@ -573,6 +673,82 @@ export function createApp(
         `attachment; filename="paws-of-la-crm-${todayIso()}.json"`
       );
       res.send(JSON.stringify(state, null, 2));
+    })
+  );
+
+  // CSV Exports (with formula-injection neutralization)
+  app.get(
+    '/api/crm/export/donors.csv',
+    wrap(async (req, res) => {
+      const year = typeof req.query.year === 'string' && /^\d{4}$/.test(req.query.year) ? req.query.year : '';
+      const { rows } = await db.query(
+        year
+          ? 'SELECT * FROM donations WHERE date LIKE $1 ORDER BY date DESC'
+          : 'SELECT * FROM donations ORDER BY date DESC',
+        year ? [`${year}-%`] : undefined
+      );
+      const csv = buildCsv(
+        ['Date', 'Donor Name', 'Email', 'Amount', 'Frequency', 'Method', 'Honoree', 'Stewardship Status', 'Tax Receipt Sent', 'Comment'],
+        rows.map((r) => [
+          r.date,
+          r.donor_name,
+          r.email,
+          Number(r.amount).toFixed(2),
+          r.frequency,
+          r.method,
+          r.honoree ?? '',
+          r.stewardship_status,
+          r.tax_receipt_sent ? 'Yes' : 'No',
+          r.comment ?? '',
+        ])
+      );
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="paws-donors${year ? `-${year}` : ''}.csv"`
+      );
+      res.send(csv);
+    })
+  );
+
+  app.get(
+    '/api/crm/export/expenses.csv',
+    wrap(async (_req, res) => {
+      const { rows } = await db.query('SELECT * FROM expenses ORDER BY date DESC');
+      const csv = buildCsv(
+        ['Date', 'Dog', 'Category', 'Item', 'Vendor', 'Amount'],
+        rows.map((r) => [r.date, r.dog_name, r.category, r.item, r.vendor, Number(r.amount).toFixed(2)])
+      );
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="paws-expenses.csv"');
+      res.send(csv);
+    })
+  );
+
+  app.get(
+    '/api/crm/export/contacts.csv',
+    wrap(async (_req, res) => {
+      const state = await loadFullState(db);
+      const csv = buildCsv(
+        ['First Name', 'Last Name', 'Email', 'Phone', 'City', 'Roles', 'Housing', 'Landlord Consent', '21+', '25+', 'BG Check', 'Created At'],
+        state.contacts.map((c) => [
+          c.firstName,
+          c.lastName,
+          c.email,
+          c.phone,
+          c.city,
+          c.roles.join('; '),
+          c.housing,
+          c.landlordConsent ? 'Yes' : 'No',
+          c.ageVerified21 ? 'Yes' : 'No',
+          c.ageVerified25 ? 'Yes' : 'No',
+          c.backgroundCheck ? 'Yes' : 'No',
+          c.createdAt,
+        ])
+      );
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="paws-contacts.csv"');
+      res.send(csv);
     })
   );
 

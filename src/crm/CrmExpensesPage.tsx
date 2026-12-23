@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Download, Plus, Trash2 } from 'lucide-react';
 import { useCrm } from './store';
 import type { ExpenseCategory } from './types';
 
@@ -38,14 +38,24 @@ export function CrmExpensesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display font-bold text-[30px] text-[#5a2d54]">
-          Medical &amp; Care Expenses
-        </h1>
-        <p className="text-[14px] text-[#666666]">
-          Categorized by Paws of L.A. Rescue&apos;s exact three buckets: Medical, Supplies, and Extra
-          TLC.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display font-bold text-[30px] text-[#5a2d54]">
+            Medical &amp; Care Expenses
+          </h1>
+          <p className="text-[14px] text-[#666666]">
+            Categorized by Paws of L.A. Rescue&apos;s exact three buckets: Medical, Supplies, and Extra
+            TLC.
+          </p>
+        </div>
+        <a
+          href="/api/crm/export/expenses.csv"
+          download="paws-expenses.csv"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5a2d54] text-[#5a2d54] hover:bg-[#f3edf2] text-[13px] font-display font-semibold"
+        >
+          <Download className="w-4 h-4" />
+          Export CSV
+        </a>
       </div>
 
       {/* Inline Add Form */}

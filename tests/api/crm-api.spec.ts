@@ -376,6 +376,49 @@ test.describe('PostgreSQL CRM REST API', () => {
     expect((await request.delete(`/api/crm/applications/${app.id}`)).ok()).toBeTruthy();
   });
 
+  test('CSV exports, Petfinder feeds, and idempotent Donorbox webhook work cleanly', async ({
+    request,
+  }) => {
+    const donorsCsv = await request.get('/api/crm/export/donors.csv');
+    expect(donorsCsv.ok()).toBeTruthy();
+    expect(donorsCsv.headers()['content-type']).toContain('text/csv');
+    expect(await donorsCsv.text()).toContain('Donor Name');
+
+    const expensesCsv = await request.get('/api/crm/export/expenses.csv');
+    expect(expensesCsv.ok()).toBeTruthy();
+    expect(await expensesCsv.text()).toContain('Category');
+
+    const contactsCsv = await request.get('/api/crm/export/contacts.csv');
+    expect(contactsCsv.ok()).toBeTruthy();
+    expect(await contactsCsv.text()).toContain('First Name');
+
+    const feedJson = await (await request.get('/api/public/feed.json')).json();
+    expect(feedJson.count).toBeGreaterThanOrEqual(2);
+    expect(feedJson.animals.some((a: { name: string }) => a.name === 'MICK JAGGER')).toBe(true);
+
+    const feedXmlRes = await request.get('/api/public/feed.xml');
+    expect(feedXmlRes.ok()).toBeTruthy();
+    expect(await feedXmlRes.text()).toContain('<animals');
+
+    // Donorbox webhook idempotency check
+    const webhookPayload = {
+      id: 'test-dbx-991',
+      amount: 75,
+      donation_type: 'monthly',
+      donation_date: '2026-12-20',
+      donor: { first_name: 'Webhook', last_name: 'Donor', email: 'webhook@example.com' },
+      comment: 'For Mick Jagger!',
+    };
+    const first = await (
+      await request.post('/api/webhooks/donorbox', { data: webhookPayload })
+    ).json();
+    expect(first.inserted).toBe(1);
+    const second = await (
+      await request.post('/api/webhooks/donorbox', { data: webhookPayload })
+    ).json();
+    expect(second.inserted).toBe(0);
+  });
+
   test('Export, invalid import guard, and unknown API 404', async ({ request }) => {
     expect((await request.get('/api/does-not-exist')).status()).toBe(404);
     const exportRes = await request.get('/api/crm/export');
