@@ -8,6 +8,14 @@ import helmet from 'helmet';
 import type { z } from 'zod';
 import { buildSeedState } from '../src/crm/seedData';
 import type { CrmContact, CrmState } from '../src/crm/types';
+import {
+  clearSessionCookie,
+  getAuthenticatedUser,
+  requireStaffAuth,
+  setSessionCookie,
+  signSessionToken,
+  verifyStaffCredentials,
+} from './auth';
 import type { DbClient } from './db';
 import {
   loadFullState,
@@ -150,6 +158,52 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
     })
   );
 
+  const authLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: Number(process.env.AUTH_RATE_LIMIT ?? 20),
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: 'Too many sign-in attempts. Please wait a minute.' },
+  });
+
+  const publicIntakeLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: Number(process.env.PUBLIC_INTAKE_RATE_LIMIT ?? 60),
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: 'Too many submissions. Please try again shortly.' },
+  });
+
+  // Auth endpoints
+  app.get('/api/auth/me', (req, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) {
+      res.json({ authenticated: false, user: null });
+      return;
+    }
+    res.json({ authenticated: true, user });
+  });
+
+  app.post('/api/auth/login', authLimiter, (req, res) => {
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const emailRaw =
+      typeof req.body?.email === 'string' ? req.body.email.trim() : 'staff@pawsoflarescue.org';
+    const email = emailRaw || 'staff@pawsoflarescue.org';
+    if (!password || !verifyStaffCredentials(password)) {
+      res.status(401).json({ error: 'Invalid staff password.' });
+      return;
+    }
+    const user = { email, role: 'staff' as const };
+    const token = signSessionToken(user);
+    setSessionCookie(req, res, token);
+    res.json({ ok: true, user });
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    clearSessionCookie(req, res);
+    res.json({ ok: true });
+  });
+
   // Public adoptable dogs
   app.get(
     '/api/public/dogs',
@@ -160,6 +214,138 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
       res.json(rows.map(mapDog));
     })
   );
+
+  // Public intake endpoints (rate-limited + optional honeypot field `website`)
+  app.post(
+    '/api/public/applications',
+    publicIntakeLimiter,
+    wrap(async (req, res) => {
+      const b = parseBody(createApplicationSchema, req, res);
+      if (!b) return;
+      if (b.website && b.website.trim().length > 0) {
+        res.status(201).json({ ok: true, ignored: true });
+        return;
+      }
+      const id = b.id || uid('app');
+      const { rows } = await db.query(
+        `INSERT INTO applications (
+          id, type, status, applicant_name, email, phone, city, dog_name,
+          summary, submitted_at, assigned_to, reviewer_notes, housing, landlord_consent, documents
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`,
+        [
+          id,
+          b.type ?? 'Adoption',
+          'New',
+          b.applicantName,
+          b.email,
+          b.phone ?? '',
+          b.city ?? 'Los Angeles, CA',
+          b.dogName ?? null,
+          b.summary ?? '',
+          todayIso(),
+          'Rescue Care Coordinator',
+          '',
+          b.housing ?? null,
+          typeof b.landlordConsent === 'boolean' ? b.landlordConsent : null,
+          b.documents ? JSON.stringify(b.documents) : null,
+        ]
+      );
+      await logActivity(
+        db,
+        'application',
+        `New public ${b.type ?? 'Adoption'} submission from ${b.applicantName}.`
+      );
+      res.status(201).json(mapApplication(rows[0]));
+    })
+  );
+
+  app.post(
+    '/api/public/donations',
+    publicIntakeLimiter,
+    wrap(async (req, res) => {
+      const b = parseBody(createDonationSchema, req, res);
+      if (!b) return;
+      if (b.website && b.website.trim().length > 0) {
+        res.status(201).json({ ok: true, ignored: true });
+        return;
+      }
+      const id = b.id || uid('don');
+      const { rows } = await db.query(
+        `INSERT INTO donations (
+          id, donor_name, email, amount, frequency, method, date, honoree, comment,
+          stewardship_status, tax_receipt_sent
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
+        [
+          id,
+          b.donorName,
+          b.email ?? 'donor@example.com',
+          b.amount,
+          b.frequency ?? 'One-time',
+          b.method ?? 'Donorbox',
+          b.date ?? todayIso(),
+          b.honoree ?? null,
+          b.comment ?? null,
+          'Pending Letter',
+          false,
+        ]
+      );
+      await logActivity(db, 'donation', `New public $${b.amount} gift from ${b.donorName}.`);
+      res.status(201).json(mapDonation(rows[0]));
+    })
+  );
+
+  app.post(
+    '/api/public/messages',
+    publicIntakeLimiter,
+    wrap(async (req, res) => {
+      const b = parseBody(createMessageSchema, req, res);
+      if (!b) return;
+      if (b.website && b.website.trim().length > 0) {
+        res.status(201).json({ ok: true, ignored: true });
+        return;
+      }
+      const id = b.id || uid('msg');
+      const source = b.source ?? 'Contact Form';
+      const name = b.name || 'Supporter';
+      const { rows } = await db.query(
+        `INSERT INTO messages (id, source, name, email, phone, subject, body, date, status, birthday)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+        [
+          id,
+          source,
+          name,
+          b.email,
+          b.phone ?? null,
+          b.subject ?? 'Website Inquiry',
+          b.body ?? '',
+          todayIso(),
+          'Open',
+          b.birthday ?? null,
+        ]
+      );
+      if (source === 'Birthday Pledge' && b.birthday) {
+        await db.query(
+          `INSERT INTO tasks (id, title, assignee, due_date, priority, status, related_type, related_label)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+          [
+            uid('tsk'),
+            `Send birthday fundraiser reminder to ${name}`,
+            'Stewardship Coordinator',
+            b.birthday,
+            'Normal',
+            'Open',
+            'Donation',
+            'Birthday Pledge',
+          ]
+        );
+      }
+      await logActivity(db, 'inbox', `New ${source} entry from ${name}.`);
+      res.status(201).json(mapMessage(rows[0]));
+    })
+  );
+
+  // Protect all staff CRM API endpoints
+  app.use('/api/crm', requireStaffAuth);
 
   // Full CRM snapshot / backup / reset
   app.get(

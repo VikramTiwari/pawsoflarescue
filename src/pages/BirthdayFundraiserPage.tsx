@@ -4,7 +4,7 @@ import { ORG_INFO } from '../data/siteData';
 import { useCrm } from '../crm/store';
 
 export function BirthdayFundraiserPage() {
-  const { addMessage, addTask } = useCrm();
+  const { addMessage } = useCrm();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [birthday, setBirthday] = useState('');
@@ -25,15 +25,6 @@ export function BirthdayFundraiserPage() {
       subject: 'Birthday Fundraiser Reminder',
       body: `Pledged birthday fundraiser for ${birthday}.`,
       birthday,
-    });
-    addTask({
-      title: `Send birthday fundraiser reminder to ${name.trim()}`,
-      assignee: 'Stewardship Coordinator',
-      dueDate: birthday,
-      priority: 'Normal',
-      status: 'Open',
-      relatedType: 'Donation',
-      relatedLabel: 'Birthday Pledge',
     });
     setSubmitted(true);
   }

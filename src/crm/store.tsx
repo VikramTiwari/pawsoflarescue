@@ -53,9 +53,19 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T | null> {
   }
 }
 
+interface AuthUser {
+  email: string;
+  role: string;
+}
+
 interface CrmContextValue {
   state: CrmState;
   backendMode: 'postgres' | 'pglite' | 'local';
+  authUser: AuthUser | null;
+  authChecked: boolean;
+  login: (password: string, email?: string) => Promise<{ ok: boolean; error?: string }>;
+  logout: () => Promise<void>;
+  refreshState: () => Promise<void>;
   addDog: (dog: Omit<CrmDog, 'id' | 'slug'>) => CrmDog;
   updateDog: (id: string, patch: Partial<CrmDog>) => void;
   moveDogStage: (id: string, stage: DogStage) => void;
@@ -85,18 +95,55 @@ const CrmContext = createContext<CrmContextValue | null>(null);
 export function CrmProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<CrmState>(() => loadFallbackState());
   const [backendMode, setBackendMode] = useState<'postgres' | 'pglite' | 'local'>('local');
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
 
-  // Hydrate from PostgreSQL API when available
+  async function hydrateAuthenticatedState() {
+    const health = await apiJson<{ ok: boolean; db: 'postgres' | 'pglite' }>('/api/health');
+    if (!health?.ok) return;
+    const remote = await apiJson<CrmState>('/api/crm/state');
+    if (remote) {
+      setState(remote);
+      setBackendMode(health.db);
+    }
+  }
+
+  // Hydrate public dogs for all visitors + CRM state if staff session is active
   useEffect(() => {
     let active = true;
     (async () => {
       const health = await apiJson<{ ok: boolean; db: 'postgres' | 'pglite' }>('/api/health');
-      if (!health?.ok || !active) return;
-      const remote = await apiJson<CrmState>('/api/crm/state');
-      if (remote && active) {
-        setState(remote);
-        setBackendMode(health.db);
+      if (!active) return;
+      if (!health?.ok) {
+        setAuthChecked(true);
+        return;
       }
+
+      const me = await apiJson<{ authenticated: boolean; user: AuthUser | null }>('/api/auth/me');
+      if (!active) return;
+
+      if (me?.authenticated && me.user) {
+        setAuthUser(me.user);
+        const remote = await apiJson<CrmState>('/api/crm/state');
+        if (remote && active) {
+          setState(remote);
+          setBackendMode(health.db);
+        }
+      } else {
+        setAuthUser(null);
+        const publicDogs = await apiJson<CrmDog[]>('/api/public/dogs');
+        if (publicDogs && active) {
+          setState((prev) => ({
+            ...prev,
+            dogs: [
+              ...publicDogs,
+              ...prev.dogs.filter((d) => !d.showOnWebsite && !publicDogs.some((pd) => pd.id === d.id)),
+            ],
+          }));
+          setBackendMode(health.db);
+        }
+      }
+      if (active) setAuthChecked(true);
     })();
     return () => {
       active = false;
@@ -121,6 +168,37 @@ export function CrmProvider({ children }: { children: ReactNode }) {
   const value: CrmContextValue = {
     state,
     backendMode,
+    authUser,
+    authChecked,
+    async login(password, email) {
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password, email }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          user?: AuthUser;
+          error?: string;
+        };
+        if (!res.ok || !data.user) {
+          return { ok: false, error: data.error ?? 'Invalid staff password.' };
+        }
+        setAuthUser(data.user);
+        await hydrateAuthenticatedState();
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Unable to reach server. Please try again.' };
+      }
+    },
+    async logout() {
+      await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+      setAuthUser(null);
+    },
+    async refreshState() {
+      await hydrateAuthenticatedState();
+    },
     addDog(input) {
       const id = uid('dog');
       const slug =
@@ -234,7 +312,10 @@ export function CrmProvider({ children }: { children: ReactNode }) {
           `New ${app.type} submission from ${app.applicantName}${app.dogName ? ` (${app.dogName})` : ''}.`
         ),
       }));
-      void apiJson('/api/crm/applications', { method: 'POST', body: JSON.stringify(app) });
+      void apiJson(authUser ? '/api/crm/applications' : '/api/public/applications', {
+        method: 'POST',
+        body: JSON.stringify(app),
+      });
       return app;
     },
     updateApplication(id, patch) {
@@ -333,7 +414,10 @@ export function CrmProvider({ children }: { children: ReactNode }) {
           `Logged $${donation.amount.toFixed(0)} ${donation.frequency} gift from ${donation.donorName} (${donation.method}).`
         ),
       }));
-      void apiJson('/api/crm/donations', { method: 'POST', body: JSON.stringify(donation) });
+      void apiJson(authUser ? '/api/crm/donations' : '/api/public/donations', {
+        method: 'POST',
+        body: JSON.stringify(donation),
+      });
       return donation;
     },
     updateDonationStewardship(id, stewardshipStatus, receiptSent) {
@@ -406,7 +490,10 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         messages: [msg, ...prev.messages],
         activities: pushActivity(prev, 'inbox', `New ${msg.source} entry from ${msg.name}.`),
       }));
-      void apiJson('/api/crm/messages', { method: 'POST', body: JSON.stringify(msg) });
+      void apiJson(authUser ? '/api/crm/messages' : '/api/public/messages', {
+        method: 'POST',
+        body: JSON.stringify(msg),
+      });
     },
     resolveMessage(id, answer) {
       setState((prev) => {

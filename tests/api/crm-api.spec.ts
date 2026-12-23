@@ -3,6 +3,31 @@ import { test, expect } from '@playwright/test';
 test.describe.configure({ mode: 'serial' });
 
 test.describe('PostgreSQL CRM REST API', () => {
+  test.beforeEach(async ({ request }) => {
+    const loginRes = await request.post('/api/auth/login', {
+      data: { email: 'staff@pawsoflarescue.org', password: 'paws-admin-dev' },
+    });
+    expect(loginRes.ok()).toBeTruthy();
+  });
+
+  test('Auth guard blocks unauthenticated /api/crm requests and accepts valid login', async ({
+    playwright,
+  }) => {
+    const anon = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:4591' });
+    expect((await anon.get('/api/crm/state')).status()).toBe(401);
+    expect(
+      (await anon.post('/api/auth/login', { data: { password: 'wrong-password' } })).status()
+    ).toBe(401);
+    const loginRes = await anon.post('/api/auth/login', {
+      data: { email: 'staff@pawsoflarescue.org', password: 'paws-admin-dev' },
+    });
+    expect(loginRes.ok()).toBeTruthy();
+    const me = await (await anon.get('/api/auth/me')).json();
+    expect(me.authenticated).toBe(true);
+    expect((await anon.get('/api/crm/state')).ok()).toBeTruthy();
+    await anon.dispose();
+  });
+
   test('GET /api/health reports healthy database and seeded dogs', async ({ request }) => {
     const res = await request.get('/api/health');
     expect(res.ok()).toBeTruthy();
@@ -200,6 +225,51 @@ test.describe('PostgreSQL CRM REST API', () => {
       data: { status: 'Resolved', answer: 'Big enough to stand and turn around!' },
     });
     expect((await msgPatch.json()).status).toBe('Resolved');
+  });
+
+  test('Public intake endpoints accept anonymous submissions and silently drop honeypot', async ({
+    playwright,
+  }) => {
+    const anon = await playwright.request.newContext({ baseURL: 'http://127.0.0.1:4591' });
+    const blocked = await anon.get('/api/crm/dogs');
+    expect(blocked.status()).toBe(401);
+
+    const spam = await anon.post('/api/public/messages', {
+      data: { email: 'bot@example.com', body: 'buy stuff', website: 'http://spam.example' },
+    });
+    expect(spam.status()).toBe(201);
+    expect((await spam.json()).ignored).toBe(true);
+
+    const pubMsg = await anon.post('/api/public/messages', {
+      data: {
+        source: 'Birthday Pledge',
+        name: 'Anon Supporter',
+        email: 'anon.bday@example.com',
+        subject: 'Birthday Fundraiser Reminder',
+        body: 'Pledge',
+        birthday: '2027-05-01',
+      },
+    });
+    expect(pubMsg.status()).toBe(201);
+
+    const pubApp = await anon.post('/api/public/applications', {
+      data: {
+        type: 'Adoption',
+        applicantName: 'Anon Adopter',
+        email: 'anon.adopt@example.com',
+      },
+    });
+    expect(pubApp.status()).toBe(201);
+
+    const pubDon = await anon.post('/api/public/donations', {
+      data: {
+        donorName: 'Anon Donor',
+        email: 'anon.donor@example.com',
+        amount: 50,
+      },
+    });
+    expect(pubDon.status()).toBe(201);
+    await anon.dispose();
   });
 
   test('Export, invalid import guard, and unknown API 404', async ({ request }) => {

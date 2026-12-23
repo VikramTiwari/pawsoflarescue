@@ -11,14 +11,28 @@ import {
   Inbox,
   Settings,
   ExternalLink,
+  LogOut,
   Menu,
   X,
 } from 'lucide-react';
+import { CrmLoginPage } from './CrmLoginPage';
 import { useCrm } from './store';
 
 export function CrmLayout() {
-  const { state } = useCrm();
+  const { state, authUser, authChecked, logout } = useCrm();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen bg-[#f8f4ee] flex items-center justify-center text-[#5a2d54] font-display text-[15px]">
+        Loading Staff CRM...
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return <CrmLoginPage />;
+  }
 
   const openApps = state.applications.filter(
     (a) => a.status !== 'Approved' && a.status !== 'Declined'
@@ -84,10 +98,21 @@ export function CrmLayout() {
           </p>
         </div>
         {renderLinks()}
-        <div className="p-4 border-t border-white/15">
+        <div className="p-4 border-t border-white/15 space-y-2">
+          <p className="text-[11px] text-[#bbe8eb] truncate px-1" title={authUser.email}>
+            {authUser.email}
+          </p>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="flex items-center justify-center gap-2 w-full bg-white/10 hover:bg-white/20 text-white text-[13px] font-display font-medium py-2 rounded-[8px] transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            Sign Out
+          </button>
           <Link
             to="/"
-            className="flex items-center justify-center gap-2 w-full bg-white/10 hover:bg-white/20 text-white text-[13px] font-display font-medium py-2.5 rounded-[8px] transition-colors"
+            className="flex items-center justify-center gap-2 w-full bg-white/10 hover:bg-white/20 text-white text-[13px] font-display font-medium py-2 rounded-[8px] transition-colors"
           >
             <ExternalLink className="w-4 h-4" />
             View Public Website
@@ -113,11 +138,22 @@ export function CrmLayout() {
               </button>
             </div>
             {renderLinks(() => setSidebarOpen(false))}
-            <div className="p-4 border-t border-white/15">
+            <div className="p-4 border-t border-white/15 space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSidebarOpen(false);
+                  void logout();
+                }}
+                className="flex items-center justify-center gap-2 w-full bg-white/10 text-white text-[13px] font-display py-2 rounded-[8px] cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </button>
               <Link
                 to="/"
                 onClick={() => setSidebarOpen(false)}
-                className="flex items-center justify-center gap-2 w-full bg-white/10 text-white text-[13px] font-display py-2.5 rounded-[8px]"
+                className="flex items-center justify-center gap-2 w-full bg-white/10 text-white text-[13px] font-display py-2 rounded-[8px]"
               >
                 <ExternalLink className="w-4 h-4" />
                 View Public Website

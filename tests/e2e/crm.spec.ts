@@ -1,9 +1,19 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function loginToCrm(page: Page) {
+  await expect(page.getByText('Loading Staff CRM...')).toBeHidden();
+  const loginHeading = page.getByRole('heading', { name: 'Paws of L.A. Staff CRM' });
+  if (await loginHeading.isVisible()) {
+    await page.getByLabel('Password').fill('paws-admin-dev');
+    await page.getByRole('button', { name: 'Sign In to CRM' }).click();
+    await expect(loginHeading).toBeHidden();
+  }
+}
 
 test.describe.configure({ mode: 'serial' });
 
 test.describe('Rescue CRM & Live Website Sync', () => {
-  test('footer Staff CRM link opens dashboard with live KPIs and pipeline', async ({
+  test('footer Staff CRM link requires login then opens dashboard with live KPIs and pipeline', async ({
     page,
     isMobile,
   }) => {
@@ -11,6 +21,8 @@ test.describe('Rescue CRM & Live Website Sync', () => {
     await page.goto('/');
     await page.locator('footer').getByRole('link', { name: 'Staff CRM' }).click();
     await expect(page).toHaveURL(/\/crm$/);
+    await expect(page.getByRole('heading', { name: 'Paws of L.A. Staff CRM' })).toBeVisible();
+    await loginToCrm(page);
     await expect(page.getByRole('heading', { name: 'Rescue Board Dashboard' })).toBeVisible();
     await expect(page.getByText('Dogs in Care')).toBeVisible();
     await expect(page.getByText('Care Spend by Category')).toBeVisible();
@@ -23,6 +35,7 @@ test.describe('Rescue CRM & Live Website Sync', () => {
   }) => {
     test.skip(isMobile, 'Desktop mutation verification');
     await page.goto('/crm/dogs');
+    await loginToCrm(page);
     await page.getByRole('button', { name: 'Add Dog' }).click();
     const dlg = page.getByRole('dialog', { name: 'Add Rescue Dog' });
     await dlg.getByLabel('Dog Name *').fill('BOWIE');
@@ -90,6 +103,7 @@ test.describe('Rescue CRM & Live Website Sync', () => {
 
     // Verify all 3 appear inside CRM backed by PostgreSQL
     await page.goto('/crm/applications');
+    await loginToCrm(page);
     await expect(page.getByText(/ElenaSync Tester/).first()).toBeVisible();
 
     await page.goto('/crm/donations');
@@ -113,6 +127,7 @@ test.describe('Rescue CRM & Live Website Sync', () => {
 
     // Contacts
     await page.goto('/crm/contacts');
+    await loginToCrm(page);
     await page.getByRole('button', { name: 'Add Contact' }).click();
     const cdlg = page.getByRole('dialog', { name: 'Add Contact' });
     await cdlg.getByLabel('First Name').fill('Riley');
@@ -156,6 +171,7 @@ test.describe('Rescue CRM & Live Website Sync', () => {
   test('mobile CRM menu drawer opens and navigates cleanly', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'Mobile CRM drawer test');
     await page.goto('/crm');
+    await loginToCrm(page);
     await page.getByRole('button', { name: 'Open CRM menu' }).click();
     await page.getByRole('navigation', { name: 'CRM navigation' }).getByRole('link', { name: /Rescue Dogs/i }).click();
     await expect(page).toHaveURL(/\/crm\/dogs$/);

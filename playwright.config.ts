@@ -50,7 +50,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'SERVE_STATIC=1 PGLITE_DATA_DIR=memory:// PORT=4591 npx tsx server/index.ts',
+    command:
+      'SERVE_STATIC=1 PGLITE_DATA_DIR=memory:// CRM_ADMIN_PASSWORD=paws-admin-dev PORT=4591 npx tsx server/index.ts',
     url: 'http://127.0.0.1:4591/api/health',
     reuseExistingServer: false,
     timeout: 45_000,
