@@ -4,6 +4,7 @@ test.describe('Resources Blog, Categories, Videos & Ask Gizmo', () => {
   test('filters resources across categories and supports live keyword search', async ({ page }) => {
     await page.goto('/resources');
     const cards = page.getByTestId('resource-post-card');
+    await expect(cards.first()).toBeVisible();
     expect(await cards.count()).toBeGreaterThanOrEqual(30);
 
     // Filter to Events

@@ -42,8 +42,22 @@ npx playwright test  # Run API + E2E suites together
 
 ### Hosting Cheaply With PostgreSQL
 1. Create a free PostgreSQL database on **Neon** or **Supabase** (or ~$5/mo Railway Postgres).
-2. Set `DATABASE_URL=postgres://...`, `SERVE_STATIC=1`, and `PORT=4591` (or platform `$PORT`).
+2. Set environment variables:
+   - `DATABASE_URL=postgres://...` (omit locally to run embedded PGlite under `data/pgdata/`)
+   - `CRM_ADMIN_PASSWORD=<strong-password>` (defaults to `paws-admin-dev` outside `NODE_ENV=production`)
+   - `SESSION_SECRET=<random-32-byte-hex>` (signs HTTP-only `paws_crm_session` cookie)
+   - `DONORBOX_WEBHOOK_SECRET=<optional-hmac-secret>` (verifies `POST /api/webhooks/donorbox`)
+   - `ALLOWED_ORIGINS=https://www.pawsoflarescue.org` (comma-separated CORS allowlist)
+   - `PUBLIC_SITE_URL=https://www.pawsoflarescue.org` (used in `/api/public/feed.json` & `/api/public/feed.xml`)
+   - `PG_SSL_REJECT_UNAUTHORIZED=true` (default `true` for remote Postgres TLS)
+   - `SERVE_STATIC=1` and `PORT=4591` (or platform `$PORT`)
 3. Run `npm run build && npm start` — schema migrations and initial seed run automatically on boot.
+
+### Key API Endpoints
+- **Public**: `GET /api/health`, `GET /api/public/dogs`, `GET /api/public/feed.json`, `GET /api/public/feed.xml`, `GET /api/public/volunteer-shifts`, `POST/DELETE /api/public/volunteer-shifts/:id/rsvp`, `POST /api/public/applications`, `POST /api/public/donations`, `POST /api/public/messages` (rate-limited with honeypot field `website`)
+- **Auth**: `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
+- **Webhooks**: `POST /api/webhooks/donorbox` (idempotent by Donorbox donation ID + optional HMAC-SHA256)
+- **Staff CRM (cookie auth required)**: `/api/crm/*` including `POST /api/crm/dogs/:id/photos` (WebP upload via `multer` + `sharp`), `GET /api/crm/export/donors.csv?year=YYYY`, `expenses.csv`, `contacts.csv`, and volunteer shift management.
 
 ## Playwright Test Coverage
 

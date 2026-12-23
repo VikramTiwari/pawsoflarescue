@@ -7,6 +7,7 @@ export interface BlogPost {
   excerpt: string;
   cover: string;
   videoUrl?: string;
+  links?: { label: string; url: string }[];
   paragraphs: string[];
 }
 
@@ -519,6 +520,12 @@ export const BLOG_POSTS: BlogPost[] = [
     "excerpt": "Credits: Luisiana Lin, James Daniel⁣⁣⁣⁣, Sylvia Wes Summer safety tips to keep your dog safe and healthy. Foxtails are a nuisance weed...",
     "cover": "/images/post-tnt-foxtails.webp",
     "videoUrl": "https://video.wixstatic.com/video/db6629_55220036a6a94c28b776298c911961fc/1080p/mp4/file.mp4",
+    "links": [
+      {
+        "label": "Hertzko Self-Cleaning Slicker Brush (Amazon)",
+        "url": "https://www.amazon.com/Hertzko-Self-Cleaning-Slicker-Brush/dp/B00ZGPI3OY"
+      }
+    ],
     "paragraphs": [
       "Credits: Luisiana Lin, James Daniel⁣⁣⁣⁣, Sylvia Wes",
       "Summer safety tips to keep your dog safe and healthy.",
@@ -564,6 +571,16 @@ export const BLOG_POSTS: BlogPost[] = [
     "excerpt": "Did you know only 8 states have vehicle restraint laws? Whether you have a small pup at 11 pounds or big dog over 80 pounds, that is 80lbs projectile moving through a vehicle unrestrained. Check out the Center for Pet Safety on up to date crash test passing equipment.",
     "cover": "/images/post-tnt-vehiclesafety.webp",
     "videoUrl": "https://video.wixstatic.com/video/db6629_a4cd1edf88f44ed7b0e18e85f13382d7/1080p/mp4/file.mp4",
+    "links": [
+      {
+        "label": "Center for Pet Safety",
+        "url": "https://www.centerforpetsafety.org/"
+      },
+      {
+        "label": "Sleepypod Clickit Sport (CPS Certified)",
+        "url": "https://www.centerforpetsafety.org/cps-certified/sleepypod-clickit-sport/"
+      }
+    ],
     "paragraphs": [
       "Credits: Luisiana Lin, James Daniel⁣⁣⁣⁣, Sylvia Wes",
       "Did you know only 8 states have vehicle restraint laws? Whether you have a small pup at 11 pounds or big dog at 80 pounds, that is 80lbs projectile moving through a vehicle unrestrained.",
@@ -653,6 +670,12 @@ export const BLOG_POSTS: BlogPost[] = [
     "excerpt": "Sitting around watching a show or did you just end a training lesson with your dog? End your day with a good Puppy Massage! A massage is meant to desensitize your dog (any age!) for basic handling like grooming, vets etc… Do this at least once a day like when you’re watching TV or right before bed.",
     "cover": "/images/post-tnt-puppymassage.webp",
     "videoUrl": "https://video.wixstatic.com/video/db6629_95fc4bf2e1c740f8961ff8e7e176c09d/1080p/mp4/file.mp4",
+    "links": [
+      {
+        "label": "Nylabone Healthy Edibles Chew Treats",
+        "url": "https://www.nylabone.com/products/product-type/edible-chew-treats/healthy-edibles-all-natural-long-lasting-roast-beef-chew-treats"
+      }
+    ],
     "paragraphs": [
       "Credits: Luisiana Lin, James Daniel⁣⁣⁣⁣, Sylvia Wes",
       "Sitting around watching a show or did you just end a training lesson with your dog? End your day with a good Puppy Massage!",

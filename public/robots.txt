@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /crm
+Disallow: /crm/
+Disallow: /api/crm/
+Disallow: /api/auth/
+
+Sitemap: https://www.pawsoflarescue.org/sitemap.xml

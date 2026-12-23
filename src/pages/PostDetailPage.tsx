@@ -85,6 +85,28 @@ export function PostDetailPage() {
             <p key={i}>{para}</p>
           ))}
         </div>
+
+        {post.links && post.links.length > 0 && (
+          <aside className="mt-8 bg-[#f8f4ee] border border-[#e5dfd7] rounded-[10px] p-5">
+            <h2 className="font-display font-bold text-[15px] text-[#5a2d54] mb-2">
+              Helpful Links Mentioned in This Post
+            </h2>
+            <ul className="space-y-1.5 text-[14px]">
+              {post.links.map((link) => (
+                <li key={link.url}>
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#116dff] underline hover:text-[#0d54c7]"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
       </article>
 
       {related.length > 0 && (
