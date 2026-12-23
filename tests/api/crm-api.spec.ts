@@ -1,0 +1,215 @@
+import { test, expect } from '@playwright/test';
+
+test.describe.configure({ mode: 'serial' });
+
+test.describe('PostgreSQL CRM REST API', () => {
+  test('GET /api/health reports healthy database and seeded dogs', async ({ request }) => {
+    const res = await request.get('/api/health');
+    expect(res.ok()).toBeTruthy();
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+    expect(['pglite', 'postgres']).toContain(body.db);
+    expect(body.dogsCount).toBeGreaterThanOrEqual(2);
+  });
+
+  test('GET /api/public/dogs returns only dogs published on website', async ({ request }) => {
+    const res = await request.get('/api/public/dogs');
+    expect(res.ok()).toBeTruthy();
+    const dogs = (await res.json()) as { name: string; showOnWebsite: boolean }[];
+    expect(dogs.length).toBeGreaterThanOrEqual(2);
+    expect(dogs.every((d) => d.showOnWebsite)).toBe(true);
+    expect(dogs.some((d) => d.name === 'MICK JAGGER')).toBe(true);
+    expect(dogs.some((d) => d.name === 'LILY & SCARLETT')).toBe(true);
+  });
+
+  test('Dogs CRUD lifecycle and validation', async ({ request }) => {
+    const bad = await request.post('/api/crm/dogs', { data: { name: '   ' } });
+    expect(bad.status()).toBe(400);
+
+    const createRes = await request.post('/api/crm/dogs', {
+      data: {
+        name: 'API TEST PUP',
+        breed: 'Beagle Mix',
+        age: '2 y/o',
+        weight: '24 lbs',
+        stage: 'Intake',
+        showOnWebsite: false,
+      },
+    });
+    expect(createRes.status()).toBe(201);
+    const created = await createRes.json();
+    expect(created.name).toBe('API TEST PUP');
+    expect(created.stage).toBe('Intake');
+
+    const patchRes = await request.patch(`/api/crm/dogs/${created.id}`, {
+      data: { stage: 'Available', showOnWebsite: true, notes: 'Cleared vet exam.' },
+    });
+    expect(patchRes.ok()).toBeTruthy();
+    const updated = await patchRes.json();
+    expect(updated.stage).toBe('Available');
+    expect(updated.showOnWebsite).toBe(true);
+
+    // Appears on public endpoint when published
+    const pub = await (await request.get('/api/public/dogs')).json();
+    expect(pub.some((d: { id: string }) => d.id === created.id)).toBe(true);
+
+    // Moving to Adopted auto-hides from website
+    const adoptedRes = await request.patch(`/api/crm/dogs/${created.id}`, {
+      data: { stage: 'Adopted' },
+    });
+    expect((await adoptedRes.json()).showOnWebsite).toBe(false);
+
+    const delRes = await request.delete(`/api/crm/dogs/${created.id}`);
+    expect(delRes.ok()).toBeTruthy();
+    expect((await request.delete(`/api/crm/dogs/${created.id}`)).status()).toBe(404);
+  });
+
+  test('Contacts CRUD and nested notes', async ({ request }) => {
+    const bad = await request.post('/api/crm/contacts', {
+      data: { firstName: 'Bad', email: 'not-an-email' },
+    });
+    expect(bad.status()).toBe(400);
+
+    const createRes = await request.post('/api/crm/contacts', {
+      data: {
+        firstName: 'Api',
+        lastName: 'Foster',
+        email: 'apifoster@example.com',
+        city: 'Culver City, CA',
+        roles: ['Foster'],
+        housing: 'Own',
+        ageVerified25: true,
+      },
+    });
+    expect(createRes.status()).toBe(201);
+    const cnt = await createRes.json();
+
+    const noteRes = await request.post(`/api/crm/contacts/${cnt.id}/notes`, {
+      data: { text: 'Passed home check call.' },
+    });
+    expect(noteRes.status()).toBe(201);
+
+    const allContacts = await (await request.get('/api/crm/contacts')).json();
+    const reloaded = allContacts.find((c: { id: string }) => c.id === cnt.id);
+    expect(reloaded.notes.some((n: { text: string }) => n.text === 'Passed home check call.')).toBe(
+      true
+    );
+
+    expect((await request.delete(`/api/crm/contacts/${cnt.id}`)).ok()).toBeTruthy();
+  });
+
+  test('Applications approval transaction creates Contact and links contactId', async ({
+    request,
+  }) => {
+    const appRes = await request.post('/api/crm/applications', {
+      data: {
+        type: 'Adoption',
+        applicantName: 'Jordan Approver',
+        email: 'jordan.approver@example.com',
+        phone: '310-555-0190',
+        city: 'Venice, CA',
+        dogName: 'MICK JAGGER',
+        summary: 'Calm household ready to adopt.',
+        housing: 'Own',
+      },
+    });
+    expect(appRes.status()).toBe(201);
+    const app = await appRes.json();
+
+    const approveRes = await request.post(`/api/crm/applications/${app.id}/approve`);
+    expect(approveRes.ok()).toBeTruthy();
+    const { application, contactId } = await approveRes.json();
+    expect(application.status).toBe('Approved');
+    expect(contactId).toBeTruthy();
+
+    const contacts = await (await request.get('/api/crm/contacts')).json();
+    const matched = contacts.find((c: { id: string }) => c.id === contactId);
+    expect(matched).toBeTruthy();
+    expect(matched.roles).toContain('Adopter');
+  });
+
+  test('Donations, Expenses, Tasks, and Messages CRUD + validation', async ({ request }) => {
+    // Donation negative rejected
+    expect(
+      (await request.post('/api/crm/donations', { data: { donorName: 'X', amount: -5 } })).status()
+    ).toBe(400);
+
+    const donRes = await request.post('/api/crm/donations', {
+      data: {
+        donorName: 'API Donor',
+        email: 'apidonor@example.com',
+        amount: 125,
+        frequency: 'One-time',
+        method: 'Venmo',
+      },
+    });
+    expect(donRes.status()).toBe(201);
+    const don = await donRes.json();
+    const patchDon = await request.patch(`/api/crm/donations/${don.id}`, {
+      data: { stewardshipStatus: 'Mailed', taxReceiptSent: true },
+    });
+    const updatedDon = await patchDon.json();
+    expect(updatedDon.stewardshipStatus).toBe('Mailed');
+    expect(updatedDon.taxReceiptSent).toBe(true);
+
+    // Expense
+    expect(
+      (await request.post('/api/crm/expenses', { data: { item: 'Bad', amount: 0 } })).status()
+    ).toBe(400);
+    const expRes = await request.post('/api/crm/expenses', {
+      data: {
+        dogName: 'MICK JAGGER',
+        category: 'MEDICAL',
+        item: 'Annual checkup',
+        vendor: 'Westside Vet',
+        amount: 95,
+      },
+    });
+    expect(expRes.status()).toBe(201);
+    const exp = await expRes.json();
+    expect((await request.delete(`/api/crm/expenses/${exp.id}`)).ok()).toBeTruthy();
+
+    // Task
+    const taskRes = await request.post('/api/crm/tasks', {
+      data: { title: 'Call vet clinic', priority: 'Urgent' },
+    });
+    expect(taskRes.status()).toBe(201);
+    const task = await taskRes.json();
+    const taskPatch = await request.patch(`/api/crm/tasks/${task.id}`, {
+      data: { status: 'Done' },
+    });
+    expect((await taskPatch.json()).status).toBe('Done');
+    expect((await request.delete(`/api/crm/tasks/${task.id}`)).ok()).toBeTruthy();
+
+    // Message
+    expect(
+      (await request.post('/api/crm/messages', { data: { email: 'invalid' } })).status()
+    ).toBe(400);
+    const msgRes = await request.post('/api/crm/messages', {
+      data: {
+        source: 'Ask Gizmo',
+        name: 'Api Reader',
+        email: 'apireader@example.com',
+        subject: 'Crate question',
+        body: 'How big should a crate be?',
+      },
+    });
+    expect(msgRes.status()).toBe(201);
+    const msg = await msgRes.json();
+    const msgPatch = await request.patch(`/api/crm/messages/${msg.id}`, {
+      data: { status: 'Resolved', answer: 'Big enough to stand and turn around!' },
+    });
+    expect((await msgPatch.json()).status).toBe('Resolved');
+  });
+
+  test('Export, invalid import guard, and unknown API 404', async ({ request }) => {
+    expect((await request.get('/api/does-not-exist')).status()).toBe(404);
+    const exportRes = await request.get('/api/crm/export');
+    expect(exportRes.ok()).toBeTruthy();
+    const snapshot = await exportRes.json();
+    expect(Array.isArray(snapshot.dogs)).toBe(true);
+
+    const badImport = await request.post('/api/crm/import', { data: { hello: 'world' } });
+    expect(badImport.status()).toBe(400);
+  });
+});
