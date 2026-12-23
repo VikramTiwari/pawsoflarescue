@@ -41,6 +41,7 @@ test.describe('Header, Dropdowns, Footer & Mobile Navigation', () => {
     ];
 
     for (const check of menuChecks) {
+      await page.mouse.move(0, 0);
       await nav.getByRole('link', { name: check.parent, exact: true }).hover();
       const item = nav.getByRole('menuitem', { name: check.child, exact: true });
       await expect(item).toBeVisible();

@@ -115,7 +115,7 @@ export function CrmCommandSearch({
             type="button"
             aria-label="Close quick search"
             onClick={onClose}
-            className="p-1 text-[#777] hover:text-[#1a1a1a] cursor-pointer"
+            className="p-1 text-[#555555] hover:text-[#1a1a1a] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -123,7 +123,7 @@ export function CrmCommandSearch({
 
         <ul className="max-h-[360px] overflow-y-auto divide-y divide-[#f2ece6]">
           {results.length === 0 ? (
-            <li className="px-5 py-8 text-center text-[13px] text-[#777]">
+            <li className="px-5 py-8 text-center text-[13px] text-[#555555]">
               No matching CRM records found.
             </li>
           ) : (

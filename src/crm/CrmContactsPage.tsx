@@ -126,7 +126,7 @@ export function CrmContactsPage() {
       {/* Filters */}
       <div className="bg-white rounded-[10px] p-4 border border-[#e5dfd7] flex flex-wrap items-center gap-3">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#777] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#555555] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             placeholder="Search people..."
@@ -158,7 +158,7 @@ export function CrmContactsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-6">
         <div className="bg-white rounded-[12px] border border-[#e5dfd7] divide-y divide-[#f0ebe5]">
           {filtered.length === 0 ? (
-            <p className="p-8 text-center text-[14px] text-[#777]">No contacts match this filter.</p>
+            <p className="p-8 text-center text-[14px] text-[#555555]">No contacts match this filter.</p>
           ) : (
             filtered.map((c) => (
               <button
@@ -282,7 +282,7 @@ export function CrmContactsPage() {
                 {selected.notes.map((n) => (
                   <li key={n.id} className="bg-[#f8f4ee] rounded-[6px] p-3">
                     <p className="text-[#333]">{n.text}</p>
-                    <p className="text-[11px] text-[#888] mt-1">{n.date}</p>
+                    <p className="text-[11px] text-[#595959] mt-1">{n.date}</p>
                   </li>
                 ))}
               </ul>

@@ -66,7 +66,7 @@ export function CrmInboxPage() {
                   >
                     {msg.status}
                   </span>
-                  <span className="text-[12px] text-[#777]">{msg.date}</span>
+                  <span className="text-[12px] text-[#555555]">{msg.date}</span>
                 </div>
                 <h2 className="font-display font-bold text-[18px] text-[#1a1a1a]">{msg.subject}</h2>
                 <p className="text-[13px] text-[#666]">

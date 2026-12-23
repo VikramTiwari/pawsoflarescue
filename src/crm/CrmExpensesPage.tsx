@@ -64,7 +64,7 @@ export function CrmExpensesPage() {
         className="bg-white rounded-[12px] p-5 border border-[#e5dfd7] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
       >
         <div>
-          <label htmlFor="exp-dog" className="block text-[11px] font-bold uppercase text-[#777] mb-1">
+          <label htmlFor="exp-dog" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
             Dog
           </label>
           <select
@@ -81,7 +81,7 @@ export function CrmExpensesPage() {
           </select>
         </div>
         <div>
-          <label htmlFor="exp-cat" className="block text-[11px] font-bold uppercase text-[#777] mb-1">
+          <label htmlFor="exp-cat" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
             Category
           </label>
           <select
@@ -96,7 +96,7 @@ export function CrmExpensesPage() {
           </select>
         </div>
         <div>
-          <label htmlFor="exp-item" className="block text-[11px] font-bold uppercase text-[#777] mb-1">
+          <label htmlFor="exp-item" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
             Item *
           </label>
           <input
@@ -109,7 +109,7 @@ export function CrmExpensesPage() {
           />
         </div>
         <div>
-          <label htmlFor="exp-vendor" className="block text-[11px] font-bold uppercase text-[#777] mb-1">
+          <label htmlFor="exp-vendor" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
             Vendor
           </label>
           <input
@@ -121,7 +121,7 @@ export function CrmExpensesPage() {
           />
         </div>
         <div>
-          <label htmlFor="exp-amount" className="block text-[11px] font-bold uppercase text-[#777] mb-1">
+          <label htmlFor="exp-amount" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
             Amount ($) *
           </label>
           <input
@@ -196,7 +196,7 @@ export function CrmExpensesPage() {
                     type="button"
                     aria-label={`Delete expense ${e.item}`}
                     onClick={() => deleteExpense(e.id)}
-                    className="p-1.5 text-[#888] hover:text-[#b42318] rounded cursor-pointer"
+                    className="p-1.5 text-[#595959] hover:text-[#b42318] rounded cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

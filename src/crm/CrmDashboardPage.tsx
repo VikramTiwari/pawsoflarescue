@@ -195,7 +195,7 @@ export function CrmDashboardPage() {
                 <span className="mt-1.5 w-2 h-2 rounded-full bg-[#5a2d54] shrink-0" />
                 <div>
                   <p className="text-[#333333]">{act.text}</p>
-                  <p className="text-[11px] text-[#888888]">
+                  <p className="text-[11px] text-[#595959]">
                     {new Date(act.timestamp).toLocaleDateString()}
                   </p>
                 </div>

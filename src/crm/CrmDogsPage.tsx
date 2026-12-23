@@ -87,7 +87,7 @@ export function CrmDogsPage() {
           <h1 className="font-display font-bold text-[30px] text-[#5a2d54]">Rescue Dogs</h1>
           <p className="text-[14px] text-[#666666]">
             Track every dog from intake to adoption. Toggle website visibility to publish straight to{' '}
-            <Link to="/adoptabledogs" className="text-[#116dff] underline">
+            <Link to="/adoptabledogs" className="text-[#0d54c7] underline">
               /adoptabledogs
             </Link>
             .
@@ -107,7 +107,7 @@ export function CrmDogsPage() {
       <div className="bg-white rounded-[10px] p-4 border border-[#e5dfd7] flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#777] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#555555] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               placeholder="Search dogs..."
@@ -164,7 +164,7 @@ export function CrmDogsPage() {
                   </span>
                 </div>
                 {dogs.length === 0 ? (
-                  <p className="text-[13px] text-[#999999] italic py-4 text-center">No dogs</p>
+                  <p className="text-[13px] text-[#595959] italic py-4 text-center">No dogs</p>
                 ) : (
                   dogs.map((dog) => {
                     const medDone = Object.entries(dog.medical)

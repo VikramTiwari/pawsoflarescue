@@ -161,7 +161,10 @@ test.describe('Rescue CRM & Live Website Sync', () => {
     await page.goto('/crm/inbox');
     await page.getByRole('button', { name: 'Ask Gizmo', exact: true }).click();
     await page.getByLabel('Answer for Rachel K.').fill('3 days to decompress, 3 weeks to learn routine, 3 months to feel at home!');
-    await page.getByRole('button', { name: 'Publish Answer & Resolve' }).first().click();
+    await page
+      .locator('article', { hasText: 'Rachel K.' })
+      .getByRole('button', { name: 'Publish Answer & Resolve' })
+      .click();
     await expect(page.getByText('3 days to decompress')).toBeVisible();
 
     // Settings reports PostgreSQL backend & resets demo data cleanly

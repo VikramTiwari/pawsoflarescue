@@ -71,7 +71,7 @@ export function VolunteerPage() {
                 </h2>
                 <p className="text-[14px] text-[#555555]">{card.subtitle}</p>
               </div>
-              <p className="text-[13px] leading-[1.55] text-[#666666]">{card.description}</p>
+              <p className="text-[13px] leading-[1.55] text-[#333333]">{card.description}</p>
             </Link>
           ))}
         </div>

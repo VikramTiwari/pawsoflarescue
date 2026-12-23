@@ -172,7 +172,7 @@ export function CrmTasksPage() {
               <div>
                 <p
                   className={`font-medium text-[15px] ${
-                    t.status === 'Done' ? 'line-through text-[#888]' : 'text-[#1a1a1a]'
+                    t.status === 'Done' ? 'line-through text-[#595959]' : 'text-[#1a1a1a]'
                   }`}
                 >
                   {t.title}
@@ -199,7 +199,7 @@ export function CrmTasksPage() {
                 type="button"
                 aria-label={`Delete task ${t.title}`}
                 onClick={() => deleteTask(t.id)}
-                className="p-1.5 text-[#888] hover:text-[#b42318] rounded cursor-pointer"
+                className="p-1.5 text-[#595959] hover:text-[#b42318] rounded cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -238,7 +238,7 @@ export function CrmTasksPage() {
                     type="button"
                     aria-label={`Delete shift ${shift.title}`}
                     onClick={() => void handleDeleteShift(shift.id)}
-                    className="p-1.5 text-[#888] hover:text-[#b42318] rounded cursor-pointer"
+                    className="p-1.5 text-[#595959] hover:text-[#b42318] rounded cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

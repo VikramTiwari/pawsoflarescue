@@ -81,7 +81,7 @@ export function AdoptApplicationPage() {
               href={EXTERNAL_LINKS.adoptionForm}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#116dff] underline hover:text-[#0d54c7]"
+              className="text-[#0d54c7] underline hover:text-[#093e96]"
             >
               open the official Google Form
             </a>

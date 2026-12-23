@@ -132,7 +132,7 @@ export function CrmApplicationsPage() {
                   <span className="text-[11px] font-display font-semibold px-2.5 py-0.5 rounded-full bg-[#f3edf2] text-[#5a2d54]">
                     {app.status}
                   </span>
-                  <span className="text-[12px] text-[#777]">{app.submittedAt}</span>
+                  <span className="text-[12px] text-[#555555]">{app.submittedAt}</span>
                 </div>
                 <h2 className="font-display font-bold text-[20px] text-[#1a1a1a]">
                   {app.applicantName}
@@ -170,7 +170,7 @@ export function CrmApplicationsPage() {
                   type="button"
                   aria-label={`Delete application for ${app.applicantName}`}
                   onClick={() => deleteApplication(app.id)}
-                  className="p-1.5 text-[#888] hover:text-[#b42318] rounded cursor-pointer"
+                  className="p-1.5 text-[#595959] hover:text-[#b42318] rounded cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

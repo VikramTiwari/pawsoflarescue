@@ -74,6 +74,7 @@ test.describe('Cross-Route Health, Images, Errors & Responsive Overflow', () => 
 
     for (const route of ALL_ROUTES) {
       await page.goto(route, { waitUntil: 'load' });
+      await expect(page.locator('h1').first(), `Expected <h1> on ${route}`).toBeVisible();
       // Wait briefly for images
       await page.evaluate(async () => {
         const imgs = Array.from(document.querySelectorAll('img'));

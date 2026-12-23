@@ -91,7 +91,7 @@ export function CrmDogDetailPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label htmlFor="dog-stage" className="block text-[11px] font-bold uppercase text-[#777] mb-1">
+              <label htmlFor="dog-stage" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
                 Pipeline Stage
               </label>
               <select
@@ -108,7 +108,7 @@ export function CrmDogDetailPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="dog-age" className="block text-[11px] font-bold uppercase text-[#777] mb-1">
+              <label htmlFor="dog-age" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
                 Age
               </label>
               <input
@@ -119,7 +119,7 @@ export function CrmDogDetailPage() {
               />
             </div>
             <div>
-              <label htmlFor="dog-weight" className="block text-[11px] font-bold uppercase text-[#777] mb-1">
+              <label htmlFor="dog-weight" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
                 Weight
               </label>
               <input
@@ -130,7 +130,7 @@ export function CrmDogDetailPage() {
               />
             </div>
             <div>
-              <label htmlFor="dog-breed" className="block text-[11px] font-bold uppercase text-[#777] mb-1">
+              <label htmlFor="dog-breed" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
                 Breed
               </label>
               <input
@@ -144,7 +144,7 @@ export function CrmDogDetailPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="dog-foster" className="block text-[11px] font-bold uppercase text-[#777] mb-1">
+              <label htmlFor="dog-foster" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
                 Assigned Foster
               </label>
               <select
@@ -164,7 +164,7 @@ export function CrmDogDetailPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="dog-adopter" className="block text-[11px] font-bold uppercase text-[#777] mb-1">
+              <label htmlFor="dog-adopter" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
                 Matched Adopter
               </label>
               <select
@@ -249,7 +249,7 @@ export function CrmDogDetailPage() {
                     type="button"
                     aria-label={`Remove photo ${url}`}
                     onClick={() => void removeDogPhoto(dog.id, url)}
-                    className="p-0.5 text-[#888] hover:text-[#b42318] cursor-pointer"
+                    className="p-0.5 text-[#595959] hover:text-[#b42318] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
