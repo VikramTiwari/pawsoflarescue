@@ -149,3 +149,45 @@ CREATE TABLE IF NOT EXISTS volunteer_rsvps (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (shift_id, client_key)
 );
+
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  name TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('admin', 'coordinator', 'volunteer', 'foster', 'pet_parent')),
+  phone TEXT NOT NULL DEFAULT '',
+  city TEXT NOT NULL DEFAULT 'Los Angeles, CA',
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  last_login_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS workflow_templates (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL CHECK (category IN ('adoption', 'fundraising', 'foster', 'intake', 'volunteer', 'pass_stay', 'custom')),
+  summary TEXT NOT NULL DEFAULT '',
+  audience_roles JSONB NOT NULL DEFAULT '[]'::jsonb,
+  steps JSONB NOT NULL DEFAULT '[]'::jsonb,
+  is_system BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS workflow_runs (
+  id TEXT PRIMARY KEY,
+  template_id TEXT REFERENCES workflow_templates(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Completed', 'Archived')),
+  owner_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  owner_name TEXT NOT NULL DEFAULT 'Paws Team',
+  owner_email TEXT,
+  linked_entity_type TEXT,
+  linked_entity_label TEXT,
+  visibility_roles JSONB NOT NULL DEFAULT '[]'::jsonb,
+  steps JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

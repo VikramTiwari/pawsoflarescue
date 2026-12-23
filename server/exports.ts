@@ -30,7 +30,7 @@ export function xmlEscape(raw: unknown): string {
 export function buildPetFeedJson(dogs: CrmDog[], baseUrl: string) {
   return {
     organization: 'Paws of L.A. Rescue',
-    ein: '83-4278580',
+    ein: '82-5522526',
     generatedAt: new Date().toISOString(),
     count: dogs.length,
     animals: dogs.map((d) => ({

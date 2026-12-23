@@ -10,15 +10,10 @@ import sharp from 'sharp';
 import type { z } from 'zod';
 import { buildSeedState } from '../src/crm/seedData';
 import type { CrmContact, CrmState } from '../src/crm/types';
-import {
-  clearSessionCookie,
-  getAuthenticatedUser,
-  requireStaffAuth,
-  setSessionCookie,
-  signSessionToken,
-  verifyStaffCredentials,
-} from './auth';
+import { requireStaffAuth } from './auth';
 import type { DbClient } from './db';
+import { createUsersRouter } from './routesUsers';
+import { createWorkflowsRouter } from './routesWorkflows';
 import {
   buildCsv,
   buildPetFeedJson,
@@ -209,35 +204,9 @@ export function createApp(
     message: { error: 'Too many submissions. Please try again shortly.' },
   });
 
-  // Auth endpoints
-  app.get('/api/auth/me', (req, res) => {
-    const user = getAuthenticatedUser(req);
-    if (!user) {
-      res.json({ authenticated: false, user: null });
-      return;
-    }
-    res.json({ authenticated: true, user });
-  });
-
-  app.post('/api/auth/login', authLimiter, (req, res) => {
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    const emailRaw =
-      typeof req.body?.email === 'string' ? req.body.email.trim() : 'staff@pawsoflarescue.org';
-    const email = emailRaw || 'staff@pawsoflarescue.org';
-    if (!password || !verifyStaffCredentials(password)) {
-      res.status(401).json({ error: 'Invalid staff password.' });
-      return;
-    }
-    const user = { email, role: 'staff' as const };
-    const token = signSessionToken(user);
-    setSessionCookie(req, res, token);
-    res.json({ ok: true, user });
-  });
-
-  app.post('/api/auth/logout', (req, res) => {
-    clearSessionCookie(req, res);
-    res.json({ ok: true });
-  });
+  // Auth, member accounts, admin team CRUD, and guided workflows routers
+  app.use(createUsersRouter(db, authLimiter));
+  app.use(createWorkflowsRouter(db));
 
   // Public adoptable dogs
   app.get(
