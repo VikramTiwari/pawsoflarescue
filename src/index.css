@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+:root {
+  --color-plum: #5a2d54;
+  --color-plum-dark: #452040;
+  --color-plum-light: #7c4775;
+  --color-plum-tint: #f3edf2;
+  --color-sky: #bbe8eb;
+  --color-sky-dark: #9ddadf;
+  --color-mint-bg: #f2f9fa;
+  --color-peach: #ffcd9b;
+  --color-peach-dark: #f7b97c;
+  --color-cream: #f8f4ee;
+  --color-ink: #1a1a1a;
+  --color-body: #555555;
+  --color-muted: #767676;
+  --color-border: #e2e2e2;
+  --color-link: #116dff;
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'Lato', sans-serif;
+  --font-sans: 'Open Sans', 'Lato', sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    background-color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    color: var(--color-ink);
+    background-color: #ffffff;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--color-ink);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+@layer components {
+  .btn-plum {
+    background-color: var(--color-plum);
+    color: #ffffff;
+    border-radius: 9999px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    transition: background-color 180ms ease, transform 160ms ease, box-shadow 180ms ease;
+  }
+
+  .btn-plum:hover {
+    background-color: var(--color-plum-dark);
+  }
+
+  .btn-plum-rect {
+    background-color: var(--color-plum);
+    color: #ffffff;
+    border-radius: 2px;
+    font-family: var(--font-body);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background-color 180ms ease;
+  }
+
+  .btn-plum-rect:hover {
+    background-color: var(--color-plum-dark);
+  }
+}
+
+.bg-paw-cream {
+  background-color: var(--color-cream);
+  position: relative;
+}
+
+.paw-watermark {
+  background-image: url('/images/hero-paws-overlay.png');
+  background-repeat: no-repeat;
+  background-size: 980px auto;
+  background-position: center bottom -80px;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.hero-paw-watermark {
+  background-image: url('/images/hero-paws-overlay.png');
+  background-repeat: no-repeat;
+  background-size: 960px auto;
+  background-position: right -60px top -20px;
+  opacity: 0.11;
+  pointer-events: none;
+}

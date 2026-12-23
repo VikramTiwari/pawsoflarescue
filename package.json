@@ -1,0 +1,40 @@
+{
+  "name": "paws-of-la-rescue",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "api": "tsx server/index.ts",
+    "start": "SERVE_STATIC=1 PORT=4591 tsx server/index.ts",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4591 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test:api": "playwright test tests/api",
+    "test:e2e": "playwright test tests/e2e"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "lucide-react": "^0.511.0",
+    "pg": "^8.23.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.6.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@tailwindcss/vite": "^4.1.6",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.6",
+    "tsx": "^4.23.16",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
