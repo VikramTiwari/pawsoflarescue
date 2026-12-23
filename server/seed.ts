@@ -187,7 +187,66 @@ export async function insertFullState(db: DbClient, data: CrmState): Promise<voi
   }
 }
 
+const DEFAULT_VOLUNTEER_SHIFTS = [
+  {
+    id: 'shift-1',
+    dateLabel: 'Saturday, Jan 10',
+    timeLabel: '9:30 AM – 12:30 PM',
+    title: 'West LA Shelter Transport & Intake Run',
+    location: 'West Los Angeles / Partner Vet',
+    shiftType: 'On-Site',
+    capacity: 6,
+    sortOrder: 1,
+  },
+  {
+    id: 'shift-2',
+    dateLabel: 'Wednesday, Jan 14',
+    timeLabel: '6:00 PM – 7:00 PM',
+    title: 'Virtual Volunteer Onboarding Call',
+    location: 'Remote (Zoom)',
+    shiftType: 'Remote',
+    capacity: 25,
+    sortOrder: 2,
+  },
+  {
+    id: 'shift-3',
+    dateLabel: 'Sunday, Jan 18',
+    timeLabel: '11:00 AM – 3:00 PM',
+    title: 'Community Adoption & Foster Info Table',
+    location: 'Santa Monica, CA',
+    shiftType: 'On-Site',
+    capacity: 8,
+    sortOrder: 3,
+  },
+  {
+    id: 'shift-4',
+    dateLabel: 'Saturday, Jan 24',
+    timeLabel: 'Flexible (30 min)',
+    title: 'Share Adoptable Dogs Social Blitz',
+    location: 'Remote',
+    shiftType: 'Remote',
+    capacity: 50,
+    sortOrder: 4,
+  },
+];
+
+export async function seedVolunteerShiftsIfEmpty(db: DbClient): Promise<void> {
+  const { rows } = await db.query<{ count: string }>(
+    'SELECT COUNT(*)::text AS count FROM volunteer_shifts'
+  );
+  if (Number(rows[0]?.count ?? 0) > 0) return;
+  for (const s of DEFAULT_VOLUNTEER_SHIFTS) {
+    await db.query(
+      `INSERT INTO volunteer_shifts (id, date_label, time_label, title, location, shift_type, capacity, sort_order)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+       ON CONFLICT (id) DO NOTHING`,
+      [s.id, s.dateLabel, s.timeLabel, s.title, s.location, s.shiftType, s.capacity, s.sortOrder]
+    );
+  }
+}
+
 export async function seedIfEmpty(db: DbClient): Promise<boolean> {
+  await seedVolunteerShiftsIfEmpty(db);
   const { rows } = await db.query<{ count: string }>('SELECT COUNT(*)::text AS count FROM dogs');
   if (Number(rows[0]?.count ?? 0) > 0) return false;
   await insertFullState(db, buildSeedState());

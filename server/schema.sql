@@ -127,3 +127,25 @@ CREATE TABLE IF NOT EXISTS activities (
   text TEXT NOT NULL,
   kind TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS volunteer_shifts (
+  id TEXT PRIMARY KEY,
+  date_label TEXT NOT NULL,
+  time_label TEXT NOT NULL,
+  title TEXT NOT NULL,
+  location TEXT NOT NULL,
+  shift_type TEXT NOT NULL CHECK (shift_type IN ('On-Site', 'Remote')),
+  capacity INTEGER NOT NULL DEFAULT 10,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS volunteer_rsvps (
+  id TEXT PRIMARY KEY,
+  shift_id TEXT NOT NULL REFERENCES volunteer_shifts(id) ON DELETE CASCADE,
+  client_key TEXT NOT NULL,
+  volunteer_name TEXT,
+  volunteer_email TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (shift_id, client_key)
+);

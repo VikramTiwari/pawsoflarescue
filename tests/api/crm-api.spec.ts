@@ -272,6 +272,41 @@ test.describe('PostgreSQL CRM REST API', () => {
     await anon.dispose();
   });
 
+  test('Volunteer shifts and RSVPs persist in PostgreSQL', async ({ request }) => {
+    const shiftRes = await request.post('/api/crm/volunteer-shifts', {
+      data: {
+        dateLabel: 'Sunday, Feb 1',
+        timeLabel: '10:00 AM – 12:00 PM',
+        title: 'API Transport Shift',
+        location: 'West LA',
+        shiftType: 'On-Site',
+        capacity: 5,
+      },
+    });
+    expect(shiftRes.status()).toBe(201);
+    const shift = await shiftRes.json();
+
+    const rsvpRes = await request.post(`/api/public/volunteer-shifts/${shift.id}/rsvp`, {
+      data: { clientKey: 'api-test-vol-1', name: 'Alex Vol', email: 'alex@example.com' },
+    });
+    expect(rsvpRes.status()).toBe(201);
+    expect((await rsvpRes.json()).rsvpCount).toBe(1);
+
+    const publicShifts = await (
+      await request.get('/api/public/volunteer-shifts?clientKey=api-test-vol-1')
+    ).json();
+    const matched = publicShifts.find((s: { id: string }) => s.id === shift.id);
+    expect(matched.rsvped).toBe(true);
+    expect(matched.rsvpCount).toBe(1);
+
+    const delRsvp = await request.delete(
+      `/api/public/volunteer-shifts/${shift.id}/rsvp?clientKey=api-test-vol-1`
+    );
+    expect(delRsvp.ok()).toBeTruthy();
+    expect((await delRsvp.json()).rsvpCount).toBe(0);
+    expect((await request.delete(`/api/crm/volunteer-shifts/${shift.id}`)).ok()).toBeTruthy();
+  });
+
   test('Export, invalid import guard, and unknown API 404', async ({ request }) => {
     expect((await request.get('/api/does-not-exist')).status()).toBe(404);
     const exportRes = await request.get('/api/crm/export');

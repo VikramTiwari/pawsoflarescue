@@ -77,5 +77,12 @@ test.describe('Foster & Volunteer Pages', () => {
     const signupBtn = page.getByRole('button', { name: 'Sign Up' }).first();
     await signupBtn.click();
     await expect(page.getByRole('button', { name: 'RSVP Confirmed' })).toBeVisible();
+
+    // Reload verifies Postgres RSVP persistence
+    await page.reload();
+    await page.getByRole('button', { name: 'Remote', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'RSVP Confirmed' })).toBeVisible();
+    await page.getByRole('button', { name: 'RSVP Confirmed' }).click();
+    await expect(page.getByRole('button', { name: 'RSVP Confirmed' })).toHaveCount(0);
   });
 });

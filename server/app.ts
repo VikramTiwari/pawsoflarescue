@@ -36,6 +36,7 @@ import {
   createExpenseSchema,
   createMessageSchema,
   createTaskSchema,
+  createVolunteerShiftSchema,
   formatZodError,
   importBackupSchema,
   updateApplicationSchema,
@@ -43,6 +44,7 @@ import {
   updateDonationSchema,
   updateMessageSchema,
   updateTaskSchema,
+  volunteerRsvpSchema,
 } from './validation';
 
 function parseBody<T>(schema: z.ZodType<T>, req: Request, res: Response): T | null {
@@ -344,8 +346,194 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
     })
   );
 
+  // Public volunteer shifts & RSVPs
+  app.get(
+    '/api/public/volunteer-shifts',
+    wrap(async (req, res) => {
+      const clientKey = typeof req.query.clientKey === 'string' ? req.query.clientKey : '';
+      const shiftsR = await db.query(
+        'SELECT * FROM volunteer_shifts ORDER BY sort_order ASC, created_at ASC'
+      );
+      const rsvpsR = await db.query('SELECT shift_id, client_key FROM volunteer_rsvps');
+      const countByShift = new Map<string, number>();
+      const mineSet = new Set<string>();
+      for (const r of rsvpsR.rows) {
+        const sid = String(r.shift_id);
+        countByShift.set(sid, (countByShift.get(sid) ?? 0) + 1);
+        if (clientKey && String(r.client_key) === clientKey) {
+          mineSet.add(sid);
+        }
+      }
+      res.json(
+        shiftsR.rows.map((s) => {
+          const id = String(s.id);
+          return {
+            id,
+            date: String(s.date_label),
+            time: String(s.time_label),
+            title: String(s.title),
+            location: String(s.location),
+            type: s.shift_type as 'On-Site' | 'Remote',
+            capacity: Number(s.capacity ?? 10),
+            rsvpCount: countByShift.get(id) ?? 0,
+            rsvped: mineSet.has(id),
+          };
+        })
+      );
+    })
+  );
+
+  app.post(
+    '/api/public/volunteer-shifts/:id/rsvp',
+    publicIntakeLimiter,
+    wrap(async (req, res) => {
+      const shiftId = routeParam(req.params.id);
+      const b = parseBody(volunteerRsvpSchema, req, res);
+      if (!b) return;
+      const shiftR = await db.query('SELECT id, title FROM volunteer_shifts WHERE id = $1', [
+        shiftId,
+      ]);
+      if (shiftR.rows.length === 0) {
+        res.status(404).json({ error: 'Shift not found.' });
+        return;
+      }
+      const rid = uid('rsvp');
+      await db.query(
+        `INSERT INTO volunteer_rsvps (id, shift_id, client_key, volunteer_name, volunteer_email)
+         VALUES ($1,$2,$3,$4,$5)
+         ON CONFLICT (shift_id, client_key)
+         DO UPDATE SET volunteer_name = COALESCE(EXCLUDED.volunteer_name, volunteer_rsvps.volunteer_name),
+                       volunteer_email = COALESCE(EXCLUDED.volunteer_email, volunteer_rsvps.volunteer_email)`,
+        [rid, shiftId, b.clientKey, b.name || null, b.email || null]
+      );
+      const cntR = await db.query<{ count: string }>(
+        'SELECT COUNT(*)::text AS count FROM volunteer_rsvps WHERE shift_id = $1',
+        [shiftId]
+      );
+      await logActivity(
+        db,
+        'task',
+        `Volunteer RSVP for "${String(shiftR.rows[0].title)}"${b.name ? ` (${b.name})` : ''}.`
+      );
+      res.status(201).json({ shiftId, rsvped: true, rsvpCount: Number(cntR.rows[0]?.count ?? 1) });
+    })
+  );
+
+  app.delete(
+    '/api/public/volunteer-shifts/:id/rsvp',
+    publicIntakeLimiter,
+    wrap(async (req, res) => {
+      const shiftId = routeParam(req.params.id);
+      const clientKey =
+        typeof req.query.clientKey === 'string'
+          ? req.query.clientKey
+          : typeof req.body?.clientKey === 'string'
+          ? req.body.clientKey
+          : '';
+      if (!clientKey) {
+        res.status(400).json({ error: 'clientKey is required.' });
+        return;
+      }
+      await db.query('DELETE FROM volunteer_rsvps WHERE shift_id = $1 AND client_key = $2', [
+        shiftId,
+        clientKey,
+      ]);
+      const cntR = await db.query<{ count: string }>(
+        'SELECT COUNT(*)::text AS count FROM volunteer_rsvps WHERE shift_id = $1',
+        [shiftId]
+      );
+      res.json({ shiftId, rsvped: false, rsvpCount: Number(cntR.rows[0]?.count ?? 0) });
+    })
+  );
+
   // Protect all staff CRM API endpoints
   app.use('/api/crm', requireStaffAuth);
+
+  // Staff volunteer shifts management
+  app.get(
+    '/api/crm/volunteer-shifts',
+    wrap(async (_req, res) => {
+      const shiftsR = await db.query(
+        'SELECT * FROM volunteer_shifts ORDER BY sort_order ASC, created_at ASC'
+      );
+      const rsvpsR = await db.query(
+        'SELECT shift_id, volunteer_name, volunteer_email, created_at FROM volunteer_rsvps ORDER BY created_at DESC'
+      );
+      const byShift = new Map<
+        string,
+        { name: string | null; email: string | null; createdAt: string }[]
+      >();
+      for (const r of rsvpsR.rows) {
+        const sid = String(r.shift_id);
+        const list = byShift.get(sid) ?? [];
+        list.push({
+          name: r.volunteer_name ? String(r.volunteer_name) : null,
+          email: r.volunteer_email ? String(r.volunteer_email) : null,
+          createdAt: String(r.created_at),
+        });
+        byShift.set(sid, list);
+      }
+      res.json(
+        shiftsR.rows.map((s) => {
+          const id = String(s.id);
+          const attendees = byShift.get(id) ?? [];
+          return {
+            id,
+            date: String(s.date_label),
+            time: String(s.time_label),
+            title: String(s.title),
+            location: String(s.location),
+            type: s.shift_type as 'On-Site' | 'Remote',
+            capacity: Number(s.capacity ?? 10),
+            rsvpCount: attendees.length,
+            attendees,
+          };
+        })
+      );
+    })
+  );
+
+  app.post(
+    '/api/crm/volunteer-shifts',
+    wrap(async (req, res) => {
+      const b = parseBody(createVolunteerShiftSchema, req, res);
+      if (!b) return;
+      const id = uid('shift');
+      const { rows } = await db.query(
+        `INSERT INTO volunteer_shifts (id, date_label, time_label, title, location, shift_type, capacity, sort_order)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,99) RETURNING *`,
+        [id, b.dateLabel, b.timeLabel, b.title, b.location, b.shiftType, b.capacity ?? 10]
+      );
+      const s = rows[0];
+      res.status(201).json({
+        id: String(s.id),
+        date: String(s.date_label),
+        time: String(s.time_label),
+        title: String(s.title),
+        location: String(s.location),
+        type: s.shift_type,
+        capacity: Number(s.capacity),
+        rsvpCount: 0,
+        attendees: [],
+      });
+    })
+  );
+
+  app.delete(
+    '/api/crm/volunteer-shifts/:id',
+    wrap(async (req, res) => {
+      const id = routeParam(req.params.id);
+      const { rows } = await db.query(
+        'DELETE FROM volunteer_shifts WHERE id = $1 RETURNING id',
+        [id]
+      );
+      if (rows.length === 0) {
+        res.status(404).json({ error: 'Shift not found.' });
+        return;
+      }
+      res.json({ deleted: true, id });
+    })
+  );
 
   // Full CRM snapshot / backup / reset
   app.get(

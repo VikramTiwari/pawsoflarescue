@@ -1,17 +1,54 @@
-import { FormEvent, useState } from 'react';
-import { Check, Plus } from 'lucide-react';
+import { FormEvent, useEffect, useState } from 'react';
+import { Calendar, Check, Plus, Trash2 } from 'lucide-react';
 import { useCrm } from './store';
 import type { TaskPriority, TaskStatus } from './types';
 
+interface CrmShift {
+  id: string;
+  date: string;
+  time: string;
+  title: string;
+  location: string;
+  type: 'On-Site' | 'Remote';
+  capacity: number;
+  rsvpCount: number;
+  attendees: { name: string | null; email: string | null; createdAt: string }[];
+}
+
 export function CrmTasksPage() {
-  const { state, addTask, setTaskStatus } = useCrm();
+  const { state, addTask, setTaskStatus, showToast } = useCrm();
   const [filter, setFilter] = useState<'All' | 'Open' | 'Urgent' | 'Done'>('All');
+  const [shifts, setShifts] = useState<CrmShift[]>([]);
   const [draft, setDraft] = useState({
     title: '',
     assignee: 'Rescue Care Coordinator',
     dueDate: new Date().toISOString().slice(0, 10),
     priority: 'High' as TaskPriority,
   });
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/crm/volunteer-shifts')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: CrmShift[] | null) => {
+        if (active && Array.isArray(data)) setShifts(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleDeleteShift(id: string) {
+    const res = await fetch(`/api/crm/volunteer-shifts/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      setShifts((curr) => curr.filter((s) => s.id !== id));
+    } else {
+      showToast('error', 'Could not delete volunteer shift.');
+    }
+  }
 
   const visible = state.tasks.filter((t) => {
     if (filter === 'Open') return t.status !== 'Done';
@@ -160,6 +197,57 @@ export function CrmTasksPage() {
           </div>
         ))}
       </div>
+
+      {shifts.length > 0 && (
+        <section className="pt-4 space-y-4">
+          <div className="flex items-center gap-2">
+            <Calendar className="w-5 h-5 text-[#5a2d54]" />
+            <h2 className="font-display font-bold text-[22px] text-[#5a2d54]">
+              Volunteer Calendar Shifts &amp; RSVPs
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {shifts.map((shift) => (
+              <div
+                key={shift.id}
+                className="bg-white rounded-[10px] p-4 border border-[#e5dfd7] space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-[11px] font-display font-semibold px-2 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]">
+                      {shift.type}
+                    </span>
+                    <h3 className="font-display font-bold text-[16px] text-[#1a1a1a] mt-1">
+                      {shift.title}
+                    </h3>
+                    <p className="text-[12.5px] text-[#666]">
+                      {shift.date} · {shift.time} · {shift.location}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Delete shift ${shift.title}`}
+                    onClick={() => void handleDeleteShift(shift.id)}
+                    className="p-1.5 text-[#888] hover:text-[#b42318] rounded cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+                <p className="text-[12.5px] font-semibold text-[#5a2d54]">
+                  {shift.rsvpCount} / {shift.capacity} RSVPs
+                </p>
+                {shift.attendees.length > 0 && (
+                  <p className="text-[12px] text-[#555]">
+                    {shift.attendees
+                      .map((a) => a.name || a.email || 'Anonymous volunteer')
+                      .join(', ')}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

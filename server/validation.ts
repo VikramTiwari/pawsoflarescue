@@ -277,6 +277,21 @@ export const importBackupSchema = z.object({
   activities: z.array(z.record(z.string(), z.unknown())).optional(),
 });
 
+export const createVolunteerShiftSchema = z.object({
+  dateLabel: z.string().trim().min(1, 'Date label is required.').max(80),
+  timeLabel: z.string().trim().min(1, 'Time label is required.').max(80),
+  title: z.string().trim().min(1, 'Shift title is required.').max(160),
+  location: z.string().trim().min(1, 'Location is required.').max(160),
+  shiftType: z.enum(['On-Site', 'Remote']),
+  capacity: z.coerce.number().int().min(1).max(500).optional(),
+});
+
+export const volunteerRsvpSchema = z.object({
+  clientKey: z.string().trim().min(4, 'clientKey is required.').max(120),
+  name: z.string().trim().max(120).optional(),
+  email: z.string().trim().regex(emailRegex, 'Valid email is required.').optional().or(z.literal('')),
+});
+
 export function formatZodError(error: z.ZodError): string {
   const first = error.issues[0];
   if (!first) return 'Invalid request payload.';
