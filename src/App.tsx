@@ -1,54 +1,124 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect, type ReactNode } from 'react';
 import { Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { CrmProvider } from './crm/store';
-import { CrmLayout } from './crm/CrmLayout';
-import { CrmDashboardPage } from './crm/CrmDashboardPage';
-import { CrmDogsPage } from './crm/CrmDogsPage';
-import { CrmDogDetailPage } from './crm/CrmDogDetailPage';
-import { CrmContactsPage } from './crm/CrmContactsPage';
-import { CrmApplicationsPage } from './crm/CrmApplicationsPage';
-import { CrmDonationsPage } from './crm/CrmDonationsPage';
-import { CrmExpensesPage } from './crm/CrmExpensesPage';
-import { CrmTasksPage } from './crm/CrmTasksPage';
-import { CrmInboxPage } from './crm/CrmInboxPage';
-import { CrmSettingsPage } from './crm/CrmSettingsPage';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
-import { StayPage } from './pages/StayPage';
-import { AdoptableDogsPage } from './pages/AdoptableDogsPage';
-import { DogDetailPage } from './pages/DogDetailPage';
-import { LearnAboutAdoptionPage } from './pages/LearnAboutAdoptionPage';
-import { AdoptApplicationPage } from './pages/AdoptApplicationPage';
-import { FosterPage } from './pages/FosterPage';
-import { FosterStoriesPage } from './pages/FosterStoriesPage';
-import { VolunteerPage } from './pages/VolunteerPage';
-import { VolunteerJobsPage } from './pages/VolunteerJobsPage';
-import { VolunteerJobDetailPage } from './pages/VolunteerJobDetailPage';
-import { VirtuallyVolunteerPage } from './pages/VirtuallyVolunteerPage';
-import { VolunteerCalendarPage } from './pages/VolunteerCalendarPage';
-import { ResourcesPage } from './pages/ResourcesPage';
-import { PostDetailPage } from './pages/PostDetailPage';
-import { RehomingPage } from './pages/RehomingPage';
-import { FaqAskGizmoPage } from './pages/FaqAskGizmoPage';
-import { ApplyPage } from './pages/ApplyPage';
-import { DonatePage } from './pages/DonatePage';
-import { ContactPage } from './pages/ContactPage';
-import { MissionPage } from './pages/MissionPage';
-import { SuccessStoriesPage } from './pages/SuccessStoriesPage';
-import { ShopPage } from './pages/ShopPage';
-import { BirthdayFundraiserPage } from './pages/BirthdayFundraiserPage';
-import { NewsletterSignupPage } from './pages/NewsletterSignupPage';
-import { ThankYouPage } from './pages/ThankYouPage';
-import {
-  AskGizmoPage,
-  CongratulationsPage,
-  FeaturesPage,
-  FosterSignUpPage,
-  MuffinFacePage,
-  VolunteerThankYouPage,
-} from './pages/ExtraPages';
-import { NotFoundPage } from './pages/NotFoundPage';
+
+// Lazy-loaded CRM workspace (keeps CRM code out of initial public bundle)
+const CrmLayout = lazy(() => import('./crm/CrmLayout').then((m) => ({ default: m.CrmLayout })));
+const CrmDashboardPage = lazy(() =>
+  import('./crm/CrmDashboardPage').then((m) => ({ default: m.CrmDashboardPage }))
+);
+const CrmDogsPage = lazy(() => import('./crm/CrmDogsPage').then((m) => ({ default: m.CrmDogsPage })));
+const CrmDogDetailPage = lazy(() =>
+  import('./crm/CrmDogDetailPage').then((m) => ({ default: m.CrmDogDetailPage }))
+);
+const CrmContactsPage = lazy(() =>
+  import('./crm/CrmContactsPage').then((m) => ({ default: m.CrmContactsPage }))
+);
+const CrmApplicationsPage = lazy(() =>
+  import('./crm/CrmApplicationsPage').then((m) => ({ default: m.CrmApplicationsPage }))
+);
+const CrmDonationsPage = lazy(() =>
+  import('./crm/CrmDonationsPage').then((m) => ({ default: m.CrmDonationsPage }))
+);
+const CrmExpensesPage = lazy(() =>
+  import('./crm/CrmExpensesPage').then((m) => ({ default: m.CrmExpensesPage }))
+);
+const CrmTasksPage = lazy(() => import('./crm/CrmTasksPage').then((m) => ({ default: m.CrmTasksPage })));
+const CrmInboxPage = lazy(() => import('./crm/CrmInboxPage').then((m) => ({ default: m.CrmInboxPage })));
+const CrmSettingsPage = lazy(() =>
+  import('./crm/CrmSettingsPage').then((m) => ({ default: m.CrmSettingsPage }))
+);
+
+// Lazy-loaded public routes (keeps initial homepage bundle tiny, especially posts.ts)
+const StayPage = lazy(() => import('./pages/StayPage').then((m) => ({ default: m.StayPage })));
+const AdoptableDogsPage = lazy(() =>
+  import('./pages/AdoptableDogsPage').then((m) => ({ default: m.AdoptableDogsPage }))
+);
+const DogDetailPage = lazy(() =>
+  import('./pages/DogDetailPage').then((m) => ({ default: m.DogDetailPage }))
+);
+const LearnAboutAdoptionPage = lazy(() =>
+  import('./pages/LearnAboutAdoptionPage').then((m) => ({ default: m.LearnAboutAdoptionPage }))
+);
+const AdoptApplicationPage = lazy(() =>
+  import('./pages/AdoptApplicationPage').then((m) => ({ default: m.AdoptApplicationPage }))
+);
+const FosterPage = lazy(() => import('./pages/FosterPage').then((m) => ({ default: m.FosterPage })));
+const FosterStoriesPage = lazy(() =>
+  import('./pages/FosterStoriesPage').then((m) => ({ default: m.FosterStoriesPage }))
+);
+const VolunteerPage = lazy(() =>
+  import('./pages/VolunteerPage').then((m) => ({ default: m.VolunteerPage }))
+);
+const VolunteerJobsPage = lazy(() =>
+  import('./pages/VolunteerJobsPage').then((m) => ({ default: m.VolunteerJobsPage }))
+);
+const VolunteerJobDetailPage = lazy(() =>
+  import('./pages/VolunteerJobDetailPage').then((m) => ({ default: m.VolunteerJobDetailPage }))
+);
+const VirtuallyVolunteerPage = lazy(() =>
+  import('./pages/VirtuallyVolunteerPage').then((m) => ({ default: m.VirtuallyVolunteerPage }))
+);
+const VolunteerCalendarPage = lazy(() =>
+  import('./pages/VolunteerCalendarPage').then((m) => ({ default: m.VolunteerCalendarPage }))
+);
+const ResourcesPage = lazy(() =>
+  import('./pages/ResourcesPage').then((m) => ({ default: m.ResourcesPage }))
+);
+const PostDetailPage = lazy(() =>
+  import('./pages/PostDetailPage').then((m) => ({ default: m.PostDetailPage }))
+);
+const RehomingPage = lazy(() =>
+  import('./pages/RehomingPage').then((m) => ({ default: m.RehomingPage }))
+);
+const FaqAskGizmoPage = lazy(() =>
+  import('./pages/FaqAskGizmoPage').then((m) => ({ default: m.FaqAskGizmoPage }))
+);
+const ApplyPage = lazy(() => import('./pages/ApplyPage').then((m) => ({ default: m.ApplyPage })));
+const DonatePage = lazy(() => import('./pages/DonatePage').then((m) => ({ default: m.DonatePage })));
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const MissionPage = lazy(() =>
+  import('./pages/MissionPage').then((m) => ({ default: m.MissionPage }))
+);
+const SuccessStoriesPage = lazy(() =>
+  import('./pages/SuccessStoriesPage').then((m) => ({ default: m.SuccessStoriesPage }))
+);
+const ShopPage = lazy(() => import('./pages/ShopPage').then((m) => ({ default: m.ShopPage })));
+const BirthdayFundraiserPage = lazy(() =>
+  import('./pages/BirthdayFundraiserPage').then((m) => ({ default: m.BirthdayFundraiserPage }))
+);
+const NewsletterSignupPage = lazy(() =>
+  import('./pages/NewsletterSignupPage').then((m) => ({ default: m.NewsletterSignupPage }))
+);
+const ThankYouPage = lazy(() =>
+  import('./pages/ThankYouPage').then((m) => ({ default: m.ThankYouPage }))
+);
+const AskGizmoPage = lazy(() =>
+  import('./pages/ExtraPages').then((m) => ({ default: m.AskGizmoPage }))
+);
+const VolunteerThankYouPage = lazy(() =>
+  import('./pages/ExtraPages').then((m) => ({ default: m.VolunteerThankYouPage }))
+);
+const CongratulationsPage = lazy(() =>
+  import('./pages/ExtraPages').then((m) => ({ default: m.CongratulationsPage }))
+);
+const FeaturesPage = lazy(() =>
+  import('./pages/ExtraPages').then((m) => ({ default: m.FeaturesPage }))
+);
+const FosterSignUpPage = lazy(() =>
+  import('./pages/ExtraPages').then((m) => ({ default: m.FosterSignUpPage }))
+);
+const MuffinFacePage = lazy(() =>
+  import('./pages/ExtraPages').then((m) => ({ default: m.MuffinFacePage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'Paws of L.A. Rescue | Los Angeles',
@@ -78,6 +148,14 @@ const ROUTE_TITLES: Record<string, string> = {
   '/crm': 'Rescue CRM | Paws of L.A. Rescue',
 };
 
+function RouteFallback() {
+  return (
+    <div className="min-h-[40vh] flex items-center justify-center p-10 text-[#5a2d54] font-display text-[15px]">
+      Loading…
+    </div>
+  );
+}
+
 function ScrollAndTitle() {
   const { pathname, hash } = useLocation();
 
@@ -99,11 +177,13 @@ function ScrollAndTitle() {
   return null;
 }
 
-function PublicLayout({ children }: { children: React.ReactNode }) {
+function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#1a1a1a]">
       <Header />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        <Suspense fallback={<RouteFallback />}>{children}</Suspense>
+      </main>
       <Footer />
     </div>
   );
@@ -115,7 +195,14 @@ export default function App() {
       <ScrollAndTitle />
       <Routes>
         {/* Internal Rescue CRM */}
-        <Route path="/crm" element={<CrmLayout />}>
+        <Route
+          path="/crm"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <CrmLayout />
+            </Suspense>
+          }
+        >
           <Route index element={<CrmDashboardPage />} />
           <Route path="dogs" element={<CrmDogsPage />} />
           <Route path="dogs/:id" element={<CrmDogDetailPage />} />
