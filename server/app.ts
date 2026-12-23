@@ -3,6 +3,9 @@ import path from 'node:path';
 import compression from 'compression';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import helmet from 'helmet';
+import type { z } from 'zod';
 import { buildSeedState } from '../src/crm/seedData';
 import type { CrmContact, CrmState } from '../src/crm/types';
 import type { DbClient } from './db';
@@ -16,6 +19,64 @@ import {
   mapTask,
 } from './mappers';
 import { insertFullState } from './seed';
+import {
+  createApplicationSchema,
+  createContactNoteSchema,
+  createContactSchema,
+  createDogSchema,
+  createDonationSchema,
+  createExpenseSchema,
+  createMessageSchema,
+  createTaskSchema,
+  formatZodError,
+  importBackupSchema,
+  updateApplicationSchema,
+  updateDogSchema,
+  updateDonationSchema,
+  updateMessageSchema,
+  updateTaskSchema,
+} from './validation';
+
+function parseBody<T>(schema: z.ZodType<T>, req: Request, res: Response): T | null {
+  const result = schema.safeParse(req.body ?? {});
+  if (!result.success) {
+    res.status(400).json({ error: formatZodError(result.error) });
+    return null;
+  }
+  return result.data;
+}
+
+function buildCorsOptions(): cors.CorsOptions {
+  const allowedRaw = process.env.ALLOWED_ORIGINS;
+  if (!allowedRaw) {
+    return {
+      origin(origin, cb) {
+        if (!origin || process.env.NODE_ENV !== 'production') {
+          cb(null, true);
+          return;
+        }
+        cb(null, false);
+      },
+      credentials: true,
+    };
+  }
+  const allowed = new Set(
+    allowedRaw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+  return {
+    origin(origin, cb) {
+      if (!origin || allowed.has(origin)) {
+        cb(null, true);
+        return;
+      }
+      cb(null, false);
+    },
+    credentials: true,
+  };
+}
 
 function uid(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -38,9 +99,39 @@ function routeParam(val: string | string[]): string {
 
 export function createApp(db: DbClient, options?: { staticDir?: string }) {
   const app = express();
+  app.set('trust proxy', 1);
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          'default-src': ["'self'"],
+          'script-src': ["'self'", "'unsafe-inline'", 'https://donorbox.org'],
+          'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
+          'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+          'media-src': ["'self'", 'https://video.wixstatic.com', 'https:'],
+          'connect-src': ["'self'", 'https:'],
+          'frame-src': ["'self'", 'https://donorbox.org'],
+          'upgrade-insecure-requests': null,
+        },
+      },
+      crossOriginEmbedderPolicy: false,
+    })
+  );
   app.use(compression());
-  app.use(cors());
+  app.use(cors(buildCorsOptions()));
   app.use(express.json({ limit: '2mb' }));
+
+  const apiWriteLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: Number(process.env.API_WRITE_RATE_LIMIT ?? 120),
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    skip: (req) => req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS',
+    message: { error: 'Too many requests. Please try again in a minute.' },
+  });
+  app.use('/api', apiWriteLimiter);
 
   const wrap =
     (fn: (req: Request, res: Response) => Promise<void>) =>
@@ -94,11 +185,9 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
   app.post(
     '/api/crm/import',
     wrap(async (req, res) => {
-      const payload = req.body as Partial<CrmState>;
-      if (!Array.isArray(payload?.dogs) || !Array.isArray(payload?.contacts)) {
-        res.status(400).json({ error: 'Invalid backup: dogs and contacts arrays are required.' });
-        return;
-      }
+      const parsed = parseBody(importBackupSchema, req, res);
+      if (!parsed) return;
+      const payload = parsed as unknown as Partial<CrmState>;
       await insertFullState(db, { ...buildSeedState(), ...payload });
       res.json(await loadFullState(db));
     })
@@ -124,13 +213,10 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
   app.post(
     '/api/crm/dogs',
     wrap(async (req, res) => {
-      const b = req.body ?? {};
-      const name = String(b.name ?? '').trim().toUpperCase();
-      if (!name) {
-        res.status(400).json({ error: 'Dog name is required.' });
-        return;
-      }
-      const id = String(b.id || uid('dog'));
+      const b = parseBody(createDogSchema, req, res);
+      if (!b) return;
+      const name = b.name.toUpperCase();
+      const id = b.id || uid('dog');
       const baseSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || id;
       const slug = `${baseSlug}-${Math.random().toString(36).slice(2, 5)}`;
       const { rows } = await db.query(
@@ -193,12 +279,14 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
         return;
       }
       const cur = mapDog(existingR.rows[0]);
-      const p = req.body ?? {};
+      const p = parseBody(updateDogSchema, req, res);
+      if (!p) return;
       const nextStage = p.stage ?? cur.stage;
       const showOnWebsite =
         nextStage === 'Adopted' && p.showOnWebsite === undefined
           ? false
           : p.showOnWebsite ?? cur.showOnWebsite;
+      const mergedMedical = p.medical ? { ...cur.medical, ...p.medical } : cur.medical;
       const { rows } = await db.query(
         `UPDATE dogs SET
           name = $2, short_subtitle = $3, age = $4, weight = $5, breed = $6,
@@ -217,7 +305,7 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
           p.fosterContactId === undefined ? cur.fosterContactId ?? null : p.fosterContactId || null,
           p.adopterContactId === undefined ? cur.adopterContactId ?? null : p.adopterContactId || null,
           Boolean(showOnWebsite),
-          JSON.stringify(p.medical ?? cur.medical),
+          JSON.stringify(mergedMedical),
           p.notes ?? cur.notes,
         ]
       );
@@ -258,14 +346,11 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
   app.post(
     '/api/crm/contacts',
     wrap(async (req, res) => {
-      const b = req.body ?? {};
-      const firstName = String(b.firstName ?? '').trim();
-      const email = String(b.email ?? '').trim();
-      if (!firstName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        res.status(400).json({ error: 'Valid firstName and email are required.' });
-        return;
-      }
-      const id = String(b.id || uid('cnt'));
+      const b = parseBody(createContactSchema, req, res);
+      if (!b) return;
+      const firstName = b.firstName;
+      const email = b.email;
+      const id = b.id || uid('cnt');
       const createdAt = todayIso();
       const roles = Array.isArray(b.roles) ? b.roles : ['Volunteer'];
       await db.query(
@@ -325,11 +410,9 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
     '/api/crm/contacts/:id/notes',
     wrap(async (req, res) => {
       const contactId = routeParam(req.params.id);
-      const text = String(req.body?.text ?? '').trim();
-      if (!text) {
-        res.status(400).json({ error: 'Note text is required.' });
-        return;
-      }
+      const parsed = parseBody(createContactNoteSchema, req, res);
+      if (!parsed) return;
+      const text = parsed.text;
       const existing = await db.query('SELECT id FROM contacts WHERE id = $1', [contactId]);
       if (existing.rows.length === 0) {
         res.status(404).json({ error: 'Contact not found.' });
@@ -371,14 +454,11 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
   app.post(
     '/api/crm/applications',
     wrap(async (req, res) => {
-      const b = req.body ?? {};
-      const applicantName = String(b.applicantName ?? '').trim();
-      const email = String(b.email ?? '').trim();
-      if (!applicantName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        res.status(400).json({ error: 'Valid applicantName and email are required.' });
-        return;
-      }
-      const id = String(b.id || uid('app'));
+      const b = parseBody(createApplicationSchema, req, res);
+      if (!b) return;
+      const applicantName = b.applicantName;
+      const email = b.email;
+      const id = b.id || uid('app');
       const { rows } = await db.query(
         `INSERT INTO applications (
           id, type, status, applicant_name, email, phone, city, dog_name,
@@ -421,7 +501,8 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
         return;
       }
       const cur = mapApplication(ex.rows[0]);
-      const p = req.body ?? {};
+      const p = parseBody(updateApplicationSchema, req, res);
+      if (!p) return;
       const { rows } = await db.query(
         `UPDATE applications SET status = $2, reviewer_notes = $3, documents = $4 WHERE id = $1 RETURNING *`,
         [
@@ -522,14 +603,11 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
   app.post(
     '/api/crm/donations',
     wrap(async (req, res) => {
-      const b = req.body ?? {};
-      const amount = Number(b.amount);
-      const donorName = String(b.donorName ?? '').trim();
-      if (!donorName || !Number.isFinite(amount) || amount <= 0) {
-        res.status(400).json({ error: 'donorName and positive amount are required.' });
-        return;
-      }
-      const id = String(b.id || uid('don'));
+      const b = parseBody(createDonationSchema, req, res);
+      if (!b) return;
+      const amount = b.amount;
+      const donorName = b.donorName;
+      const id = b.id || uid('don');
       const { rows } = await db.query(
         `INSERT INTO donations (
           id, donor_name, email, amount, frequency, method, date, honoree, comment,
@@ -564,7 +642,8 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
         return;
       }
       const cur = mapDonation(ex.rows[0]);
-      const p = req.body ?? {};
+      const p = parseBody(updateDonationSchema, req, res);
+      if (!p) return;
       const { rows } = await db.query(
         'UPDATE donations SET stewardship_status = $2, tax_receipt_sent = $3 WHERE id = $1 RETURNING *',
         [id, p.stewardshipStatus ?? cur.stewardshipStatus, p.taxReceiptSent ?? cur.taxReceiptSent]
@@ -585,14 +664,11 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
   app.post(
     '/api/crm/expenses',
     wrap(async (req, res) => {
-      const b = req.body ?? {};
-      const amount = Number(b.amount);
-      const item = String(b.item ?? '').trim();
-      if (!item || !Number.isFinite(amount) || amount <= 0) {
-        res.status(400).json({ error: 'item and positive amount are required.' });
-        return;
-      }
-      const id = String(b.id || uid('exp'));
+      const b = parseBody(createExpenseSchema, req, res);
+      if (!b) return;
+      const amount = b.amount;
+      const item = b.item;
+      const id = b.id || uid('exp');
       const { rows } = await db.query(
         `INSERT INTO expenses (id, dog_id, dog_name, category, item, vendor, amount, date)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
@@ -637,13 +713,10 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
   app.post(
     '/api/crm/tasks',
     wrap(async (req, res) => {
-      const b = req.body ?? {};
-      const title = String(b.title ?? '').trim();
-      if (!title) {
-        res.status(400).json({ error: 'Task title is required.' });
-        return;
-      }
-      const id = String(b.id || uid('tsk'));
+      const b = parseBody(createTaskSchema, req, res);
+      if (!b) return;
+      const title = b.title;
+      const id = b.id || uid('tsk');
       const { rows } = await db.query(
         `INSERT INTO tasks (id, title, assignee, due_date, priority, status, related_type, related_label)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
@@ -673,7 +746,8 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
         return;
       }
       const cur = mapTask(ex.rows[0]);
-      const p = req.body ?? {};
+      const p = parseBody(updateTaskSchema, req, res);
+      if (!p) return;
       const { rows } = await db.query(
         'UPDATE tasks SET status = $2, priority = $3 WHERE id = $1 RETURNING *',
         [id, p.status ?? cur.status, p.priority ?? cur.priority]
@@ -707,13 +781,10 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
   app.post(
     '/api/crm/messages',
     wrap(async (req, res) => {
-      const b = req.body ?? {};
-      const email = String(b.email ?? '').trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        res.status(400).json({ error: 'Valid email is required.' });
-        return;
-      }
-      const id = String(b.id || uid('msg'));
+      const b = parseBody(createMessageSchema, req, res);
+      if (!b) return;
+      const email = b.email;
+      const id = b.id || uid('msg');
       const { rows } = await db.query(
         `INSERT INTO messages (id, source, name, email, phone, subject, body, date, status, birthday)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
@@ -749,7 +820,8 @@ export function createApp(db: DbClient, options?: { staticDir?: string }) {
         return;
       }
       const cur = mapMessage(ex.rows[0]);
-      const p = req.body ?? {};
+      const p = parseBody(updateMessageSchema, req, res);
+      if (!p) return;
       const { rows } = await db.query(
         'UPDATE messages SET status = $2, answer = $3 WHERE id = $1 RETURNING *',
         [id, p.status ?? cur.status, p.answer ?? cur.answer ?? null]

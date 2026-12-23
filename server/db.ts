@@ -27,12 +27,14 @@ export async function createDb(options?: {
   const databaseUrl = options?.databaseUrl ?? process.env.DATABASE_URL;
 
   if (databaseUrl) {
+    const isLocalHost =
+      databaseUrl.includes('localhost') ||
+      databaseUrl.includes('127.0.0.1') ||
+      databaseUrl.includes('@postgres:');
+    const rejectUnauthorized = process.env.PG_SSL_REJECT_UNAUTHORIZED !== 'false';
     const pool = new pg.Pool({
       connectionString: databaseUrl,
-      ssl:
-        databaseUrl.includes('localhost') || databaseUrl.includes('127.0.0.1')
-          ? undefined
-          : { rejectUnauthorized: false },
+      ssl: isLocalHost ? undefined : { rejectUnauthorized },
     });
     return {
       mode: 'postgres',
