@@ -51,9 +51,20 @@ test.describe('Home Page', () => {
       'https://www.ralphs.com/topic/community-contribution-2'
     );
 
-    // Verify all visible images decoded cleanly
-    const brokenImages = await page.evaluate(() => {
-      return Array.from(document.querySelectorAll('img'))
+    // Scroll down to trigger lazy-loaded images, then verify every image decoded cleanly
+    const brokenImages = await page.evaluate(async () => {
+      const imgs = Array.from(document.querySelectorAll('img'));
+      for (const img of imgs) {
+        img.scrollIntoView({ behavior: 'instant' });
+        if (!img.complete) {
+          await new Promise<void>((resolve) => {
+            img.addEventListener('load', () => resolve(), { once: true });
+            img.addEventListener('error', () => resolve(), { once: true });
+            window.setTimeout(resolve, 4000);
+          });
+        }
+      }
+      return imgs
         .filter((img) => !img.complete || img.naturalWidth === 0)
         .map((img) => img.getAttribute('src'));
     });

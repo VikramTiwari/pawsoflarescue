@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { isStaffRole, type AuthUser, type UserRole } from '../portal/types';
 import { resizeImageToWebp } from '../lib/resizeImage';
-import { buildSeedState } from './seedData';
+import { ADOPTABLE_DOGS } from '../data/dogs';
 import { ToastBanner, type ToastMessage } from './ToastBanner';
 import type {
   ActivityEntry,
@@ -30,16 +30,59 @@ function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+function buildEmptyState(): CrmState {
+  return {
+    dogs: ADOPTABLE_DOGS.map((d) => ({
+      id: `dog-${d.slug}`,
+      slug: d.slug,
+      name: d.name,
+      shortSubtitle: d.shortSubtitle,
+      age: d.age,
+      weight: d.weight,
+      breed: d.breed,
+      location: d.locationNote ? 'Austin, TX' : 'Los Angeles, CA',
+      locationNote: d.locationNote,
+      attributes: d.attributes,
+      summaryParagraphs: d.summaryParagraphs,
+      fullBioParagraphs: d.fullBioParagraphs,
+      thumbnail: d.thumbnail,
+      gallery: d.gallery,
+      stage: 'Available',
+      intakeDate: '2025-01-01',
+      source: 'City Shelter',
+      showOnWebsite: true,
+      medical: {
+        wellnessExam: true,
+        spayedNeutered: true,
+        vaccinated: true,
+        heartwormTest: true,
+        fleaTick: true,
+        dewormed: true,
+        bloodPanel: true,
+        microchipped: true,
+      },
+      notes: '',
+    })),
+    contacts: [],
+    applications: [],
+    donations: [],
+    expenses: [],
+    tasks: [],
+    messages: [],
+    activities: [],
+  };
+}
+
 function loadFallbackState(): CrmState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return buildSeedState();
+    if (!raw) return buildEmptyState();
     const parsed = JSON.parse(raw) as Partial<CrmState>;
-    const seed = buildSeedState();
-    if (!Array.isArray(parsed.dogs) || !Array.isArray(parsed.contacts)) return seed;
-    return { ...seed, ...parsed };
+    const base = buildEmptyState();
+    if (!Array.isArray(parsed.dogs) || !Array.isArray(parsed.contacts)) return base;
+    return { ...base, ...parsed };
   } catch {
-    return buildSeedState();
+    return buildEmptyState();
   }
 }
 
@@ -209,7 +252,12 @@ export function CrmProvider({ children }: { children: ReactNode }) {
 
       const d1Reachable = meRes.ok || dogsRes.ok;
       if (!d1Reachable) {
-        setAuthChecked(true);
+        // Offline / static-only fallback: lazy-load demo seed data
+        const { buildSeedState } = await import('./seedData');
+        if (active) {
+          setState((prev) => (prev.contacts.length > 0 ? prev : buildSeedState()));
+          setAuthChecked(true);
+        }
         return;
       }
       setBackendMode('d1');
@@ -811,7 +859,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         if (!Array.isArray(parsed.dogs) || !Array.isArray(parsed.contacts)) {
           return { ok: false, error: 'Invalid backup file: missing dogs or contacts arrays.' };
         }
-        const merged = { ...buildSeedState(), ...parsed };
+        const merged = { ...buildEmptyState(), ...parsed };
         setState(merged);
         void apiJson('/api/crm/import', { method: 'POST', body: JSON.stringify(merged) });
         return { ok: true };
@@ -820,9 +868,13 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       }
     },
     resetDemoData() {
-      const fresh = buildSeedState();
-      setState(fresh);
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      void import('./seedData').then(({ buildSeedState }) => {
+        const fresh = buildSeedState();
+        setState(fresh);
+        if (backendMode !== 'd1') {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        }
+      });
       void apiJson('/api/crm/reset', { method: 'POST' });
     },
   };
