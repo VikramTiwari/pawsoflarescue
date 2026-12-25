@@ -15,9 +15,9 @@ test.describe('Native Foster Application & CRM Sync', () => {
       page.getByRole('heading', { name: 'Foster Application & Agreement' })
     ).toBeVisible();
 
-    // Validation blocks blank advance
+    // Validation blocks blank advance and highlights missing fields inline
     await page.getByRole('button', { name: /Continue to Match/i }).click();
-    await expect(page.getByRole('alert')).toContainText('first and last name');
+    await expect(page.getByText(/required answers remaining/i)).toBeVisible();
 
     // Step 1: About You (with Foster-to-Adopt & <25 live hint checks)
     await page.getByLabel(/First Name \(Primary Caregiver\)/i).fill('Maya');
@@ -30,7 +30,7 @@ test.describe('Native Foster Application & CRM Sync', () => {
     await page.getByLabel(/Date of Birth/i).fill('1990-05-10');
     await page.getByLabel(/Street Address/i).fill('1234 Ocean Ave');
     await page.getByLabel('City *').fill('Santa Monica');
-    await page.getByLabel('State *').fill('CA');
+    await page.getByLabel('State *').selectOption('CA');
     await page.getByLabel(/ZIP Code/i).fill('90401');
     await page.getByLabel(/social media/i).fill('Instagram @mayalovesdogs');
     await page.getByLabel(/I plan to Foster to Adopt/i).check();

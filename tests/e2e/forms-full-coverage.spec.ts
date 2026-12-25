@@ -30,7 +30,7 @@ test.describe('Forms Edge Cases, Alias Redirects & Zero External Forms', () => {
     await page.getByLabel(/Date of Birth/i).fill('1988-02-02');
     await page.getByLabel(/Street Address/i).fill('789 Sunset Blvd');
     await page.getByLabel('City *').fill('Los Angeles');
-    await page.getByLabel('State *').fill('CA');
+    await page.getByLabel('State *').selectOption('CA');
     await page.getByLabel(/ZIP Code/i).fill('90028');
     await page.getByLabel(/social media/i).fill('None');
     await page.getByLabel('Yes', { exact: true }).first().check();

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Eye, EyeOff, Printer, ShieldCheck } from 'lucide-react';
+import { ChevronDown, ChevronUp, Eye, EyeOff, FileText, Printer, ShieldCheck } from 'lucide-react';
 import type { ApplicationType } from './types';
 
 function labelize(key: string): string {
@@ -25,7 +25,7 @@ function renderValue(val: unknown): string {
   return String(val);
 }
 
-const HIDDEN_KEYS = new Set(['idLastFour', 'ageYears', 'subscribeNewsletter']);
+const HIDDEN_KEYS = new Set(['idLastFour', 'ageYears', 'subscribeNewsletter', 'recordFiles']);
 
 export function ApplicationDetailsView({
   type,
@@ -43,6 +43,11 @@ export function ApplicationDetailsView({
   const minAge = type === 'Foster' ? 25 : 21;
   const housing = typeof details.housing === 'string' ? details.housing : '';
   const idLastFour = typeof details.idLastFour === 'string' ? details.idLastFour : '';
+  const recordFiles = Array.isArray(details.recordFiles)
+    ? (details.recordFiles as { url: string; name: string; size?: number }[]).filter(
+        (f) => f && typeof f.url === 'string'
+      )
+    : [];
   const signed =
     (details.legalWaiverAgreement === 'I Agree' || details.agreeTerms === 'I Understand and Agree') &&
     Boolean(details.eSignature);
@@ -142,21 +147,44 @@ export function ApplicationDetailsView({
       </div>
 
       {expanded && (
-        <dl
+        <div
           aria-label={`Full ${type} application for ${applicantName}`}
-          className="bg-[#faf8f5] border border-[#e5dfd7] rounded-[10px] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"
+          className="bg-[#faf8f5] border border-[#e5dfd7] rounded-[10px] p-4 sm:p-5 space-y-4"
         >
-          {rows.map((r) => (
-            <div key={r.key} className="space-y-0.5">
-              <dt className="text-[11px] font-display font-bold uppercase tracking-[0.04em] text-[#555555]">
-                {r.label}
-              </dt>
-              <dd className="text-[13px] text-[#1a1a1a] whitespace-pre-wrap break-words">
-                {r.text}
-              </dd>
+          {recordFiles.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-display font-bold uppercase tracking-[0.04em] text-[#5a2d54]">
+                Uploaded Records &amp; Media ({recordFiles.length})
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {recordFiles.map((f) => (
+                  <a
+                    key={f.url}
+                    href={f.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-white border border-[#bbe8eb] text-[12.5px] text-[#0d54c7] underline"
+                  >
+                    <FileText className="w-3.5 h-3.5 shrink-0" />
+                    {f.name}
+                  </a>
+                ))}
+              </div>
             </div>
-          ))}
-        </dl>
+          )}
+          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {rows.map((r) => (
+              <div key={r.key} className="space-y-0.5">
+                <dt className="text-[11px] font-display font-bold uppercase tracking-[0.04em] text-[#555555]">
+                  {r.label}
+                </dt>
+                <dd className="text-[13px] text-[#1a1a1a] whitespace-pre-wrap break-words">
+                  {r.text}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       )}
     </div>
   );

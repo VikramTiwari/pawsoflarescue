@@ -6,6 +6,7 @@ import type { AppEnv } from './env';
 import { buildPetFeedJson, buildPetFeedXml, verifyDonorboxSignature } from './exports';
 import { chatRoutes } from './routesChat';
 import { crmRoutes } from './routesCrm';
+import { formsRoutes } from './routesForms';
 import { usersRoutes } from './routesUsers';
 import { workflowsRoutes } from './routesWorkflows';
 import { ensureSeeded } from './seed';
@@ -371,6 +372,7 @@ app.post('/api/webhooks/donorbox', async (c) => {
 });
 
 // Mount feature routers
+app.route('/', formsRoutes);
 app.route('/', usersRoutes);
 app.route('/', workflowsRoutes);
 app.route('/', chatRoutes);

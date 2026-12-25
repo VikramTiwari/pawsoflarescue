@@ -69,7 +69,7 @@ test.describe('Adopt Flow (Listings, Carousel, Lightbox, Detail, Process, Applic
 
     // Step 1 validation
     await page.getByRole('button', { name: /Continue to Home & Family/i }).click();
-    await expect(page.getByRole('alert')).toContainText('First Name');
+    await expect(page.getByRole('alert').first()).toContainText('First Name');
 
     await page.getByLabel('First Name *').fill('Alex');
     await page.getByLabel('Last Name *').fill('Rivera');
@@ -78,7 +78,7 @@ test.describe('Adopt Flow (Listings, Carousel, Lightbox, Detail, Process, Applic
     await page.getByLabel(/Length of time at current residence/i).fill('3 years');
     await page.getByLabel(/Street Address/i).fill('456 Lincoln Blvd');
     await page.getByLabel('City *').fill('Santa Monica');
-    await page.getByLabel('State *').fill('CA');
+    await page.getByLabel('State *').selectOption('CA');
     await page.getByLabel(/Zip \/ Postal Code/i).fill('90401');
     await page.getByLabel(/Social media/i).fill('None');
     await page.getByRole('button', { name: /Continue to Home & Family/i }).click();

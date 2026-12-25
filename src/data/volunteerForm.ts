@@ -61,6 +61,7 @@ export const volunteerFormSchema: WizardSchema = {
           label: "City (and if you're in L.A., where in L.A.?)",
           required: true,
           placeholder: 'e.g., Los Angeles — Silver Lake',
+          chips: ['West LA / Santa Monica', 'Hollywood / Silver Lake', 'Valley', 'South Bay', 'Remote'],
         },
         {
           key: 'areas',

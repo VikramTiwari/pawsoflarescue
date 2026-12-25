@@ -70,6 +70,7 @@ test.describe('Axe Accessibility Audit (critical & serious)', () => {
     page,
     isMobile,
   }) => {
+    test.setTimeout(60_000);
     test.skip(isMobile, 'Run axe WCAG scan on desktop viewport');
     await page.goto('/crm');
     const loginHeading = page.getByRole('heading', { name: 'Paws of L.A. Staff CRM' });

@@ -84,7 +84,7 @@ export const stayFormSchema: WizardSchema = {
         { key: 'fullName', kind: 'text', label: 'Your Full Name', required: true, half: true, autoComplete: 'name' },
         { key: 'email', kind: 'email', label: 'Email Address', required: true, half: true, autoComplete: 'email', help: 'So our Rescue Coordinators can follow up with resources.' },
         { key: 'phone', kind: 'tel', label: 'Phone Number', half: true, autoComplete: 'tel' },
-        { key: 'zip', kind: 'text', label: 'ZIP Code', required: true, half: true, autoComplete: 'postal-code' },
+        { key: 'zip', kind: 'text', label: 'ZIP Code', required: true, half: true, numeric: true, maxLength: 5, autoComplete: 'postal-code' },
         { key: 'dogName', kind: 'text', label: "Dog's Name", required: true, half: true },
         { key: 'breed', kind: 'text', label: "If you know, what breed is your dog?", required: true, half: true },
         { key: 'age', kind: 'text', label: "Dog's age (years/months & approx. birthdate)", required: true, half: true },
@@ -178,7 +178,7 @@ export const stayFormSchema: WizardSchema = {
           options: MEDICAL_TREATMENTS,
           columns: 2,
         },
-        { key: 'lastVetVisit', kind: 'text', label: 'When was the last visit to the vet?', required: true },
+        { key: 'lastVetVisit', kind: 'text', label: 'When was the last visit to the vet?', required: true, chips: ['Within 6 months', 'Within 1 year', 'Over 1 year ago', 'Unsure'] },
         {
           key: 'medicalHistory',
           kind: 'textarea',
