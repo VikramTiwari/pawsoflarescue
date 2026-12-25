@@ -255,20 +255,56 @@ export async function insertFullStateD1(db: D1Database, data: CrmState): Promise
 }
 
 let seedCompletedForIsolate = false;
+let seedPromise: Promise<void> | null = null;
 
 export async function ensureSeeded(env: Env): Promise<void> {
   if (seedCompletedForIsolate) return;
-  const db = env.DB;
+  if (!seedPromise) {
+    seedPromise = runSeedOnce(env).finally(() => {
+      seedPromise = null;
+    });
+  }
+  await seedPromise;
+}
 
-  const dogCnt = await db.prepare('SELECT COUNT(*) AS count FROM dogs').first<{ count: number }>();
-  if ((dogCnt?.count ?? 0) === 0) {
+async function runSeedOnce(env: Env): Promise<void> {
+  const db = env.DB;
+  const adminEmail = (env.CRM_ADMIN_EMAIL?.trim() || 'staff@pawsoflarescue.org').toLowerCase();
+  const allowDemo = env.ALLOW_DEMO_ACCOUNTS === '1';
+  const adminPassword = env.CRM_ADMIN_PASSWORD?.trim() || (allowDemo ? 'paws-admin-dev' : '');
+
+  // Single batched round-trip to probe all seed targets on isolate cold start
+  const probe = await db.batch([
+    db.prepare('SELECT COUNT(*) AS count FROM dogs'),
+    db.prepare('SELECT COUNT(*) AS count FROM volunteer_shifts'),
+    db.prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?)').bind(adminEmail),
+    db.prepare('SELECT COUNT(*) AS count FROM workflow_templates'),
+    db.prepare('SELECT COUNT(*) AS count FROM workflow_runs'),
+    db.prepare('SELECT COUNT(*) AS count FROM chat_channels'),
+    db.prepare('SELECT COUNT(*) AS count FROM chat_messages'),
+  ]);
+  const countOf = (i: number) => Number((probe[i]?.results?.[0] as { count?: number } | undefined)?.count ?? 0);
+  const existingAdmin = probe[2]?.results?.[0] ?? null;
+
+  if (
+    countOf(0) > 0 &&
+    countOf(1) > 0 &&
+    (existingAdmin || !adminPassword) &&
+    !allowDemo &&
+    countOf(3) > 0 &&
+    countOf(4) > 0 &&
+    countOf(5) > 0 &&
+    countOf(6) > 0
+  ) {
+    seedCompletedForIsolate = true;
+    return;
+  }
+
+  if (countOf(0) === 0) {
     await insertFullStateD1(db, buildSeedState());
   }
 
-  const shiftCnt = await db
-    .prepare('SELECT COUNT(*) AS count FROM volunteer_shifts')
-    .first<{ count: number }>();
-  if ((shiftCnt?.count ?? 0) === 0) {
+  if (countOf(1) === 0) {
     await db.batch(
       DEFAULT_VOLUNTEER_SHIFTS.map((s) =>
         db
@@ -281,14 +317,6 @@ export async function ensureSeeded(env: Env): Promise<void> {
   }
 
   // Users (admin always seeded if password configured; demo accounts only when ALLOW_DEMO_ACCOUNTS=1)
-  const adminEmail = (env.CRM_ADMIN_EMAIL?.trim() || 'staff@pawsoflarescue.org').toLowerCase();
-  const allowDemo = env.ALLOW_DEMO_ACCOUNTS === '1';
-  const adminPassword = env.CRM_ADMIN_PASSWORD?.trim() || (allowDemo ? 'paws-admin-dev' : '');
-
-  const existingAdmin = await db
-    .prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?)')
-    .bind(adminEmail)
-    .first();
   if (!existingAdmin && adminPassword) {
     await db
       .prepare(
@@ -329,10 +357,7 @@ export async function ensureSeeded(env: Env): Promise<void> {
   }
 
   // Workflow templates & sample runs
-  const tplCnt = await db
-    .prepare('SELECT COUNT(*) AS count FROM workflow_templates')
-    .first<{ count: number }>();
-  if ((tplCnt?.count ?? 0) === 0) {
+  if (countOf(3) === 0) {
     await db.batch(
       SYSTEM_WORKFLOW_TEMPLATES.map((t) =>
         db
@@ -352,10 +377,7 @@ export async function ensureSeeded(env: Env): Promise<void> {
     );
   }
 
-  const runCnt = await db
-    .prepare('SELECT COUNT(*) AS count FROM workflow_runs')
-    .first<{ count: number }>();
-  if ((runCnt?.count ?? 0) === 0) {
+  if (countOf(4) === 0) {
     const sampleRuns: {
       id: string;
       templateId: string;
@@ -409,10 +431,7 @@ export async function ensureSeeded(env: Env): Promise<void> {
   }
 
   // Chat channels & welcome messages
-  const chCnt = await db
-    .prepare('SELECT COUNT(*) AS count FROM chat_channels')
-    .first<{ count: number }>();
-  if ((chCnt?.count ?? 0) === 0) {
+  if (countOf(5) === 0) {
     await db.batch(
       SYSTEM_CHAT_CHANNELS.map((ch) =>
         db
@@ -424,10 +443,7 @@ export async function ensureSeeded(env: Env): Promise<void> {
     );
   }
 
-  const msgCnt = await db
-    .prepare('SELECT COUNT(*) AS count FROM chat_messages')
-    .first<{ count: number }>();
-  if ((msgCnt?.count ?? 0) === 0) {
+  if (countOf(6) === 0) {
     await db.batch([
       db
         .prepare(

@@ -87,6 +87,7 @@ app.get('/api/public/dogs', async (c) => {
   const { results } = await c.env.DB.prepare(
     'SELECT * FROM dogs WHERE show_on_website = 1 ORDER BY created_at DESC, id ASC'
   ).all<Record<string, unknown>>();
+  c.header('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
   return c.json(results.map(mapDog));
 });
 
@@ -96,6 +97,7 @@ app.get('/api/public/feed.json', async (c) => {
     'SELECT * FROM dogs WHERE show_on_website = 1 ORDER BY created_at DESC, id ASC'
   ).all<Record<string, unknown>>();
   const baseUrl = c.env.PUBLIC_SITE_URL?.replace(/\/$/, '') || new URL(c.req.url).origin;
+  c.header('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
   return c.json(buildPetFeedJson(results.map(mapDog), baseUrl));
 });
 
@@ -105,7 +107,10 @@ app.get('/api/public/feed.xml', async (c) => {
   ).all<Record<string, unknown>>();
   const baseUrl = c.env.PUBLIC_SITE_URL?.replace(/\/$/, '') || new URL(c.req.url).origin;
   return new Response(buildPetFeedXml(results.map(mapDog), baseUrl), {
-    headers: { 'Content-Type': 'application/xml; charset=utf-8' },
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
+    },
   });
 });
 
@@ -215,24 +220,29 @@ app.post('/api/public/messages', async (c) => {
   return c.json(mapMessage(row!), 201);
 });
 
-// Public volunteer shifts & RSVPs
+// Public volunteer shifts & RSVPs (SQL GROUP BY aggregation + indexed client lookup)
 app.get('/api/public/volunteer-shifts', async (c) => {
   const clientKey = c.req.query('clientKey') ?? '';
-  const [shiftsR, rsvpsR] = await Promise.all([
-    c.env.DB.prepare('SELECT * FROM volunteer_shifts ORDER BY sort_order ASC, created_at ASC').all<
-      Record<string, unknown>
-    >(),
-    c.env.DB.prepare('SELECT shift_id, client_key FROM volunteer_rsvps').all<Record<string, unknown>>(),
-  ]);
-  const counts = new Map<string, number>();
-  const mine = new Set<string>();
-  for (const r of rsvpsR.results) {
-    const sid = String(r.shift_id);
-    counts.set(sid, (counts.get(sid) ?? 0) + 1);
-    if (clientKey && String(r.client_key) === clientKey) mine.add(sid);
+  const queries = [
+    c.env.DB.prepare('SELECT * FROM volunteer_shifts ORDER BY sort_order ASC, created_at ASC'),
+    c.env.DB.prepare('SELECT shift_id, COUNT(*) AS cnt FROM volunteer_rsvps GROUP BY shift_id'),
+  ];
+  if (clientKey) {
+    queries.push(
+      c.env.DB.prepare('SELECT shift_id FROM volunteer_rsvps WHERE client_key = ?').bind(clientKey)
+    );
   }
+  const results = await c.env.DB.batch(queries);
+  const shifts = (results[0]?.results ?? []) as Record<string, unknown>[];
+  const countRows = (results[1]?.results ?? []) as Record<string, unknown>[];
+  const mineRows = (results[2]?.results ?? []) as Record<string, unknown>[];
+
+  const counts = new Map<string, number>();
+  for (const r of countRows) counts.set(String(r.shift_id), Number(r.cnt ?? 0));
+  const mine = new Set<string>(mineRows.map((r) => String(r.shift_id)));
+
   return c.json(
-    shiftsR.results.map((s) => {
+    shifts.map((s) => {
       const id = String(s.id);
       return {
         id,
