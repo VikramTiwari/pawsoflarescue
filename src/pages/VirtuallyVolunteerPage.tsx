@@ -95,7 +95,7 @@ export function VirtuallyVolunteerPage() {
             </div>
           ))}
         </div>
-        <p className="text-[14px] italic text-[#767676] mt-6">*Opt out or back in at anytime!</p>
+        <p className="text-[14px] italic text-[#555555] mt-6">*Opt out or back in at any time!</p>
       </section>
 
       {/* Why Virtually Volunteer? */}

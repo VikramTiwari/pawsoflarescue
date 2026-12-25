@@ -66,7 +66,7 @@ export function LearnAboutAdoptionPage() {
                     <h2 className="font-display font-semibold text-[20px] text-[#5a2d54] mb-1.5">
                       {item.title}
                     </h2>
-                    <p className="text-[14px] leading-[1.6] text-[#666666]">{item.text}</p>
+                    <p className="text-[14px] leading-[1.6] text-[#555555]">{item.text}</p>
                   </div>
                 </li>
               ))}
@@ -153,7 +153,7 @@ export function LearnAboutAdoptionPage() {
                   <h3 className="font-display font-bold text-[19px] text-[#5a2d54] mb-1.5">
                     {step.title}
                   </h3>
-                  <p className="text-[14px] leading-[1.6] text-[#666666]">{step.text}</p>
+                  <p className="text-[14px] leading-[1.6] text-[#555555]">{step.text}</p>
                 </div>
               </div>
             ))}

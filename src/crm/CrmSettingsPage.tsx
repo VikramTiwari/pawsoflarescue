@@ -28,7 +28,7 @@ export function CrmSettingsPage() {
     <div className="space-y-6 max-w-[760px]">
       <div>
         <h1 className="font-display font-bold text-[30px] text-[#5a2d54]">Data &amp; Backup</h1>
-        <p className="text-[14px] text-[#666666]">
+        <p className="text-[14px] text-[#555555]">
           Connected storage:{' '}
           <strong className="text-[#5a2d54] uppercase">
             {backendMode === 'd1'
@@ -42,19 +42,19 @@ export function CrmSettingsPage() {
       <section className="bg-white rounded-[12px] p-6 border border-[#e5dfd7] grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
         <div>
           <p className="font-display font-bold text-[26px] text-[#5a2d54]">{state.dogs.length}</p>
-          <p className="text-[12px] text-[#666]">Dogs</p>
+          <p className="text-[12px] text-[#555555]">Dogs</p>
         </div>
         <div>
           <p className="font-display font-bold text-[26px] text-[#5a2d54]">{state.contacts.length}</p>
-          <p className="text-[12px] text-[#666]">Contacts</p>
+          <p className="text-[12px] text-[#555555]">Contacts</p>
         </div>
         <div>
           <p className="font-display font-bold text-[26px] text-[#5a2d54]">{state.applications.length}</p>
-          <p className="text-[12px] text-[#666]">Applications</p>
+          <p className="text-[12px] text-[#555555]">Applications</p>
         </div>
         <div>
           <p className="font-display font-bold text-[26px] text-[#5a2d54]">{state.donations.length}</p>
-          <p className="text-[12px] text-[#666]">Donations</p>
+          <p className="text-[12px] text-[#555555]">Donations</p>
         </div>
       </section>
 

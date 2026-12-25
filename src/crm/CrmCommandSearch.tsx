@@ -144,7 +144,7 @@ export function CrmCommandSearch({
                       <p className="font-display font-semibold text-[14px] text-[#1a1a1a] truncate">
                         {item.title}
                       </p>
-                      <p className="text-[12px] text-[#666] truncate">{item.subtitle}</p>
+                      <p className="text-[12px] text-[#555555] truncate">{item.subtitle}</p>
                     </div>
                     <span className="text-[10.5px] font-display font-bold uppercase px-2 py-0.5 rounded-full bg-[#f3edf2] text-[#5a2d54]">
                       {item.group}

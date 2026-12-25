@@ -99,7 +99,7 @@ export function CrmContactsPage() {
           <h1 className="font-display font-bold text-[30px] text-[#5a2d54]">
             Contacts &amp; Families
           </h1>
-          <p className="text-[14px] text-[#666666]">
+          <p className="text-[14px] text-[#555555]">
             Unified directory of adopters, fosters, volunteers, donors, and PASS/STAY families.
           </p>
         </div>
@@ -174,7 +174,7 @@ export function CrmContactsPage() {
                     <p className="font-display font-bold text-[16px] text-[#1a1a1a]">
                       {c.firstName} {c.lastName}
                     </p>
-                    <p className="text-[13px] text-[#666666]">
+                    <p className="text-[13px] text-[#555555]">
                       {c.email} · {c.city}
                     </p>
                   </div>
@@ -205,7 +205,7 @@ export function CrmContactsPage() {
                 <p className="text-[14px] text-[#555555]">
                   {selected.email} {selected.phone ? `· ${selected.phone}` : ''}
                 </p>
-                <p className="text-[13px] text-[#767676]">
+                <p className="text-[13px] text-[#555555]">
                   {selected.city} · Housing: {selected.housing}
                 </p>
               </div>
@@ -311,7 +311,7 @@ export function CrmContactsPage() {
                 type="button"
                 aria-label="Close modal"
                 onClick={() => setShowAdd(false)}
-                className="text-[#666] cursor-pointer"
+                className="text-[#555555] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -447,7 +447,7 @@ export function CrmContactsPage() {
           >
             <div className="flex items-center justify-between">
               <h2 className="font-display font-bold text-[20px] text-[#5a2d54]">Edit Contact</h2>
-              <button type="button" aria-label="Close edit modal" onClick={() => setEditingId(null)} className="text-[#666] cursor-pointer">
+              <button type="button" aria-label="Close edit modal" onClick={() => setEditingId(null)} className="text-[#555555] cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>

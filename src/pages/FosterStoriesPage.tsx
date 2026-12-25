@@ -56,7 +56,7 @@ export function FosterStoriesPage() {
                 <h2 className="font-display font-bold text-[20px] text-[#1a1a1a] mb-3 leading-snug">
                   {story.title}
                 </h2>
-                <p className="text-[14.5px] italic text-[#666666] leading-relaxed mb-6 flex-1">
+                <p className="text-[14.5px] italic text-[#555555] leading-relaxed mb-6 flex-1">
                   {story.quote}
                 </p>
                 <Link

@@ -85,7 +85,7 @@ export function CrmApplicationsPage() {
           <h1 className="font-display font-bold text-[30px] text-[#5a2d54]">
             Applications &amp; Intakes
           </h1>
-          <p className="text-[14px] text-[#666666]">
+          <p className="text-[14px] text-[#555555]">
             Automatically collects submissions from /adopt, /foster-application,
             /volunteer-signup, /stay-request, and /rehoming-application.
           </p>
@@ -139,7 +139,7 @@ export function CrmApplicationsPage() {
                   {app.applicantName}
                   {app.dogName ? ` — ${app.dogName}` : ''}
                 </h2>
-                <p className="text-[13px] text-[#666]">
+                <p className="text-[13px] text-[#555555]">
                   {app.email} {app.phone ? `· ${app.phone}` : ''} · {app.city}
                 </p>
               </div>
@@ -252,7 +252,7 @@ export function CrmApplicationsPage() {
                 type="button"
                 aria-label="Close modal"
                 onClick={() => setShowAdd(false)}
-                className="text-[#666] cursor-pointer"
+                className="text-[#555555] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

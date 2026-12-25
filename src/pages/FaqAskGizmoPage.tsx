@@ -90,7 +90,7 @@ export function FaqAskGizmoPage() {
               <button
                 type="button"
                 onClick={() => openModal('ask')}
-                className="text-[#116dff] underline font-bold hover:text-[#0d54c7] cursor-pointer"
+                className="text-[#0d54c7] underline font-bold hover:text-[#0d54c7] cursor-pointer"
               >
                 ask a question!
               </button>
@@ -104,7 +104,7 @@ export function FaqAskGizmoPage() {
                 SUBSCRIBE
               </button>
             </div>
-            <p className="text-[12px] text-[#666666] leading-[1.5] pt-4">
+            <p className="text-[12px] text-[#555555] leading-[1.5] pt-4">
               Psst: Although Gizmo is very smart, and has many areas of first-hand expertise, he has
               yet to pass the bar or his vet exams. So it is best to get the final word on medical
               or legal related issues from your favorite vet or lawyer.
@@ -175,7 +175,7 @@ export function FaqAskGizmoPage() {
               type="button"
               aria-label="Close dialog"
               onClick={() => setModal('none')}
-              className="absolute right-4 top-4 text-[#666] hover:text-[#1a1a1a] cursor-pointer"
+              className="absolute right-4 top-4 text-[#555555] hover:text-[#1a1a1a] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>

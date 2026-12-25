@@ -29,11 +29,11 @@ export function VolunteerPage() {
             <h1 className="font-display font-bold text-[34px] sm:text-[40px] text-[#1a1a1a] mb-5 leading-tight">
               Sign up to Volunteer!
             </h1>
-            <p className="text-[15px] leading-[1.6] text-[#666666] mb-4">
+            <p className="text-[15px] leading-[1.6] text-[#555555] mb-4">
               Every step along our dog&apos;s journey relies on volunteers and we&apos;re always in
               need of loving supporters to help save more dogs.
             </p>
-            <p className="text-[15px] leading-[1.6] text-[#666666] mb-8">
+            <p className="text-[15px] leading-[1.6] text-[#555555] mb-8">
               Whatever your interests or skill set, we have a volunteer opportunity for you!
             </p>
             <Link

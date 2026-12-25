@@ -43,7 +43,7 @@ export function CrmExpensesPage() {
           <h1 className="font-display font-bold text-[30px] text-[#5a2d54]">
             Medical &amp; Care Expenses
           </h1>
-          <p className="text-[14px] text-[#666666]">
+          <p className="text-[14px] text-[#555555]">
             Categorized by Paws of L.A. Rescue&apos;s exact three buckets: Medical, Supplies, and Extra
             TLC.
           </p>
@@ -181,7 +181,7 @@ export function CrmExpensesPage() {
           <tbody className="divide-y divide-[#f0ebe5]">
             {visible.map((e) => (
               <tr key={e.id}>
-                <td className="px-4 py-3 text-[#666]">{e.date}</td>
+                <td className="px-4 py-3 text-[#555555]">{e.date}</td>
                 <td className="px-4 py-3 font-semibold">{e.dogName}</td>
                 <td className="px-4 py-3">
                   <span className="text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full bg-[#f8f4ee] text-[#5a2d54]">
@@ -189,7 +189,7 @@ export function CrmExpensesPage() {
                   </span>
                 </td>
                 <td className="px-4 py-3">{e.item}</td>
-                <td className="px-4 py-3 text-[#666]">{e.vendor}</td>
+                <td className="px-4 py-3 text-[#555555]">{e.vendor}</td>
                 <td className="px-4 py-3 font-bold">${e.amount.toFixed(2)}</td>
                 <td className="px-4 py-3 text-right">
                   <button

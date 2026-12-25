@@ -159,7 +159,7 @@ export function DonorBoxWidget({
             </div>
 
             {monthlyOnly && (
-              <p className="text-center text-[11px] text-[#666666] mb-4">
+              <p className="text-center text-[11px] text-[#555555] mb-4">
                 You can log in to edit your recurring donation any time
               </p>
             )}
@@ -370,11 +370,11 @@ export function DonorBoxWidget({
               Los Angeles. A receipt preview is prepared for <strong>{email}</strong>.
             </p>
             {comment && (
-              <p className="text-[12px] italic text-[#666666] bg-[#f8f4ee] p-2 rounded">
+              <p className="text-[12px] italic text-[#555555] bg-[#f8f4ee] p-2 rounded">
                 "{comment}"
               </p>
             )}
-            <p className="text-[11px] text-[#777777]">
+            <p className="text-[11px] text-[#555555]">
               Demo pledge flow — no card was charged. Complete live payments securely on Donorbox.
             </p>
             <div className="flex flex-col gap-2 pt-2">
@@ -402,7 +402,7 @@ export function DonorBoxWidget({
             href={externalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[11px] text-[#666666] underline hover:text-[#5a2d54]"
+            className="text-[11px] text-[#555555] underline hover:text-[#5a2d54]"
           >
             Powered by Donorbox
           </a>

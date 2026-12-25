@@ -24,11 +24,11 @@ export function VolunteerJobsPage() {
           <br />
           homeless dogs.
         </h1>
-        <p className="text-[15px] leading-[1.6] text-[#666666] mb-3 max-w-[780px]">
+        <p className="text-[15px] leading-[1.6] text-[#555555] mb-3 max-w-[780px]">
           When you volunteer with us, you&apos;re joining a committed and passionate team to fulfill
           the mission of transforming the lives of dogs at risk through rescue and new beginnings.
         </p>
-        <p className="text-[15px] leading-[1.6] text-[#666666] mb-10 max-w-[780px]">
+        <p className="text-[15px] leading-[1.6] text-[#555555] mb-10 max-w-[780px]">
           However you&apos;re able to donate your time, we can assure you that no day will be the
           same and every task makes an impact on the number of lives we&apos;re able to save!
         </p>
@@ -47,7 +47,7 @@ export function VolunteerJobsPage() {
                 <h3 className="font-display font-bold text-[20px] text-[#1a1a1a] mb-1">
                   {job.title}
                 </h3>
-                <p className="text-[14px] text-[#767676]">{job.location}</p>
+                <p className="text-[14px] text-[#555555]">{job.location}</p>
               </div>
               <Link
                 to={`/volunteerjobs/${encodeURIComponent(job.slug)}`}
@@ -77,7 +77,7 @@ export function VolunteerJobsPage() {
           >
             Sign Up to be a Volunteer
           </Link>
-          <p className="text-[14px] text-[#666666]">
+          <p className="text-[14px] text-[#555555]">
             Got something else in mind? Drop us a line at:{' '}
             <a
               href={EXTERNAL_LINKS.volunteerEmail}

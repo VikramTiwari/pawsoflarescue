@@ -118,7 +118,7 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
               </div>
             </div>
 
-            <div className="max-w-[780px] mx-auto text-center space-y-4 mt-12 text-[15px] leading-[1.6] text-[#666666]">
+            <div className="max-w-[780px] mx-auto text-center space-y-4 mt-12 text-[15px] leading-[1.6] text-[#555555]">
               <p>We run fully on charitable contributions!</p>
               <p>
                 Your donations are the FOUNDATION for us to save precious lives and prepare each dog
@@ -173,7 +173,7 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
             <h2 className="font-display font-semibold text-[38px] sm:text-[46px] tracking-[0.06em] uppercase text-[#1a1a1a] mb-2">
               GIVE MONTHLY
             </h2>
-            <p className="text-[15px] text-[#666666] max-w-[380px] mx-auto mb-8">
+            <p className="text-[15px] text-[#555555] max-w-[380px] mx-auto mb-8">
               Help our dogs year round by providing steady and continuous monthly donations.
             </p>
             <DonorBoxWidget
@@ -206,7 +206,7 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
                     <h3 className="font-display font-bold text-[17px] text-[#5a2d54] mb-2">
                       {card.title}
                     </h3>
-                    <p className="text-[13.5px] text-[#666666] leading-relaxed mb-4 flex-1">
+                    <p className="text-[13.5px] text-[#555555] leading-relaxed mb-4 flex-1">
                       {card.text}
                     </p>
                     {card.external ? (

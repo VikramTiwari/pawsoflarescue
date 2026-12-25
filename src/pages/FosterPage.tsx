@@ -148,7 +148,7 @@ export function FosterPage() {
               <h3 className="font-display font-bold text-[19px] text-[#1a1a1a] mb-3">
                 Send us your application
               </h3>
-              <p className="text-[14px] leading-[1.6] text-[#666666]">
+              <p className="text-[14px] leading-[1.6] text-[#555555]">
                 Send us your application and introduce yourself!
               </p>
             </div>
@@ -160,7 +160,7 @@ export function FosterPage() {
               <h3 className="font-display font-bold text-[19px] text-[#1a1a1a] mb-3">
                 Match you with the furry friend
               </h3>
-              <p className="text-[14px] leading-[1.6] text-[#666666]">
+              <p className="text-[14px] leading-[1.6] text-[#555555]">
                 We will learn your expectations and find the right dog for your home and lifestyle.
               </p>
             </div>
@@ -172,7 +172,7 @@ export function FosterPage() {
               <h3 className="font-display font-bold text-[19px] text-[#1a1a1a] mb-3">
                 Begining your fostering journey
               </h3>
-              <p className="text-[14px] leading-[1.6] text-[#666666]">
+              <p className="text-[14px] leading-[1.6] text-[#555555]">
                 Taking good care of a rescue dog involves feeding, walking, cleaning up after and
                 socializing. Overall you will provide a lot of love and care.
               </p>
@@ -189,7 +189,7 @@ export function FosterPage() {
             <p className="text-[15px] text-[#555555] mb-6">
               <a
                 href="mailto:info@pawsoflarescue.org"
-                className="text-[#116dff] underline hover:text-[#0d54c7]"
+                className="text-[#0d54c7] underline hover:text-[#0d54c7]"
               >
                 Email us
               </a>{' '}
@@ -218,7 +218,7 @@ export function FosterPage() {
                       <h3 className="font-display font-bold text-[15px] text-[#1a1a1a] mb-2 leading-[1.35]">
                         {item.q}
                       </h3>
-                      <p className="text-[13.5px] leading-[1.6] text-[#666666]">{item.a}</p>
+                      <p className="text-[13.5px] leading-[1.6] text-[#555555]">{item.a}</p>
                     </div>
                   ))}
                 </div>

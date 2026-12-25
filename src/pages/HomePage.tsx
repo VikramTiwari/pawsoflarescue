@@ -98,7 +98,7 @@ export function HomePage() {
             <h2 className="font-display font-bold text-[28px] sm:text-[32px] tracking-[0.06em] text-[#1a1a1a] mb-3 leading-[1.2]">
               Looking to re-home your dog?
             </h2>
-            <p className="text-[15px] leading-[1.5] text-[#666666]">
+            <p className="text-[15px] leading-[1.5] text-[#555555]">
               Our P.A.S.S. Program continues to help Los Angeles families explore alternatives to
               shelter surrender and find a path forward for their dog
             </p>

@@ -85,7 +85,7 @@ export function CrmDogsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display font-bold text-[30px] text-[#5a2d54]">Rescue Dogs</h1>
-          <p className="text-[14px] text-[#666666]">
+          <p className="text-[14px] text-[#555555]">
             Track every dog from intake to adoption. Toggle website visibility to publish straight to{' '}
             <Link to="/adoptabledogs" className="text-[#0d54c7] underline">
               /adoptabledogs
@@ -191,12 +191,12 @@ export function CrmDogsPage() {
                             >
                               {dog.name}
                             </Link>
-                            <p className="text-[12px] text-[#666666] truncate">
+                            <p className="text-[12px] text-[#555555] truncate">
                               {dog.breed} · {dog.age}
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center justify-between text-[11px] text-[#666]">
+                        <div className="flex items-center justify-between text-[11px] text-[#555555]">
                           <span>Medical: {medDone}/8</span>
                           <button
                             type="button"
@@ -204,7 +204,7 @@ export function CrmDogsPage() {
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold cursor-pointer ${
                               dog.showOnWebsite
                                 ? 'bg-[#bbe8eb] text-[#1a1a1a]'
-                                : 'bg-[#ececec] text-[#666]'
+                                : 'bg-[#ececec] text-[#555555]'
                             }`}
                           >
                             <Globe className="w-3 h-3" />
@@ -287,7 +287,7 @@ export function CrmDogsPage() {
                 type="button"
                 aria-label="Close modal"
                 onClick={() => setShowAdd(false)}
-                className="text-[#666] cursor-pointer"
+                className="text-[#555555] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

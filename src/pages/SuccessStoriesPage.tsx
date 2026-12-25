@@ -54,7 +54,7 @@ export function SuccessStoriesPage() {
           Thank you for every foster family and adoption family that provides homes to our furry
           friends.
         </p>
-        <p className="text-[15px] text-[#666666] max-w-[620px] mx-auto">
+        <p className="text-[15px] text-[#555555] max-w-[620px] mx-auto">
           <a
             href="mailto:info@pawsoflarescue.org?subject=Success%20Story"
             className="text-[#5a2d54] underline font-semibold"
@@ -82,7 +82,7 @@ export function SuccessStoriesPage() {
                   {s.title}
                 </h3>
                 {s.quote && <p className="text-[13.5px] italic text-[#555555] mb-2">{s.quote}</p>}
-                <p className="text-[14px] text-[#666666] mb-5 flex-1">{s.excerpt}</p>
+                <p className="text-[14px] text-[#555555] mb-5 flex-1">{s.excerpt}</p>
                 <Link
                   to={`/post/${s.slug}`}
                   className="btn-plum self-start text-[13px] px-6 py-2"
@@ -108,7 +108,7 @@ export function SuccessStoriesPage() {
                 <h3 className="font-display font-bold text-[19px] text-[#1a1a1a] mb-2">
                   {s.title}
                 </h3>
-                <p className="text-[14px] italic text-[#666666] mb-5 flex-1">{s.excerpt}</p>
+                <p className="text-[14px] italic text-[#555555] mb-5 flex-1">{s.excerpt}</p>
                 <Link
                   to={`/post/${s.slug}`}
                   className="btn-plum self-start text-[13px] px-6 py-2"

@@ -37,7 +37,7 @@ export function CrmDashboardPage() {
           <h1 className="font-display font-bold text-[30px] sm:text-[34px] text-[#5a2d54]">
             Rescue Board Dashboard
           </h1>
-          <p className="text-[14px] text-[#666666]">
+          <p className="text-[14px] text-[#555555]">
             Live overview synced directly with your public website forms &amp; adoptable dogs.
           </p>
         </div>
@@ -63,11 +63,11 @@ export function CrmDashboardPage() {
             className="bg-white rounded-[12px] p-5 border border-[#e5dfd7] hover:border-[#5a2d54] transition-colors shadow-sm"
           >
             <span className={`inline-block w-8 h-1.5 rounded-full ${k.accent} mb-3`} />
-            <p className="text-[12px] uppercase tracking-[0.06em] font-display font-semibold text-[#767676]">
+            <p className="text-[12px] uppercase tracking-[0.06em] font-display font-semibold text-[#555555]">
               {k.label}
             </p>
             <p className="font-display font-bold text-[32px] text-[#1a1a1a] mt-1">{k.value}</p>
-            <p className="text-[12.5px] text-[#666666] mt-1">{k.sub}</p>
+            <p className="text-[12.5px] text-[#555555] mt-1">{k.sub}</p>
           </Link>
         ))}
       </div>
@@ -114,7 +114,7 @@ export function CrmDashboardPage() {
               View Ledger
             </Link>
           </div>
-          <p className="text-[13px] text-[#666666] mb-4">
+          <p className="text-[13px] text-[#555555] mb-4">
             Total tracked expenses: <strong className="text-[#1a1a1a]">${totalSpend.toLocaleString()}</strong>
           </p>
           <div className="space-y-4">
@@ -165,7 +165,7 @@ export function CrmDashboardPage() {
                 <li key={task.id} className="py-3 flex items-start justify-between gap-3">
                   <div>
                     <p className="text-[14px] font-medium text-[#1a1a1a]">{task.title}</p>
-                    <p className="text-[12px] text-[#767676]">
+                    <p className="text-[12px] text-[#555555]">
                       {task.assignee} · Due {task.dueDate}
                     </p>
                   </div>

@@ -165,7 +165,7 @@ export function PostDetailPage() {
             decoding="async"
           />
                 <div className="p-4">
-                  <p className="text-[12px] text-[#767676] mb-1">{item.displayDate}</p>
+                  <p className="text-[12px] text-[#555555] mb-1">{item.displayDate}</p>
                   <h3 className="font-display font-semibold text-[16px] text-[#1a1a1a] group-hover:text-[#5a2d54] leading-snug">
                     {item.title}
                   </h3>

@@ -22,7 +22,7 @@ export function ApplyPage() {
               <br />
               APPLICATION
             </h1>
-            <p className="text-[15px] leading-[1.6] text-[#666666] mb-7 max-w-[230px]">
+            <p className="text-[15px] leading-[1.6] text-[#555555] mb-7 max-w-[230px]">
               Ready to bring a dog into your life? Apply now and let&apos;s see if we have the right
               fit for your home.
             </p>
@@ -51,7 +51,7 @@ export function ApplyPage() {
               <br />
               APPLICATION
             </h2>
-            <p className="text-[15px] leading-[1.6] text-[#666666] mb-7 max-w-[230px]">
+            <p className="text-[15px] leading-[1.6] text-[#555555] mb-7 max-w-[230px]">
               We do not have a facility to bring the rescue dogs back to, so we aim to provide pups
               with Foster Families. Meaning, we can only rescue as many dogs as we have foster
               homes for. Apply today!

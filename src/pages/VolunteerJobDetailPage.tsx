@@ -26,7 +26,7 @@ export function VolunteerJobDetailPage() {
             <h1 className="font-display font-bold text-[32px] sm:text-[40px] text-[#5a2d54] leading-tight mb-3">
               {role.title}
             </h1>
-            <div className="flex flex-wrap items-center gap-5 text-[14px] text-[#666666]">
+            <div className="flex flex-wrap items-center gap-5 text-[14px] text-[#555555]">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-[#5a2d54]" />
                 {role.location}
@@ -108,7 +108,7 @@ export function VolunteerJobDetailPage() {
               About Paws of L.A. Rescue
             </h2>
             <p className="mb-2">{ORG_INFO.tagline}</p>
-            <p className="text-[14.5px] text-[#666666]">
+            <p className="text-[14.5px] text-[#555555]">
               As a 100% volunteer nonprofit, we rely on the compassion of other rescue dog lovers in
               the community to help us make a greater impact.
             </p>

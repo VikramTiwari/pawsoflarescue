@@ -74,7 +74,7 @@ export function RehomingPage() {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-              <p className="italic text-[14px] text-[#666666] mt-5">
+              <p className="italic text-[14px] text-[#555555] mt-5">
                 Because of limited resources, we are not able to personally respond to every
                 individual request.
               </p>

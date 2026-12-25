@@ -107,7 +107,7 @@ export function BirthdayFundraiserPage() {
               <button type="submit" className="btn-plum w-full text-[15px] py-3 cursor-pointer">
                 Pledge My Birthday
               </button>
-              <p className="text-[11px] text-[#777777] text-center">{ORG_INFO.privacyNote}</p>
+              <p className="text-[11px] text-[#555555] text-center">{ORG_INFO.privacyNote}</p>
             </form>
           )}
         </div>

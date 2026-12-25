@@ -77,7 +77,7 @@ export function CrmTasksPage() {
         <h1 className="font-display font-bold text-[30px] text-[#5a2d54]">
           Tasks &amp; Care Plans
         </h1>
-        <p className="text-[14px] text-[#666666]">
+        <p className="text-[14px] text-[#555555]">
           Coordinate intake calls, shelter pulls, vet transports, stewardship notes, and weekly
           follow-ups.
         </p>
@@ -177,7 +177,7 @@ export function CrmTasksPage() {
                 >
                   {t.title}
                 </p>
-                <p className="text-[12.5px] text-[#666]">
+                <p className="text-[12.5px] text-[#555555]">
                   {t.assignee} · Due {t.dueDate}
                   {t.relatedLabel ? ` · ${t.relatedLabel}` : ''}
                 </p>
@@ -230,7 +230,7 @@ export function CrmTasksPage() {
                     <h3 className="font-display font-bold text-[16px] text-[#1a1a1a] mt-1">
                       {shift.title}
                     </h3>
-                    <p className="text-[12.5px] text-[#666]">
+                    <p className="text-[12.5px] text-[#555555]">
                       {shift.date} · {shift.time} · {shift.location}
                     </p>
                   </div>

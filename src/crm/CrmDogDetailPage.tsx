@@ -86,7 +86,7 @@ export function CrmDogDetailPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h1 className="font-display font-bold text-[32px] text-[#5a2d54]">{dog.name}</h1>
-              <p className="text-[14px] text-[#666666]">
+              <p className="text-[14px] text-[#555555]">
                 Intake {dog.intakeDate} · {dog.source} · {dog.location}
               </p>
             </div>
@@ -206,7 +206,7 @@ export function CrmDogDetailPage() {
             <h2 className="font-display font-bold text-[19px] text-[#5a2d54]">
               Photos &amp; Gallery ({dog.gallery.length})
             </h2>
-            <p className="text-[12.5px] text-[#666]">
+            <p className="text-[12.5px] text-[#555555]">
               Uploaded photos are automatically resized and saved as WebP.
             </p>
           </div>
@@ -251,7 +251,7 @@ export function CrmDogDetailPage() {
                     type="button"
                     onClick={() => updateDog(dog.id, { thumbnail: url })}
                     className={`inline-flex items-center gap-1 cursor-pointer ${
-                      isCover ? 'text-[#5a2d54] font-bold' : 'text-[#666] hover:text-[#5a2d54]'
+                      isCover ? 'text-[#5a2d54] font-bold' : 'text-[#555555] hover:text-[#5a2d54]'
                     }`}
                   >
                     <Star className={`w-3 h-3 ${isCover ? 'fill-[#5a2d54]' : ''}`} />
@@ -294,7 +294,7 @@ export function CrmDogDetailPage() {
             ))}
           </div>
           <div>
-            <label htmlFor="dog-chip" className="block text-[12px] font-bold text-[#666] mb-1">
+            <label htmlFor="dog-chip" className="block text-[12px] font-bold text-[#555555] mb-1">
               Registered Microchip #
             </label>
             <input

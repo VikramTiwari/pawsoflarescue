@@ -58,7 +58,7 @@ export function CrmDonationsPage() {
           <h1 className="font-display font-bold text-[30px] text-[#5a2d54]">
             Donations &amp; Stewardship
           </h1>
-          <p className="text-[14px] text-[#666666]">
+          <p className="text-[14px] text-[#555555]">
             Tracks pledges from /donate plus PayPal, Venmo, Zelle, Check, and handwritten thank-you
             letters.
           </p>
@@ -121,14 +121,14 @@ export function CrmDonationsPage() {
           <tbody className="divide-y divide-[#f0ebe5]">
             {state.donations.map((d) => (
               <tr key={d.id} className="hover:bg-[#faf8f5]">
-                <td className="px-4 py-3 text-[#666] whitespace-nowrap">{d.date}</td>
+                <td className="px-4 py-3 text-[#555555] whitespace-nowrap">{d.date}</td>
                 <td className="px-4 py-3">
                   <p className="font-semibold">{d.donorName}</p>
                   <p className="text-[12px] text-[#555555]">{d.email}</p>
                 </td>
                 <td className="px-4 py-3 font-bold text-[#5a2d54] whitespace-nowrap">
                   ${d.amount.toFixed(2)}{' '}
-                  <span className="text-[11px] font-normal text-[#666]">({d.frequency})</span>
+                  <span className="text-[11px] font-normal text-[#555555]">({d.frequency})</span>
                 </td>
                 <td className="px-4 py-3">{d.method}</td>
                 <td className="px-4 py-3">
@@ -268,7 +268,7 @@ export function CrmDonationsPage() {
                 <h2 className="font-display font-bold text-[22px] text-[#5a2d54]">
                   {ORG_INFO.name}
                 </h2>
-                <p className="text-[12px] text-[#666]">501(c)3 Nonprofit · EIN {ORG_INFO.ein}</p>
+                <p className="text-[12px] text-[#555555]">501(c)3 Nonprofit · EIN {ORG_INFO.ein}</p>
               </div>
               <button type="button" aria-label="Close receipt" onClick={() => setReceiptDonation(null)} className="no-print cursor-pointer">
                 <X className="w-5 h-5" />

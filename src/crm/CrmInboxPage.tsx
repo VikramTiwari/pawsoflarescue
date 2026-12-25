@@ -24,7 +24,7 @@ export function CrmInboxPage() {
         <h1 className="font-display font-bold text-[30px] text-[#5a2d54]">
           Inbox, Ask Gizmo &amp; Subscribers
         </h1>
-        <p className="text-[14px] text-[#666666]">
+        <p className="text-[14px] text-[#555555]">
           Every contact submission, Ask Gizmo question, birthday fundraiser reminder, and newsletter
           opt-in lands here automatically.
         </p>
@@ -69,7 +69,7 @@ export function CrmInboxPage() {
                   <span className="text-[12px] text-[#555555]">{msg.date}</span>
                 </div>
                 <h2 className="font-display font-bold text-[18px] text-[#1a1a1a]">{msg.subject}</h2>
-                <p className="text-[13px] text-[#666]">
+                <p className="text-[13px] text-[#555555]">
                   {msg.name} · {msg.email}
                   {msg.phone ? ` · ${msg.phone}` : ''}
                   {msg.birthday ? ` · Birthday: ${msg.birthday}` : ''}
