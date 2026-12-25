@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Heart, Lock, UserPlus } from 'lucide-react';
 import { useCrm } from '../crm/store';
+import { formatUsPhone } from '../data/usLocations';
 import { isStaffRole } from './types';
 
 export function LoginPage({
@@ -191,8 +192,8 @@ export function LoginPage({
                   id="acct-phone"
                   type="tel"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="310-555-0199"
+                  onChange={(e) => setPhone(formatUsPhone(e.target.value))}
+                  placeholder="(310) 555-0199"
                   className="w-full border border-[#d6cfc7] rounded-[8px] px-3 py-2 text-[14px]"
                 />
               </div>

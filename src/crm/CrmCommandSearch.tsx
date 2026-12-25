@@ -100,7 +100,7 @@ export function CrmCommandSearch({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-[560px] bg-white rounded-[14px] shadow-2xl border border-[#e5dfd7] overflow-hidden"
       >
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-[#ece6df]">
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-[#ece6df] focus-within:ring-2 focus-within:ring-[#5a2d54]/25 focus-within:ring-inset">
           <Search className="w-4 h-4 text-[#5a2d54] shrink-0" />
           <input
             ref={inputRef}
@@ -109,6 +109,7 @@ export function CrmCommandSearch({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search dogs, contacts, applications, or donations..."
             aria-label="Search CRM records"
+            data-bare-input
             className="flex-1 text-[14px] focus:outline-none"
           />
           <button

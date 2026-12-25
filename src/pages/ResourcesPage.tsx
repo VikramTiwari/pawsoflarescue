@@ -97,6 +97,7 @@ export function ResourcesPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search resources..."
               aria-label="Search resources"
+              data-bare-input
               className="text-[13.5px] text-[#1a1a1a] w-[170px] sm:w-[210px] focus:outline-none"
             />
             {query && (

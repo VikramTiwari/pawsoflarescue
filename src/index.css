@@ -110,6 +110,19 @@
   pointer-events: none;
 }
 
+/* Unified hover & plum focus-visible polish for text inputs and textareas */
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([data-bare-input]):hover:not(:disabled),
+textarea:not([data-bare-input]):hover:not(:disabled) {
+  border-color: #9b7a96;
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([data-bare-input]):focus-visible,
+textarea:not([data-bare-input]):focus-visible {
+  outline: none;
+  border-color: var(--color-plum);
+  box-shadow: 0 0 0 3px rgba(90, 45, 84, 0.16);
+}
+
 /* Branded dropdowns across public forms, portal, and CRM.
    Unlayered so right-padding & chevron inset cleanly beat Tailwind px-* utilities,
    while font size, vertical padding, border radius, and widths remain utility-driven. */

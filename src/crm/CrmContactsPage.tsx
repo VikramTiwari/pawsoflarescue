@@ -317,65 +317,101 @@ export function CrmContactsPage() {
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <input
-                required
-                placeholder="First Name *"
-                aria-label="First Name"
-                value={draft.firstName}
-                onChange={(e) => setDraft({ ...draft, firstName: e.target.value })}
-                className="px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px]"
-              />
-              <input
-                placeholder="Last Name"
-                aria-label="Last Name"
-                value={draft.lastName}
-                onChange={(e) => setDraft({ ...draft, lastName: e.target.value })}
-                className="px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px]"
-              />
-              <input
-                required
-                type="email"
-                placeholder="Email *"
-                aria-label="Email"
-                value={draft.email}
-                onChange={(e) => setDraft({ ...draft, email: e.target.value })}
-                className="col-span-2 px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px]"
-              />
-              <input
-                placeholder="Phone"
-                aria-label="Phone"
-                value={draft.phone}
-                onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
-                className="px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px]"
-              />
-              <input
-                placeholder="City"
-                aria-label="City"
-                value={draft.city}
-                onChange={(e) => setDraft({ ...draft, city: e.target.value })}
-                className="px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px]"
-              />
-              <select
-                aria-label="Primary Role"
-                value={draft.role}
-                onChange={(e) => setDraft({ ...draft, role: e.target.value as ContactRole })}
-                className="px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px] bg-white"
-              >
-                {ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Housing"
-                value={draft.housing}
-                onChange={(e) => setDraft({ ...draft, housing: e.target.value as 'Own' | 'Rent' })}
-                className="px-3 py-2 border border-[#cfcfcf] rounded-[4px] text-[14px] bg-white"
-              >
-                <option value="Own">Own</option>
-                <option value="Rent">Rent</option>
-              </select>
+              <div>
+                <label htmlFor="nc-first" className="block text-[12px] font-display font-semibold text-[#1a1a1a] mb-1">
+                  First Name *
+                </label>
+                <input
+                  id="nc-first"
+                  required
+                  placeholder="e.g., Alex"
+                  value={draft.firstName}
+                  onChange={(e) => setDraft({ ...draft, firstName: e.target.value })}
+                  className="w-full px-3 py-2 border border-[#cfcfcf] rounded-[6px] text-[14px]"
+                />
+              </div>
+              <div>
+                <label htmlFor="nc-last" className="block text-[12px] font-display font-semibold text-[#1a1a1a] mb-1">
+                  Last Name
+                </label>
+                <input
+                  id="nc-last"
+                  placeholder="e.g., Rivera"
+                  value={draft.lastName}
+                  onChange={(e) => setDraft({ ...draft, lastName: e.target.value })}
+                  className="w-full px-3 py-2 border border-[#cfcfcf] rounded-[6px] text-[14px]"
+                />
+              </div>
+              <div className="col-span-2">
+                <label htmlFor="nc-email" className="block text-[12px] font-display font-semibold text-[#1a1a1a] mb-1">
+                  Email *
+                </label>
+                <input
+                  id="nc-email"
+                  required
+                  type="email"
+                  placeholder="you@example.com"
+                  value={draft.email}
+                  onChange={(e) => setDraft({ ...draft, email: e.target.value })}
+                  className="w-full px-3 py-2 border border-[#cfcfcf] rounded-[6px] text-[14px]"
+                />
+              </div>
+              <div>
+                <label htmlFor="nc-phone" className="block text-[12px] font-display font-semibold text-[#1a1a1a] mb-1">
+                  Phone
+                </label>
+                <input
+                  id="nc-phone"
+                  type="tel"
+                  placeholder="(310) 555-0199"
+                  value={draft.phone}
+                  onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+                  className="w-full px-3 py-2 border border-[#cfcfcf] rounded-[6px] text-[14px]"
+                />
+              </div>
+              <div>
+                <label htmlFor="nc-city" className="block text-[12px] font-display font-semibold text-[#1a1a1a] mb-1">
+                  City
+                </label>
+                <input
+                  id="nc-city"
+                  placeholder="Los Angeles, CA"
+                  value={draft.city}
+                  onChange={(e) => setDraft({ ...draft, city: e.target.value })}
+                  className="w-full px-3 py-2 border border-[#cfcfcf] rounded-[6px] text-[14px]"
+                />
+              </div>
+              <div>
+                <label htmlFor="nc-role" className="block text-[12px] font-display font-semibold text-[#1a1a1a] mb-1">
+                  Primary Role
+                </label>
+                <select
+                  id="nc-role"
+                  value={draft.role}
+                  onChange={(e) => setDraft({ ...draft, role: e.target.value as ContactRole })}
+                  className="w-full px-3 py-2 border border-[#cfcfcf] rounded-[6px] text-[14px] bg-white"
+                >
+                  {ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="nc-housing" className="block text-[12px] font-display font-semibold text-[#1a1a1a] mb-1">
+                  Housing
+                </label>
+                <select
+                  id="nc-housing"
+                  value={draft.housing}
+                  onChange={(e) => setDraft({ ...draft, housing: e.target.value as 'Own' | 'Rent' })}
+                  className="w-full px-3 py-2 border border-[#cfcfcf] rounded-[6px] text-[14px] bg-white"
+                >
+                  <option value="Own">Own</option>
+                  <option value="Rent">Rent</option>
+                </select>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-2 text-[12.5px]">
               <label className="flex items-center gap-2">
