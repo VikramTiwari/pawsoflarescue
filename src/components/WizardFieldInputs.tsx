@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, FileText, Mic, MicOff, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { computeAgeYears } from '../lib/dateUtils';
-import { US_STATES, formatUsPhone } from '../data/usLocations';
+import { US_STATES, US_STATE_NAMES, formatUsPhone } from '../data/usLocations';
 import type { UploadedDoc, WizardField, WizardState, WizardValue } from './ApplicationWizard';
 
 const baseInputCls =
@@ -291,7 +291,7 @@ export function WizardFieldRenderer({
         >
           {US_STATES.map((st) => (
             <option key={st} value={st}>
-              {st}
+              {US_STATE_NAMES[st] ? `${US_STATE_NAMES[st]} (${st})` : st}
             </option>
           ))}
         </select>
