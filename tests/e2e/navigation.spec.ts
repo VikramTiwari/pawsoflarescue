@@ -49,7 +49,9 @@ test.describe('Header, Dropdowns, Footer & Mobile Navigation', () => {
       await expect(page).toHaveURL(new RegExp(`${check.expectedPath}$`));
     }
 
-    // Escape closes open dropdown
+    // Escape closes open dropdown (wait for lazy /adopt route & pathname effect to settle)
+    await expect(page.getByRole('heading', { name: 'Adoption Application' })).toBeVisible();
+    await page.mouse.move(0, 0);
     await nav.getByRole('link', { name: 'RESOURCES', exact: true }).hover();
     await expect(nav.getByRole('menuitem', { name: 'EVENTS' })).toBeVisible();
     await page.keyboard.press('Escape');

@@ -5,7 +5,9 @@ test.describe('Resources Blog, Categories, Videos & Ask Gizmo', () => {
     await page.goto('/resources');
     const cards = page.getByTestId('resource-post-card');
     await expect(cards.first()).toBeVisible();
-    expect(await cards.count()).toBeGreaterThanOrEqual(30);
+    await expect(cards).toHaveCount(12);
+    await page.getByRole('button', { name: /Show More Resources/i }).click();
+    expect(await cards.count()).toBeGreaterThanOrEqual(24);
 
     // Filter to Events
     await page.getByRole('navigation', { name: 'Resource categories' }).getByRole('link', { name: 'Events' }).click();
@@ -25,7 +27,6 @@ test.describe('Resources Blog, Categories, Videos & Ask Gizmo', () => {
       .getByRole('navigation', { name: 'Resource categories' })
       .getByRole('link', { name: 'All Resources' })
       .click();
-    await page.getByRole('button', { name: 'Open resource search' }).click();
     await page.getByLabel('Search resources').fill('Senior Dog');
     await expect(cards).toHaveCount(1);
     await expect(cards.first()).toContainText('Four Reasons to Adopt a Senior Dog');
@@ -34,7 +35,7 @@ test.describe('Resources Blog, Categories, Videos & Ask Gizmo', () => {
     await page.getByLabel('Search resources').fill('zzzzzznonexistent');
     await expect(page.getByText('No matching resources found')).toBeVisible();
     await page.getByRole('button', { name: 'Clear Search', exact: true }).click();
-    expect(await cards.count()).toBeGreaterThanOrEqual(30);
+    await expect(cards).toHaveCount(12);
   });
 
   test('post detail renders full article and embedded video for tutorial posts', async ({ page }) => {

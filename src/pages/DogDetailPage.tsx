@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
 import { ADOPTABLE_DOGS, findDogBySlug } from '../data/dogs';
 import { useCrm } from '../crm/store';
 import { DogCarousel } from '../components/DogCarousel';
@@ -8,6 +9,7 @@ import { NotFoundPage } from './NotFoundPage';
 export function DogDetailPage() {
   const { slug = '' } = useParams();
   const { state } = useCrm();
+  const [copied, setCopied] = useState(false);
   const decoded = decodeURIComponent(slug).toLowerCase();
   const crmDog = state.dogs.find((d) => d.slug.toLowerCase() === decoded);
   const dog = crmDog ?? findDogBySlug(slug);
@@ -23,13 +25,27 @@ export function DogDetailPage() {
   return (
     <div className="w-full bg-white py-10 md:py-14">
       <div className="max-w-[980px] mx-auto px-5 sm:px-6">
-        <Link
-          to="/adoptabledogs"
-          className="inline-flex items-center gap-1 text-[14px] font-display font-medium text-[#5a2d54] hover:underline mb-6"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Back to Adoptable Dogs
-        </Link>
+        <div className="flex items-center justify-between gap-4 mb-6">
+          <Link
+            to="/adoptabledogs"
+            className="inline-flex items-center gap-1 text-[14px] font-display font-medium text-[#5a2d54] hover:underline"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back to Adoptable Dogs
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard?.writeText(window.location.href);
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 1800);
+            }}
+            className="inline-flex items-center gap-1.5 text-[13px] font-display font-semibold text-[#5a2d54] hover:underline cursor-pointer"
+          >
+            {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+            {copied ? 'Link Copied!' : 'Share'}
+          </button>
+        </div>
 
         <div className="text-center mb-8">
           <h1 className="font-display font-bold text-[38px] sm:text-[50px] tracking-[0.06em] text-[#5a2d54] uppercase mb-3 leading-tight">
@@ -48,19 +64,19 @@ export function DogDetailPage() {
           <div className="space-y-6">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 bg-[#f8f4ee] rounded-[12px] p-5">
               <div>
-                <p className="text-[12px] uppercase tracking-[0.08em] text-[#777777] font-display font-semibold">
+                <p className="text-[12px] uppercase tracking-[0.08em] text-[#555555] font-display font-semibold">
                   Age
                 </p>
                 <p className="text-[17px] font-bold text-[#1a1a1a]">{dog.age}</p>
               </div>
               <div>
-                <p className="text-[12px] uppercase tracking-[0.08em] text-[#777777] font-display font-semibold">
+                <p className="text-[12px] uppercase tracking-[0.08em] text-[#555555] font-display font-semibold">
                   Weight
                 </p>
                 <p className="text-[17px] font-bold text-[#1a1a1a]">{dog.weight}</p>
               </div>
               <div className="col-span-2 sm:col-span-1">
-                <p className="text-[12px] uppercase tracking-[0.08em] text-[#777777] font-display font-semibold">
+                <p className="text-[12px] uppercase tracking-[0.08em] text-[#555555] font-display font-semibold">
                   Breed
                 </p>
                 <p className="text-[17px] font-bold text-[#1a1a1a]">{dog.breed}</p>

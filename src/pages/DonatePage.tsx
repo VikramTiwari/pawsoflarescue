@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { EXTERNAL_LINKS } from '../data/siteData';
+import { Check, Copy } from 'lucide-react';
+import { EXTERNAL_LINKS, ORG_INFO } from '../data/siteData';
 import { DonorBoxWidget } from '../components/DonorBoxWidget';
 
 const HELP_CARDS = [
@@ -20,11 +22,11 @@ const HELP_CARDS = [
     external: true,
   },
   {
-    image: '/images/donate-amazon-smile.webp',
-    title: 'Make an impact via AmazonSmile',
-    text: 'Add us as your Amazon charity of choice!',
-    cta: 'Add us! >',
-    to: EXTERNAL_LINKS.amazonSmile,
+    image: '/images/social-amazon.webp',
+    title: 'Amazon Wish List',
+    text: 'Send organic treats, beds, harnesses, and care supplies directly to our fosters!',
+    cta: 'Shop Wish List >',
+    to: EXTERNAL_LINKS.amazonWishlist,
     external: true,
   },
   {
@@ -89,6 +91,8 @@ const EXPENSE_COLUMNS = [
 ];
 
 export function DonatePage({ compact = false }: { compact?: boolean }) {
+  const [einCopied, setEinCopied] = useState(false);
+
   return (
     <div className="w-full bg-white">
       {!compact && (
@@ -121,6 +125,35 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
                 Paws of L.A. Rescue is a nonprofit 501(c)3 charitable organization. You will receive
                 a letter for your tax deductible gift.
               </p>
+              <div className="flex flex-wrap justify-center items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(ORG_INFO.ein);
+                    setEinCopied(true);
+                    window.setTimeout(() => setEinCopied(false), 1800);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#f8f4ee] border border-[#e5dfd7] text-[13px] font-display font-semibold text-[#5a2d54] hover:border-[#5a2d54] cursor-pointer"
+                >
+                  EIN {ORG_INFO.ein}
+                  {einCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {einCopied && <span>Copied</span>}
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 text-[13px]">
+                <div className="bg-[#f8f4ee] rounded-[10px] px-4 py-3 border border-[#e5dfd7]">
+                  <p className="font-display font-bold text-[18px] text-[#5a2d54]">$50</p>
+                  <p className="text-[#444444]">Vaccines, microchip &amp; ID tag</p>
+                </div>
+                <div className="bg-[#f8f4ee] rounded-[10px] px-4 py-3 border border-[#e5dfd7]">
+                  <p className="font-display font-bold text-[18px] text-[#5a2d54]">$100</p>
+                  <p className="text-[#444444]">Organic food &amp; foster supplies</p>
+                </div>
+                <div className="bg-[#f8f4ee] rounded-[10px] px-4 py-3 border border-[#e5dfd7]">
+                  <p className="font-display font-bold text-[18px] text-[#5a2d54]">$250</p>
+                  <p className="text-[#444444]">Wellness exam &amp; blood panel</p>
+                </div>
+              </div>
               <p>We thank you for contributing to our cause!</p>
             </div>
           </section>

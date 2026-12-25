@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ChevronLeft, Share2, Check } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Share2, Check, Clock } from 'lucide-react';
 import { BLOG_POSTS, findPostBySlug } from '../data/posts';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -10,6 +10,12 @@ export function PostDetailPage() {
   const [copied, setCopied] = useState(false);
 
   if (!post) return <NotFoundPage />;
+
+  const curIdx = BLOG_POSTS.findIndex((p) => p.slug === post.slug);
+  const prevPost = curIdx > 0 ? BLOG_POSTS[curIdx - 1] : null;
+  const nextPost = curIdx >= 0 && curIdx < BLOG_POSTS.length - 1 ? BLOG_POSTS[curIdx + 1] : null;
+  const wordCount = post.paragraphs.join(' ').trim().split(/\s+/).filter(Boolean).length;
+  const readMins = Math.max(1, Math.round(wordCount / 200));
 
   const related = BLOG_POSTS.filter(
     (p) => p.slug !== post.slug && p.categories.some((c) => post.categories.includes(c))
@@ -42,10 +48,15 @@ export function PostDetailPage() {
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 mb-3 text-[13px] text-[#767676]">
+        <div className="flex flex-wrap items-center gap-2 mb-3 text-[13px] text-[#555555]">
           <span>Paws of L.A. Rescue</span>
           <span>·</span>
           <span>{post.displayDate}</span>
+          <span>·</span>
+          <span className="inline-flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+            {readMins} min read
+          </span>
           {post.categories.map((cat) => (
             <span
               key={cat}
@@ -98,7 +109,7 @@ export function PostDetailPage() {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#116dff] underline hover:text-[#0d54c7]"
+                    className="text-[#0d54c7] underline hover:text-[#093e96]"
                   >
                     {link.label}
                   </a>
@@ -106,6 +117,27 @@ export function PostDetailPage() {
               ))}
             </ul>
           </aside>
+        )}
+        {(prevPost || nextPost) && (
+          <nav
+            aria-label="Article navigation"
+            className="mt-10 pt-6 border-t border-[#ece6df] flex flex-wrap items-center justify-between gap-4 text-[14px] font-display font-semibold text-[#5a2d54]"
+          >
+            {prevPost ? (
+              <Link to={`/post/${prevPost.slug}`} className="inline-flex items-center gap-1 hover:underline max-w-[46%] truncate">
+                <ChevronLeft className="w-4 h-4 shrink-0" />
+                <span className="truncate">{prevPost.title}</span>
+              </Link>
+            ) : (
+              <span />
+            )}
+            {nextPost && (
+              <Link to={`/post/${nextPost.slug}`} className="inline-flex items-center gap-1 hover:underline max-w-[46%] truncate ml-auto">
+                <span className="truncate">{nextPost.title}</span>
+                <ChevronRight className="w-4 h-4 shrink-0" />
+              </Link>
+            )}
+          </nav>
         )}
       </article>
 

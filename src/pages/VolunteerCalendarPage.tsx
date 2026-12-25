@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, MapPin, Check, Users } from 'lucide-react';
+import { Calendar, CalendarPlus, MapPin, Check, Users } from 'lucide-react';
+import { useCrm } from '../crm/store';
 
 interface VolunteerShift {
   id: string;
@@ -15,6 +16,36 @@ interface VolunteerShift {
 }
 
 const CLIENT_KEY_STORAGE = 'polar_volunteer_client_key';
+const VOL_NAME_STORAGE = 'polar_volunteer_name';
+const VOL_EMAIL_STORAGE = 'polar_volunteer_email';
+
+function escapeIcs(val: string): string {
+  return val.replace(/\\/g, '\\\\').replace(/[,;]/g, '\\$&').replace(/\n/g, '\\n');
+}
+
+function downloadIcs(shift: VolunteerShift) {
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Paws of L.A. Rescue//Volunteer Calendar//EN',
+    'BEGIN:VEVENT',
+    `UID:${shift.id}@pawsoflarescue.org`,
+    `SUMMARY:${escapeIcs(shift.title)}`,
+    `DESCRIPTION:${escapeIcs(`${shift.date} · ${shift.time} (${shift.type}) — Paws of L.A. Rescue`)}`,
+    `LOCATION:${escapeIcs(shift.location)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${shift.id}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
 function getClientKey(): string {
   try {
@@ -76,12 +107,41 @@ const FALLBACK_SHIFTS: VolunteerShift[] = [
 ];
 
 export function VolunteerCalendarPage() {
+  const { authUser } = useCrm();
   const [filter, setFilter] = useState<'All' | 'On-Site' | 'Remote'>('All');
   const [shifts, setShifts] = useState<VolunteerShift[]>(FALLBACK_SHIFTS);
-  const [volunteerName, setVolunteerName] = useState('');
-  const [volunteerEmail, setVolunteerEmail] = useState('');
+  const [volunteerName, setVolunteerName] = useState(() => {
+    try {
+      return window.localStorage.getItem(VOL_NAME_STORAGE) ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const [volunteerEmail, setVolunteerEmail] = useState(() => {
+    try {
+      return window.localStorage.getItem(VOL_EMAIL_STORAGE) ?? '';
+    } catch {
+      return '';
+    }
+  });
   const [clientKey] = useState<string>(() => getClientKey());
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (authUser) {
+      setVolunteerName((prev) => prev || authUser.name || '');
+      setVolunteerEmail((prev) => prev || authUser.email || '');
+    }
+  }, [authUser]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VOL_NAME_STORAGE, volunteerName);
+      window.localStorage.setItem(VOL_EMAIL_STORAGE, volunteerEmail);
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [volunteerName, volunteerEmail]);
 
   useEffect(() => {
     let active = true;
@@ -158,7 +218,7 @@ export function VolunteerCalendarPage() {
           <p className="text-[16px] text-[#555555] max-w-[600px] mx-auto">
             Thank you for your interest in volunteering with Paws of L.A. Rescue! Use the calendar
             below to sign up for available opportunities or explore more immediate{' '}
-            <Link to="/volunteerjobs" className="text-[#116dff] underline hover:text-[#0d54c7]">
+            <Link to="/volunteerjobs" className="text-[#0d54c7] underline hover:text-[#5a2d54]">
               day-to-day opportunities here
             </Link>
             .
@@ -218,48 +278,70 @@ export function VolunteerCalendarPage() {
         </div>
 
         <div className="space-y-4">
-          {visible.map((shift) => (
-            <div
-              key={shift.id}
-              className="border border-[#e2e2e2] rounded-[10px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-            >
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[12px] font-display font-semibold px-2.5 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]">
-                    {shift.type}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[13px] text-[#666]">
-                    <Calendar className="w-3.5 h-3.5 text-[#5a2d54]" />
-                    {shift.date} · {shift.time}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[12px] text-[#5a2d54] font-semibold">
-                    <Users className="w-3.5 h-3.5" />
-                    {shift.rsvpCount}/{shift.capacity} signed up
-                  </span>
-                </div>
-                <h2 className="font-display font-bold text-[20px] text-[#1a1a1a]">
-                  {shift.title}
-                </h2>
-                <p className="inline-flex items-center gap-1.5 text-[14px] text-[#666]">
-                  <MapPin className="w-4 h-4 text-[#5a2d54]" />
-                  {shift.location}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => void toggleShift(shift)}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-full px-7 py-2.5 text-[14px] font-display font-semibold cursor-pointer transition-colors shrink-0 ${
-                  shift.rsvped
-                    ? 'bg-[#bbe8eb] text-[#1a1a1a]'
-                    : 'bg-[#5a2d54] text-white hover:bg-[#452040]'
-                }`}
+          {visible.map((shift) => {
+            const isFull = !shift.rsvped && shift.rsvpCount >= shift.capacity;
+            return (
+              <div
+                key={shift.id}
+                className="border border-[#e2e2e2] rounded-[10px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
-                {shift.rsvped && <Check className="w-4 h-4" />}
-                {shift.rsvped ? 'RSVP Confirmed' : 'Sign Up'}
-              </button>
-            </div>
-          ))}
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[12px] font-display font-semibold px-2.5 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]">
+                      {shift.type}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[13px] text-[#555555]">
+                      <Calendar className="w-3.5 h-3.5 text-[#5a2d54]" />
+                      {shift.date} · {shift.time}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 text-[12px] font-semibold ${
+                        isFull ? 'text-[#b42318]' : 'text-[#5a2d54]'
+                      }`}
+                    >
+                      <Users className="w-3.5 h-3.5" />
+                      {shift.rsvpCount}/{shift.capacity} signed up{isFull ? ' · Full' : ''}
+                    </span>
+                  </div>
+                  <h2 className="font-display font-bold text-[20px] text-[#1a1a1a]">
+                    {shift.title}
+                  </h2>
+                  <p className="inline-flex items-center gap-1.5 text-[14px] text-[#555555]">
+                    <MapPin className="w-4 h-4 text-[#5a2d54]" />
+                    {shift.location}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {shift.rsvped && (
+                    <button
+                      type="button"
+                      onClick={() => downloadIcs(shift)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-display font-semibold border border-[#5a2d54] text-[#5a2d54] hover:bg-[#f3edf2] cursor-pointer transition-colors"
+                    >
+                      <CalendarPlus className="w-4 h-4" />
+                      Add .ics
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={isFull}
+                    onClick={() => void toggleShift(shift)}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-full px-7 py-2.5 text-[14px] font-display font-semibold transition-colors ${
+                      shift.rsvped
+                        ? 'bg-[#bbe8eb] text-[#1a1a1a] cursor-pointer'
+                        : isFull
+                          ? 'bg-[#e5e7eb] text-[#555555] cursor-not-allowed'
+                          : 'bg-[#5a2d54] text-white hover:bg-[#452040] cursor-pointer'
+                    }`}
+                  >
+                    {shift.rsvped && <Check className="w-4 h-4" />}
+                    {shift.rsvped ? 'RSVP Confirmed' : isFull ? 'Shift Full' : 'Sign Up'}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
-import { Suspense, lazy, useEffect, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import { Route, Routes, Navigate, useLocation } from 'react-router-dom';
+import { ArrowUp } from 'lucide-react';
 import { CrmProvider } from './crm/store';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -221,13 +222,37 @@ function ScrollAndTitle() {
 }
 
 function PublicLayout({ children }: { children: ReactNode }) {
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 520);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#1a1a1a]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#5a2d54] focus:text-white focus:px-4 focus:py-2 focus:rounded-full focus:font-display focus:text-[13px]"
+      >
+        Skip to main content
+      </a>
       <Header />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <Suspense fallback={<RouteFallback />}>{children}</Suspense>
       </main>
       <Footer />
+      {showTop && (
+        <button
+          type="button"
+          aria-label="Back to top"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="fixed bottom-5 right-5 z-20 hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#5a2d54] text-white shadow-lg hover:bg-[#452040] cursor-pointer"
+        >
+          <ArrowUp className="w-4 h-4" />
+        </button>
+      )}
     </div>
   );
 }

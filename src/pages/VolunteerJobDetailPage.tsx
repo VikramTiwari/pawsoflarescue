@@ -73,7 +73,7 @@ export function VolunteerJobDetailPage() {
                   href={role.extraUrl.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#116dff] underline font-semibold"
+                  className="text-[#0d54c7] underline font-semibold"
                 >
                   {role.extraUrl.label}
                 </a>

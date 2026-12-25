@@ -38,8 +38,8 @@ test.describe('Donations & Form Workflows', () => {
 
   test('contact form validates email and submits cleanly', async ({ page }) => {
     await page.goto('/contact');
-    await expect(page.getByRole('heading', { name: 'Interested in volunteering?' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '310-845-6418' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Get in Touch' })).toBeVisible();
+    await expect(page.locator('main').getByRole('link', { name: '310-845-6418' })).toBeVisible();
 
     await page.getByRole('button', { name: 'SUBMIT' }).click();
     await expect(page.getByRole('alert')).toContainText('valid email');

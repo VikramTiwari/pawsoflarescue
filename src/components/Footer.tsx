@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check, Copy, Mail, Phone } from 'lucide-react';
 import { EXTERNAL_LINKS, FOOTER_COLUMNS, ORG_INFO } from '../data/siteData';
 import { useCrm } from '../crm/store';
 
@@ -7,6 +8,7 @@ export function Footer() {
   const { addMessage } = useCrm();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'error' | 'subscribed'>('idle');
+  const [einCopied, setEinCopied] = useState(false);
 
   function handleSubscribe(e: FormEvent) {
     e.preventDefault();
@@ -81,6 +83,30 @@ export function Footer() {
             <p className="text-[15px] leading-[1.55] text-white/90 font-light max-w-[330px]">
               {ORG_INFO.tagline}
             </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-[13px] text-white/90">
+              <a href={`tel:${ORG_INFO.phone}`} className="inline-flex items-center gap-1.5 hover:text-[#bbe8eb] underline-offset-2 hover:underline">
+                <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                {ORG_INFO.phone}
+              </a>
+              <a href={EXTERNAL_LINKS.email} className="inline-flex items-center gap-1.5 hover:text-[#bbe8eb] underline-offset-2 hover:underline">
+                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                {ORG_INFO.email}
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(ORG_INFO.ein);
+                  setEinCopied(true);
+                  window.setTimeout(() => setEinCopied(false), 1800);
+                }}
+                className="inline-flex items-center gap-1 text-[#bbe8eb] hover:text-white cursor-pointer"
+                title="Copy 501(c)3 EIN"
+              >
+                <span>501(c)3 EIN {ORG_INFO.ein}</span>
+                {einCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                {einCopied && <span className="text-[11px]">Copied</span>}
+              </button>
+            </div>
           </div>
 
           {/* Transparency Badges */}
