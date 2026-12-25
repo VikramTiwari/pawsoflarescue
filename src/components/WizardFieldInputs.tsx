@@ -1,32 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, FileText, Mic, MicOff, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import { AlertCircle, CheckCircle2, FileText, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { computeAgeYears } from '../lib/dateUtils';
 import { US_STATES, US_STATE_NAMES, formatUsPhone } from '../data/usLocations';
 import type { UploadedDoc, WizardField, WizardState, WizardValue } from './ApplicationWizard';
 
 const baseInputCls =
   'w-full px-3.5 py-2.5 border rounded-[6px] text-[14px] text-[#1a1a1a] bg-white focus:outline-none focus:ring-2 focus:ring-[#5a2d54]/40 focus:border-[#5a2d54]';
-
-interface SpeechRecognitionLike {
-  lang: string;
-  interimResults: boolean;
-  maxAlternatives: number;
-  start: () => void;
-  stop: () => void;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: (() => void) | null;
-  onend: (() => void) | null;
-}
-
-function getSpeechCtor(): (new () => SpeechRecognitionLike) | null {
-  if (typeof window === 'undefined') return null;
-  const w = window as unknown as {
-    SpeechRecognition?: new () => SpeechRecognitionLike;
-    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-  };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-}
 
 function strVal(d: WizardState, key: string): string {
   const v = d[key];
@@ -157,33 +137,11 @@ export function WizardFieldRenderer({
   error?: string;
   publicDogs: string[];
 }) {
-  const [dictating, setDictating] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const spanCls = f.half ? 'sm:col-span-1' : 'sm:col-span-2';
   const id = `wf-${f.key}`;
   const inputCls = `${baseInputCls} ${error ? 'border-[#b42318] bg-[#fffafa]' : 'border-[#cfc8bf]'}`;
-  const speechSupported = f.kind === 'textarea' && getSpeechCtor() !== null;
-
-  function toggleDictation() {
-    const Ctor = getSpeechCtor();
-    if (!Ctor || dictating) return;
-    const rec = new Ctor();
-    rec.lang = 'en-US';
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    setDictating(true);
-    rec.onresult = (e) => {
-      const txt = e.results?.[0]?.[0]?.transcript?.trim();
-      if (txt) {
-        const cur = strVal(data, f.key);
-        setVal(f.key, cur ? `${cur} ${txt}` : txt);
-      }
-    };
-    rec.onerror = () => setDictating(false);
-    rec.onend = () => setDictating(false);
-    rec.start();
-  }
 
   async function handleFileUpload(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -449,28 +407,14 @@ export function WizardFieldRenderer({
     const v = strVal(data, f.key);
     return (
       <div className={spanCls}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <FieldLabelRow
-            id={id}
-            label={f.label}
-            required={f.required}
-            copyFrom={f.copyFrom}
-            data={data}
-            onCopy={(val) => setVal(f.key, val)}
-          />
-          {speechSupported && (
-            <button
-              type="button"
-              onClick={toggleDictation}
-              className={`mb-1.5 inline-flex items-center gap-1 text-[11.5px] font-display font-semibold px-2.5 py-1 rounded-full cursor-pointer ${
-                dictating ? 'bg-[#b42318] text-white' : 'bg-[#f3efea] text-[#5a2d54] hover:bg-[#e5d9e3]'
-              }`}
-            >
-              {dictating ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-              {dictating ? 'Listening...' : 'Dictate'}
-            </button>
-          )}
-        </div>
+        <FieldLabelRow
+          id={id}
+          label={f.label}
+          required={f.required}
+          copyFrom={f.copyFrom}
+          data={data}
+          onCopy={(val) => setVal(f.key, val)}
+        />
         <textarea
           id={id}
           rows={f.rows ?? 3}
