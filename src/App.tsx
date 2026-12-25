@@ -67,6 +67,9 @@ const AdoptApplicationPage = lazy(() =>
   import('./pages/AdoptApplicationPage').then((m) => ({ default: m.AdoptApplicationPage }))
 );
 const FosterPage = lazy(() => import('./pages/FosterPage').then((m) => ({ default: m.FosterPage })));
+const FosterApplicationPage = lazy(() =>
+  import('./pages/FosterApplicationPage').then((m) => ({ default: m.FosterApplicationPage }))
+);
 const FosterStoriesPage = lazy(() =>
   import('./pages/FosterStoriesPage').then((m) => ({ default: m.FosterStoriesPage }))
 );
@@ -147,6 +150,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/learn-about-adoption': 'ADOPTION PROCESS | Paws of L.A. Rescue',
   '/adopt': 'Adoption Process | Paws of L.A. Rescue',
   '/foster': 'FOSTER | Paws of L.A. Rescue',
+  '/foster-application': 'Foster Application & Agreement | Paws of L.A. Rescue',
   '/foster-success-stories': 'Foster Stories | Paws of L.A. Rescue',
   '/volunteer': 'Volunteer | Paws of L.A. Rescue',
   '/volunteerjobs': 'Open Volunteer Jobs!',
@@ -276,6 +280,11 @@ export default function App() {
                 <Route path="/learn-about-adoption" element={<LearnAboutAdoptionPage />} />
                 <Route path="/adopt" element={<AdoptApplicationPage />} />
                 <Route path="/foster" element={<FosterPage />} />
+                <Route path="/foster-application" element={<FosterApplicationPage />} />
+                <Route
+                  path="/fosterapplication"
+                  element={<Navigate to="/foster-application" replace />}
+                />
                 <Route path="/foster-success-stories" element={<FosterStoriesPage />} />
                 <Route path="/volunteer" element={<VolunteerPage />} />
                 <Route path="/volunteerjobs" element={<VolunteerJobsPage />} />

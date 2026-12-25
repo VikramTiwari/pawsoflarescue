@@ -3,20 +3,31 @@ import { CheckCircle2 } from 'lucide-react';
 
 export function ThankYouPage({ variant = 'adoption' }: { variant?: 'adoption' | 'donation' }) {
   const location = useLocation();
-  const state = location.state as { name?: string; dog?: string } | null;
+  const state = location.state as { name?: string; dog?: string; variant?: 'adoption' | 'foster' } | null;
+  const isFoster = state?.variant === 'foster';
 
   return (
     <div className="w-full bg-[#f8f4ee] py-20 px-6">
       <div className="max-w-[580px] mx-auto bg-white rounded-[16px] p-10 shadow-sm text-center space-y-4">
         <CheckCircle2 className="w-14 h-14 text-[#5a2d54] mx-auto" />
         <h1 className="font-display font-bold text-[34px] text-[#5a2d54]">
-          {variant === 'donation' ? 'Thank You for Your Gift!' : 'Thank You for Applying!'}
+          {variant === 'donation'
+            ? 'Thank You for Your Gift!'
+            : isFoster
+            ? 'Foster Application Submitted!'
+            : 'Thank You for Applying!'}
         </h1>
         {variant === 'donation' ? (
           <p className="text-[16px] text-[#555555] leading-relaxed">
             Your generosity directly funds medical care, organic food, supplies, and loving foster
             placements for dogs in Los Angeles. You will receive a letter for your tax-deductible
             501(c)3 contribution.
+          </p>
+        ) : isFoster ? (
+          <p className="text-[16px] text-[#555555] leading-relaxed">
+            {state?.name ? `Thank you, ${state.name}! ` : ''}
+            Thank you for having the compassion to foster! Someone from the Paws of L.A. Rescue
+            team will review your application and be in touch shortly.
           </p>
         ) : (
           <p className="text-[16px] text-[#555555] leading-relaxed">

@@ -310,14 +310,12 @@ export function FosterSignUpPage() {
           and home temporarily to a rescue dog in need?
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <a
-            href={EXTERNAL_LINKS.fosterForm}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to="/foster-application"
             className="btn-plum text-[15px] px-10 py-3"
           >
             Open Foster Application
-          </a>
+          </Link>
           <a
             href={EXTERNAL_LINKS.fosterInquiry}
             target="_blank"

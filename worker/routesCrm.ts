@@ -581,8 +581,8 @@ crmRoutes.post('/api/crm/applications', async (c) => {
   await c.env.DB.prepare(
     `INSERT INTO applications (
       id, type, status, applicant_name, email, phone, city, dog_name,
-      summary, submitted_at, assigned_to, reviewer_notes, housing, landlord_consent, documents
-    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+      summary, submitted_at, assigned_to, reviewer_notes, housing, landlord_consent, documents, details
+    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
   )
     .bind(
       id,
@@ -599,7 +599,8 @@ crmRoutes.post('/api/crm/applications', async (c) => {
       b.reviewerNotes ?? '',
       b.housing ?? null,
       typeof b.landlordConsent === 'boolean' ? (b.landlordConsent ? 1 : 0) : null,
-      b.documents ? JSON.stringify(b.documents) : null
+      b.documents ? JSON.stringify(b.documents) : null,
+      b.details ? JSON.stringify(b.details) : null
     )
     .run();
   await logActivity(c.env.DB, 'application', `New ${b.type ?? 'Adoption'} submission from ${b.applicantName}.`);
@@ -663,14 +664,32 @@ crmRoutes.post('/api/crm/applications/:id/approve', async (c) => {
     .first<Record<string, unknown>>();
 
   let contactId: string;
+  const ageConfirmed25 =
+    appRec.type === 'Foster' &&
+    typeof appRec.details?.ageYears === 'number'
+      ? appRec.details.ageYears >= 25
+      : appRec.type === 'Foster';
   if (existingCnt) {
     contactId = String(existingCnt.id);
     const roles = parseJson<string[]>(existingCnt.roles, []);
-    if (!roles.includes(role)) {
-      await c.env.DB.prepare('UPDATE contacts SET roles = ? WHERE id = ?')
-        .bind(JSON.stringify([...roles, role]), contactId)
-        .run();
-    }
+    const nextRoles = roles.includes(role) ? roles : [...roles, role];
+    await c.env.DB.prepare(
+      `UPDATE contacts SET
+        roles = ?,
+        housing = CASE WHEN ? != 'Unknown' THEN ? ELSE housing END,
+        landlord_consent = CASE WHEN ? = 1 THEN 1 ELSE landlord_consent END,
+        age_verified_25 = CASE WHEN ? = 1 THEN 1 ELSE age_verified_25 END
+       WHERE id = ?`
+    )
+      .bind(
+        JSON.stringify(nextRoles),
+        appRec.housing ?? 'Unknown',
+        appRec.housing ?? 'Unknown',
+        appRec.landlordConsent ? 1 : 0,
+        ageConfirmed25 ? 1 : 0,
+        contactId
+      )
+      .run();
   } else {
     contactId = uid('cnt');
     const [firstName, ...rest] = appRec.applicantName.trim().split(' ');
@@ -691,7 +710,7 @@ crmRoutes.post('/api/crm/applications/:id/approve', async (c) => {
         appRec.housing ?? 'Unknown',
         appRec.landlordConsent ? 1 : 0,
         1,
-        appRec.type === 'Foster' ? 1 : 0,
+        ageConfirmed25 ? 1 : 0,
         todayIso()
       )
       .run();

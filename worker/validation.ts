@@ -157,6 +157,8 @@ export const createApplicationSchema = z.object({
   housing: z.enum(['Own', 'Rent']).nullable().optional(),
   landlordConsent: z.boolean().nullable().optional(),
   documents: applicationDocumentsSchema.nullable().optional(),
+  details: z.record(z.string(), z.unknown()).nullable().optional(),
+  subscribeNewsletter: z.boolean().optional(),
   website: z.string().max(500).optional(),
 });
 

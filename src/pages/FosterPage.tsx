@@ -109,14 +109,12 @@ export function FosterPage() {
               >
                 FOSTER INQUIRY
               </a>
-              <a
-                href={EXTERNAL_LINKS.fosterForm}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/foster-application"
                 className="btn-plum-rect inline-flex items-center justify-center text-[13px] px-8 py-3 min-w-[220px]"
               >
                 FOSTER APPLICATION
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -197,14 +195,12 @@ export function FosterPage() {
               </a>{' '}
               if you have any other questions!
             </p>
-            <a
-              href={EXTERNAL_LINKS.fosterForm}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/foster-application"
               className="btn-plum-rect inline-flex items-center justify-center text-[13px] px-8 py-3"
             >
               FOSTER APPLICATION
-            </a>
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

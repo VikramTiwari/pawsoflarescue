@@ -119,8 +119,8 @@ app.post('/api/public/applications', async (c) => {
   await c.env.DB.prepare(
     `INSERT INTO applications (
       id, type, status, applicant_name, email, phone, city, dog_name,
-      summary, submitted_at, assigned_to, reviewer_notes, housing, landlord_consent, documents
-    ) VALUES (?,?,'New',?,?,?,?,?,?,?,'Rescue Care Coordinator','',?,?,?)`
+      summary, submitted_at, assigned_to, reviewer_notes, housing, landlord_consent, documents, details
+    ) VALUES (?,?,'New',?,?,?,?,?,?,?,'Rescue Care Coordinator','',?,?,?,?)`
   )
     .bind(
       id,
@@ -134,9 +134,18 @@ app.post('/api/public/applications', async (c) => {
       todayIso(),
       b.housing ?? null,
       typeof b.landlordConsent === 'boolean' ? (b.landlordConsent ? 1 : 0) : null,
-      b.documents ? JSON.stringify(b.documents) : null
+      b.documents ? JSON.stringify(b.documents) : null,
+      b.details ? JSON.stringify(b.details) : null
     )
     .run();
+  if (b.subscribeNewsletter) {
+    await c.env.DB.prepare(
+      `INSERT INTO messages (id, source, name, email, phone, subject, body, date, status)
+       VALUES (?, 'Newsletter', ?, ?, ?, 'Foster Application Pupdates Opt-In', 'Subscribed via Foster Application.', ?, 'Open')`
+    )
+      .bind(uid('msg'), b.applicantName, b.email, b.phone ?? null, todayIso())
+      .run();
+  }
   await logActivity(c.env.DB, 'application', `New public ${b.type ?? 'Adoption'} submission from ${b.applicantName}.`);
   const row = await c.env.DB.prepare('SELECT * FROM applications WHERE id = ?')
     .bind(id)

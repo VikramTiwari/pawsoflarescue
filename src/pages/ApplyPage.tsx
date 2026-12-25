@@ -50,14 +50,12 @@ export function ApplyPage() {
               with Foster Families. Meaning, we can only rescue as many dogs as we have foster
               homes for. Apply today!
             </p>
-            <a
-              href={EXTERNAL_LINKS.fosterForm}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/foster-application"
               className="btn-plum-rect text-[13px] px-8 py-2.5 rounded-[4px]"
             >
               APPLY NOW
-            </a>
+            </Link>
           </div>
         </div>
       </section>

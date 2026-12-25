@@ -307,7 +307,7 @@ export const VOLUNTEER_ROLES: VolunteerRole[] = [
       'MUST BE 25+: Applicant must be at least 25 years old and head of household.',
       'Be willing to coordinate meet and greets with potential adopters.',
     ],
-    signupUrl: EXTERNAL_LINKS.fosterForm,
+    signupUrl: '/foster-application',
     extraUrl: { label: 'Foster Inquiry Form', url: EXTERNAL_LINKS.fosterInquiry },
   },
   {

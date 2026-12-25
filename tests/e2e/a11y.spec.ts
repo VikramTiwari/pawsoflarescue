@@ -6,6 +6,7 @@ const PUBLIC_AUDIT_ROUTES = [
   '/adoptabledogs',
   '/adopt',
   '/foster',
+  '/foster-application',
   '/volunteer',
   '/volunteercalendar',
   '/resources',

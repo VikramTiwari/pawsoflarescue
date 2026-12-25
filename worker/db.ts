@@ -99,6 +99,7 @@ export function mapApplication(r: Record<string, unknown>): CrmApplication {
     housing: r.housing ? (r.housing as 'Own' | 'Rent') : undefined,
     landlordConsent: toNullableBool(r.landlord_consent),
     documents: r.documents ? parseJson<CrmApplication['documents']>(r.documents, undefined) : undefined,
+    details: r.details ? parseJson<Record<string, unknown> | undefined>(r.details, undefined) : undefined,
   };
 }
 

@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { EXTERNAL_LINKS } from '../data/siteData';
 
 const STORIES = [
   {
@@ -82,14 +81,12 @@ export function FosterStoriesPage() {
             </h2>
             <p className="text-[16px] text-[#555555] mb-3">
               Looking to foster?{' '}
-              <a
-                href={EXTERNAL_LINKS.fosterForm}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#116dff] underline hover:text-[#0d54c7]"
+              <Link
+                to="/foster-application"
+                className="text-[#0d54c7] underline hover:text-[#093e96]"
               >
                 Please apply!
-              </a>
+              </Link>
             </p>
             <p className="text-[16px] text-[#555555] mb-6 leading-relaxed">
               Previously fostered with us?{' '}
@@ -102,14 +99,12 @@ export function FosterStoriesPage() {
               Your stories will inspire and encourage more people like you to save lives together
               with us!
             </p>
-            <a
-              href={EXTERNAL_LINKS.fosterForm}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/foster-application"
               className="btn-plum inline-flex items-center justify-center text-[15px] px-10 py-3"
             >
               Apply to Foster
-            </a>
+            </Link>
           </div>
         </div>
       </section>

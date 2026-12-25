@@ -2,8 +2,6 @@ export const EXTERNAL_LINKS = {
   stayForm: 'https://forms.gle/WVCZhDLy5RdUTdvc6',
   adoptionForm:
     'https://docs.google.com/forms/d/e/1FAIpQLSdwn4Ca6SfP8p8vWSw9JxvVtjVL2Z2kGsxV_fDq5_wGmNkJtw/viewform',
-  fosterForm:
-    'https://docs.google.com/forms/d/e/1FAIpQLScMnlvrJRf-egqarBZ3UmKrOSZr2MMdMOiWQ97F2D0sZA-BhA/viewform',
   fosterInquiry: 'https://pawsoflarescuenpc.my.site.com/fostersignup/',
   volunteerForm:
     'https://docs.google.com/forms/d/e/1FAIpQLScZ3sCgb2iICI4kJS-bCuNuellRscvINI7hWQYRNaLngAVNEw/viewform?usp=share_link',
@@ -82,7 +80,7 @@ export const NAV_ITEMS: NavItem[] = [
     to: '/apply',
     children: [
       { label: 'Adoption Process', to: '/adopt' },
-      { label: 'APPLY TO FOSTER', to: EXTERNAL_LINKS.fosterForm, external: true },
+      { label: 'APPLY TO FOSTER', to: '/foster-application' },
       { label: 'SIGN UP TO VOLUNTEER', to: EXTERNAL_LINKS.volunteerForm, external: true },
     ],
   },
@@ -101,7 +99,7 @@ export const FOOTER_COLUMNS = {
   foster: {
     heading: 'FOSTER',
     links: [
-      { label: 'Foster Application', to: EXTERNAL_LINKS.fosterForm, external: true },
+      { label: 'Foster Application', to: '/foster-application' },
       { label: 'Foster FAQ', to: '/foster#faqs' },
       { label: 'Foster Process', to: '/foster' },
       { label: 'Foster Stories', to: '/foster-success-stories' },

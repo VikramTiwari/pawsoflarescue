@@ -38,14 +38,23 @@ export function VolunteerJobDetailPage() {
             </div>
           </div>
 
-          <a
-            href={role.signupUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-plum inline-flex items-center justify-center text-[15px] px-9 py-3 shrink-0 self-start"
-          >
-            Sign Up Now!
-          </a>
+          {role.signupUrl.startsWith('/') ? (
+            <Link
+              to={role.signupUrl}
+              className="btn-plum inline-flex items-center justify-center text-[15px] px-9 py-3 shrink-0 self-start"
+            >
+              Sign Up Now!
+            </Link>
+          ) : (
+            <a
+              href={role.signupUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-plum inline-flex items-center justify-center text-[15px] px-9 py-3 shrink-0 self-start"
+            >
+              Sign Up Now!
+            </a>
+          )}
         </div>
 
         <div className="space-y-8 text-[15.5px] leading-[1.65] text-[#444444]">
@@ -106,14 +115,23 @@ export function VolunteerJobDetailPage() {
           </section>
 
           <div className="pt-2">
-            <a
-              href={role.signupUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-plum inline-flex items-center justify-center text-[15px] px-11 py-3"
-            >
-              Sign Up Now!
-            </a>
+            {role.signupUrl.startsWith('/') ? (
+              <Link
+                to={role.signupUrl}
+                className="btn-plum inline-flex items-center justify-center text-[15px] px-11 py-3"
+              >
+                Sign Up Now!
+              </Link>
+            ) : (
+              <a
+                href={role.signupUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-plum inline-flex items-center justify-center text-[15px] px-11 py-3"
+              >
+                Sign Up Now!
+              </a>
+            )}
           </div>
         </div>
       </div>

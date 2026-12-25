@@ -106,6 +106,7 @@ export interface CrmApplication {
     medicationsList: boolean;
     photosVideos: boolean;
   };
+  details?: Record<string, unknown>;
 }
 
 export type DonationMethod = 'Donorbox' | 'PayPal' | 'Venmo' | 'Zelle' | 'Check' | 'Ralphs';

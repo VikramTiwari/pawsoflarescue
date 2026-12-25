@@ -141,8 +141,8 @@ export async function insertFullStateD1(db: D1Database, data: CrmState): Promise
         .prepare(
           `INSERT INTO applications (
             id, type, status, applicant_name, email, phone, city, dog_name, contact_id,
-            summary, submitted_at, assigned_to, reviewer_notes, housing, landlord_consent, documents
-          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+            summary, submitted_at, assigned_to, reviewer_notes, housing, landlord_consent, documents, details
+          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
         )
         .bind(
           a.id,
@@ -160,7 +160,8 @@ export async function insertFullStateD1(db: D1Database, data: CrmState): Promise
           a.reviewerNotes,
           a.housing ?? null,
           typeof a.landlordConsent === 'boolean' ? (a.landlordConsent ? 1 : 0) : null,
-          a.documents ? JSON.stringify(a.documents) : null
+          a.documents ? JSON.stringify(a.documents) : null,
+          a.details ? JSON.stringify(a.details) : null
         )
     );
   }
