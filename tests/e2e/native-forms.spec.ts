@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+test.describe.configure({ mode: 'serial' });
+
 test.describe('Native Web Forms (STAY, PASS, Volunteer, Foster Inquiry)', () => {
   test('STAY support request submits all 3 steps and appears in CRM', async ({
     page,
@@ -120,5 +122,31 @@ test.describe('Native Web Forms (STAY, PASS, Volunteer, Foster Inquiry)', () => 
 
     await expect(page).toHaveURL(/\/thankyou$/);
     await expect(page.getByRole('heading', { name: 'Foster Inquiry Sent!' })).toBeVisible();
+
+    // Verify all 3 submissions persisted inside CRM Applications & Inbox
+    await page.goto('/crm/applications');
+    const loginHeading = page.getByRole('heading', { name: 'Paws of L.A. Staff CRM' });
+    const crmReady = page
+      .getByRole('navigation', { name: 'CRM navigation' })
+      .or(page.getByRole('button', { name: 'Open CRM menu' }));
+    await expect(loginHeading.or(crmReady)).toBeVisible();
+    if (await loginHeading.isVisible()) {
+      await page.getByLabel('Password').fill('paws-admin-dev');
+      await page.getByRole('button', { name: 'Sign In to CRM' }).click();
+      await expect(crmReady).toBeVisible({ timeout: 15_000 });
+    }
+    const stayCard = page.locator('article', { hasText: 'Jordan StayUser' });
+    await expect(stayCard).toBeVisible();
+    await stayCard.getByRole('button', { name: 'View Full S.T.A.Y. Application' }).click();
+    await expect(stayCard.getByText('Need landlord pet deposit guidance.', { exact: true })).toBeVisible();
+
+    const passCard = page.locator('article', { hasText: 'Sam PassOwner' });
+    await expect(passCard).toBeVisible();
+    await expect(passCard.getByText('Drive Link Included')).toBeVisible();
+    await passCard.getByRole('button', { name: 'View Full P.A.S.S. Application' }).click();
+    await expect(passCard.getByText(/Good with children: Yes/i)).toBeVisible();
+
+    await page.goto('/crm/inbox');
+    await expect(page.getByText('taylor.inq@example.com')).toBeVisible();
   });
 });

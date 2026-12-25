@@ -252,12 +252,29 @@ app.post('/api/public/volunteer-shifts/:id/rsvp', async (c) => {
   const shiftId = c.req.param('id');
   const parsed = volunteerRsvpSchema.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) return c.json({ error: formatZodError(parsed.error) }, 400);
-  const shift = await c.env.DB.prepare('SELECT id, title FROM volunteer_shifts WHERE id = ?')
+  const shift = await c.env.DB.prepare('SELECT id, title, capacity FROM volunteer_shifts WHERE id = ?')
     .bind(shiftId)
-    .first<{ id: string; title: string }>();
+    .first<{ id: string; title: string; capacity: number }>();
   if (!shift) return c.json({ error: 'Shift not found.' }, 404);
 
   const b = parsed.data;
+  const existingRsvp = await c.env.DB.prepare(
+    'SELECT id FROM volunteer_rsvps WHERE shift_id = ? AND client_key = ?'
+  )
+    .bind(shiftId, b.clientKey)
+    .first<{ id: string }>();
+
+  if (!existingRsvp) {
+    const cur = await c.env.DB.prepare(
+      'SELECT COUNT(*) AS count FROM volunteer_rsvps WHERE shift_id = ?'
+    )
+      .bind(shiftId)
+      .first<{ count: number }>();
+    if ((cur?.count ?? 0) >= shift.capacity) {
+      return c.json({ error: 'This volunteer shift is full.' }, 409);
+    }
+  }
+
   await c.env.DB.prepare(
     `INSERT INTO volunteer_rsvps (id, shift_id, client_key, volunteer_name, volunteer_email)
      VALUES (?,?,?,?,?)
