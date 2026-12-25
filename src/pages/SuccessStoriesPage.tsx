@@ -6,13 +6,13 @@ const ADOPTION_STORIES = [
     title: "Biggie Smalls' Happily Ever After!",
     quote: '"I wanted to find a dog to adopt that maybe wouldn\'t be first on many peoples list to adopt..."',
     excerpt: "How ya livin' Biggie Smalls? It's official... Biggie has been adopted!",
-    image: '/images/story-adopt-1.webp',
+    image: '/images/post-biggiesmalls-success-story.webp',
   },
   {
     slug: '_fred',
     title: "Fred Astaire's Happily Ever After!",
     excerpt: 'A little terrier trembled in fear as he sat awaiting his fate at Baldwin Park Shelter.',
-    image: '/images/story-fred.webp',
+    image: '/images/post-fred.webp',
   },
   {
     slug: 'carlos-santana-s-happily-ever-after',

@@ -51,7 +51,7 @@ export const ADOPTABLE_DOGS: AdoptableDog[] = [
     thumbnail: '/images/mick-1.webp',
     gallery: [
       '/images/mick-1.webp',
-      '/images/mick-3.webp',
+      '/images/home-adoptable-mick.webp',
       '/images/mick-2.webp',
       '/images/mick-4.webp',
       '/images/mick-5.webp',

@@ -927,7 +927,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "Yo creo que te interesaría conocer una compañía estupenda, es de mi amigo Kenric Hwang, y se llama Max & Neo Dog Gear! No sólo te ofrecen productos de CALIDAD, como correas, collares y juguetes, sino que ofrecen mucho más.",
-    "cover": "/images/post-askgizmo-esp-max-neo.webp",
+    "cover": "/images/post-gizmoanswered-max-neo.webp",
     "videoUrl": "",
     "paragraphs": [
       "¿Gizmo ¿Qué marca de productos para perros recomiendas, que los padres nuevos puedan pagar? ~ Cayley",
@@ -1123,7 +1123,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Ask Gizmo"
     ],
     "excerpt": "¿Qué vacunas tendría que administrarle a mi perro?  Soy Giz. Veo que no estas segura de cuales son, exactamente, las vacunas que tendrías que administrarle a tu perro y cuándo (incluidos los antiparasitarios, medicina contra las pulgas, la esterilización y el microchip).",
-    "cover": "/images/post-vacunas.webp",
+    "cover": "/images/post-gizmoanswered-vaccines.webp",
     "videoUrl": "",
     "paragraphs": [
       "Esta semana Danielle preguntó: ¿Qué vacunas tendría que administrarle a mi perro?",
