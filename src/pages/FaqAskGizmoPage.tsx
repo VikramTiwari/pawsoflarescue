@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X, CheckCircle2 } from 'lucide-react';
-import { BLOG_POSTS } from '../data/posts';
+import { BLOG_POSTS_INDEX } from '../data/postsIndex';
 import { useCrm } from '../crm/store';
 
 const GIZMO_SLUGS = [
@@ -29,7 +29,7 @@ export function FaqAskGizmoPage() {
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const gizmoPosts = GIZMO_SLUGS.map((s) => BLOG_POSTS.find((p) => p.slug === s)).filter(
+  const gizmoPosts = GIZMO_SLUGS.map((s) => BLOG_POSTS_INDEX.find((p) => p.slug === s)).filter(
     (p): p is NonNullable<typeof p> => Boolean(p)
   );
 

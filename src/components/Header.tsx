@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown, Heart, User } from 'lucide-react';
 import { NAV_ITEMS } from '../data/siteData';
 import { useCrm } from '../crm/store';
+import { prefetchRoute } from '../lib/routePrefetch';
 import { ArrowCircleIcon } from './Icons';
 
 export function Header() {
@@ -74,6 +75,8 @@ export function Header() {
         <div className="hidden md:flex items-center gap-2.5">
           <Link
             to="/stay"
+            onMouseEnter={() => prefetchRoute('/stay')}
+            onFocus={() => prefetchRoute('/stay')}
             className="inline-flex items-center justify-center gap-2 bg-[#bbe8eb] hover:bg-[#9ddadf] text-[#1a1a1a] font-display font-semibold text-[13px] tracking-[0.02em] px-5 py-2 rounded-full transition-colors whitespace-nowrap"
           >
             <span>S.T.A.Y. Program</span>
@@ -81,6 +84,8 @@ export function Header() {
           </Link>
           <Link
             to="/adoptabledogs"
+            onMouseEnter={() => prefetchRoute('/adoptabledogs')}
+            onFocus={() => prefetchRoute('/adoptabledogs')}
             className="inline-flex items-center justify-center gap-2 bg-[#ffcd9b] hover:bg-[#f7b97c] text-[#1a1a1a] font-display font-semibold text-[13px] tracking-[0.02em] px-5 py-2 rounded-full transition-colors whitespace-nowrap"
           >
             <span>ADOPT A DOG</span>
@@ -88,6 +93,8 @@ export function Header() {
           </Link>
           <Link
             to="/donate"
+            onMouseEnter={() => prefetchRoute('/donate')}
+            onFocus={() => prefetchRoute('/donate')}
             className="inline-flex items-center justify-center gap-1.5 bg-[#5a2d54] hover:bg-[#452040] text-white font-display font-semibold text-[13px] tracking-[0.02em] px-5 py-2 rounded-full transition-colors whitespace-nowrap"
           >
             <Heart className="w-3.5 h-3.5" aria-hidden="true" />
@@ -95,6 +102,8 @@ export function Header() {
           </Link>
           <Link
             to={authUser ? '/portal' : '/login'}
+            onMouseEnter={() => prefetchRoute(authUser ? '/portal' : '/login')}
+            onFocus={() => prefetchRoute(authUser ? '/portal' : '/login')}
             className="inline-flex items-center justify-center gap-1.5 border border-[#5a2d54]/30 hover:border-[#5a2d54] text-[#5a2d54] font-display font-semibold text-[12.5px] px-3.5 py-2 rounded-full transition-colors whitespace-nowrap"
           >
             <User className="w-3.5 h-3.5" aria-hidden="true" />
@@ -130,14 +139,20 @@ export function Header() {
               <li
                 key={item.label}
                 className="relative h-full flex items-center"
-                onMouseEnter={() => setOpenDropdown(item.label)}
+                onMouseEnter={() => {
+                  setOpenDropdown(item.label);
+                  prefetchRoute(item.to);
+                }}
                 onMouseLeave={() => setOpenDropdown(null)}
               >
                 <Link
                   to={item.to}
                   aria-haspopup={item.children ? 'true' : undefined}
                   aria-expanded={item.children ? isOpen : undefined}
-                  onFocus={() => setOpenDropdown(item.label)}
+                  onFocus={() => {
+                    setOpenDropdown(item.label);
+                    prefetchRoute(item.to);
+                  }}
                   className={`inline-flex items-center gap-1 font-display font-semibold text-[15px] tracking-[0.06em] uppercase px-2 py-1 transition-colors whitespace-nowrap ${
                     isActive ? 'text-[#5a2d54]' : 'text-[#1a1a1a] hover:text-[#5a2d54]'
                   }`}
@@ -174,6 +189,8 @@ export function Header() {
                           key={child.label}
                           to={child.to}
                           role="menuitem"
+                          onMouseEnter={() => prefetchRoute(child.to)}
+                          onFocus={() => prefetchRoute(child.to)}
                           onClick={() => setOpenDropdown(null)}
                           className={`block px-5 py-2.5 text-[13px] font-display font-medium tracking-[0.04em] hover:bg-[#f8f4ee] hover:text-[#5a2d54] whitespace-nowrap transition-colors ${
                             pathname === child.to ? 'text-[#5a2d54] bg-[#f8f4ee]/60' : 'text-[#333333]'

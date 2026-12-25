@@ -1,23 +1,25 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Share2, Check, Clock } from 'lucide-react';
-import { BLOG_POSTS, findPostBySlug } from '../data/posts';
+import { BLOG_POSTS_INDEX, findPostSummaryBySlug } from '../data/postsIndex';
+import { BLOG_POST_BODIES } from '../data/postsBodies';
 import { NotFoundPage } from './NotFoundPage';
 
 export function PostDetailPage() {
   const { slug = '' } = useParams();
-  const post = findPostBySlug(slug);
+  const summary = findPostSummaryBySlug(slug);
+  const body = summary ? BLOG_POST_BODIES[summary.slug] : undefined;
   const [copied, setCopied] = useState(false);
 
-  if (!post) return <NotFoundPage />;
+  if (!summary || !body) return <NotFoundPage />;
+  const post = { ...summary, ...body };
 
-  const curIdx = BLOG_POSTS.findIndex((p) => p.slug === post.slug);
-  const prevPost = curIdx > 0 ? BLOG_POSTS[curIdx - 1] : null;
-  const nextPost = curIdx >= 0 && curIdx < BLOG_POSTS.length - 1 ? BLOG_POSTS[curIdx + 1] : null;
-  const wordCount = post.paragraphs.join(' ').trim().split(/\s+/).filter(Boolean).length;
-  const readMins = Math.max(1, Math.round(wordCount / 200));
+  const curIdx = BLOG_POSTS_INDEX.findIndex((p) => p.slug === post.slug);
+  const prevPost = curIdx > 0 ? BLOG_POSTS_INDEX[curIdx - 1] : null;
+  const nextPost = curIdx >= 0 && curIdx < BLOG_POSTS_INDEX.length - 1 ? BLOG_POSTS_INDEX[curIdx + 1] : null;
+  const readMins = post.readMins;
 
-  const related = BLOG_POSTS.filter(
+  const related = BLOG_POSTS_INDEX.filter(
     (p) => p.slug !== post.slug && p.categories.some((c) => post.categories.includes(c))
   ).slice(0, 3);
 

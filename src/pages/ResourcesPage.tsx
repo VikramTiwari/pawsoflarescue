@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Check, PlayCircle, Search, Share2, X } from 'lucide-react';
 import {
-  BLOG_POSTS,
+  BLOG_POSTS_INDEX,
   CATEGORY_SLUG_TO_LABEL,
   RESOURCE_CATEGORIES,
   getPostsByCategorySlug,
-} from '../data/posts';
+} from '../data/postsIndex';
 
 const PAGE_SIZE = 12;
 
@@ -114,7 +114,7 @@ export function ResourcesPage() {
 
         {(query || activeSlug !== 'all') && (
           <p className="text-[13px] text-[#555555] mb-4">
-            Showing {posts.length} of {BLOG_POSTS.length} resources
+            Showing {posts.length} of {BLOG_POSTS_INDEX.length} resources
             {query ? ` matching “${query}”` : ` in ${activeHeading}`}
           </p>
         )}
@@ -161,7 +161,7 @@ export function ResourcesPage() {
                   
             decoding="async"
           />
-                  {post.videoUrl && (
+                  {post.hasVideo && (
                     <span
                       aria-label="Video tutorial"
                       className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 bg-black/70 text-white text-[12px] font-display px-3 py-1 rounded-full"
