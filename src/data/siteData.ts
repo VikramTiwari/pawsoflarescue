@@ -1,14 +1,4 @@
 export const EXTERNAL_LINKS = {
-  stayForm: 'https://forms.gle/WVCZhDLy5RdUTdvc6',
-  adoptionForm:
-    'https://docs.google.com/forms/d/e/1FAIpQLSdwn4Ca6SfP8p8vWSw9JxvVtjVL2Z2kGsxV_fDq5_wGmNkJtw/viewform',
-  fosterInquiry: 'https://pawsoflarescuenpc.my.site.com/fostersignup/',
-  volunteerForm:
-    'https://docs.google.com/forms/d/e/1FAIpQLScZ3sCgb2iICI4kJS-bCuNuellRscvINI7hWQYRNaLngAVNEw/viewform?usp=share_link',
-  volunteerSalesforce:
-    'https://pawsoflarescue.my.salesforce-sites.com/forms/apex/b3f__formcomplete?id=a1L8X00000H3DSyUAN',
-  rehomingForm:
-    'https://docs.google.com/forms/d/1O9VF4nUDQ-TgTZvKOxedyWOE_GF8JHY0FIWYUpvDXDU/viewform?edit_requested=true',
   ralphsRewards: 'https://www.ralphs.com/topic/community-contribution-2',
   amazonWishlist:
     'https://www.amazon.com/registry/wishlist/UA69ECEANCR6/ref=cm_sw_r_cp_ep_ws_ar7-AbMTRATMZ',
@@ -81,7 +71,7 @@ export const NAV_ITEMS: NavItem[] = [
     children: [
       { label: 'Adoption Process', to: '/adopt' },
       { label: 'APPLY TO FOSTER', to: '/foster-application' },
-      { label: 'SIGN UP TO VOLUNTEER', to: EXTERNAL_LINKS.volunteerForm, external: true },
+      { label: 'SIGN UP TO VOLUNTEER', to: '/volunteer-signup' },
     ],
   },
 ];

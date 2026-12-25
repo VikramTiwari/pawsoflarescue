@@ -1,4 +1,4 @@
-import { EXTERNAL_LINKS } from '../data/siteData';
+import { Link } from 'react-router-dom';
 import { StayWordmark } from '../components/Icons';
 
 export function StayPage() {
@@ -17,14 +17,12 @@ export function StayPage() {
               </strong>{' '}
               to help keep dog with families who love them
             </p>
-            <a
-              href={EXTERNAL_LINKS.stayForm}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/stay-request"
               className="btn-plum inline-flex items-center justify-center text-[15px] px-12 py-3.5"
             >
               Request Support
-            </a>
+            </Link>
           </div>
 
           {/* Right Panel */}

@@ -36,14 +36,12 @@ export function VolunteerPage() {
             <p className="text-[15px] leading-[1.6] text-[#666666] mb-8">
               Whatever your interests or skill set, we have a volunteer opportunity for you!
             </p>
-            <a
-              href={EXTERNAL_LINKS.volunteerSalesforce}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/volunteer-signup"
               className="btn-plum-rect inline-flex items-center justify-center text-[13px] px-8 py-3"
             >
               SIGN UP TODAY!
-            </a>
+            </Link>
           </div>
 
           <div className="order-1 md:order-2">
@@ -112,14 +110,12 @@ export function VolunteerPage() {
                 <h2 className="font-display font-bold text-[28px] sm:text-[32px] text-[#1a1a1a] mb-6 max-w-[480px] leading-snug">
                   Sign up to join our Volunteer Rescue Rockstars!
                 </h2>
-                <a
-                  href={EXTERNAL_LINKS.volunteerForm}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to="/volunteer-signup"
                   className="btn-plum-rect inline-flex items-center justify-center text-[13px] px-9 py-3"
                 >
                   SIGN UP TODAY!
-                </a>
+                </Link>
               </>
             ) : (
               <>

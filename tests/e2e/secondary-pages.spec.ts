@@ -8,7 +8,7 @@ test.describe('Secondary Pages', () => {
     await expect(page.getByRole('img', { name: /S\.T\.A\.Y\./i })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Request Support' })).toHaveAttribute(
       'href',
-      'https://forms.gle/WVCZhDLy5RdUTdvc6'
+      '/stay-request'
     );
   });
 
@@ -21,7 +21,7 @@ test.describe('Secondary Pages', () => {
     await expect(page.getByText('Spay/Neuter Certificate')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Submit Inquiry Here' })).toHaveAttribute(
       'href',
-      /docs\.google\.com\/forms/
+      '/rehoming-application'
     );
   });
 

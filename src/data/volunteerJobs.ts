@@ -1,5 +1,3 @@
-import { EXTERNAL_LINKS } from './siteData';
-
 export interface VolunteerRole {
   slug: string;
   title: string;
@@ -105,7 +103,7 @@ export const VOLUNTEER_ROLES: VolunteerRole[] = [
       'Fundraising experience or extensive experience dealing with donors directly.',
       'Strong leadership, communication, and organizational skills.',
     ],
-    signupUrl: EXTERNAL_LINKS.volunteerForm,
+    signupUrl: '/volunteer-signup',
   },
   {
     slug: 'rescue-operations-coordinator',
@@ -135,7 +133,7 @@ export const VOLUNTEER_ROLES: VolunteerRole[] = [
       'Proficiency in Google Suite - Drive, Docs, Sheets & Forms.',
       'Expert in email and calendar functioning.',
     ],
-    signupUrl: EXTERNAL_LINKS.volunteerForm,
+    signupUrl: '/volunteer-signup',
   },
   {
     slug: 'blog-manager-(remote)',
@@ -164,7 +162,7 @@ export const VOLUNTEER_ROLES: VolunteerRole[] = [
       'A genuine interest in rescue doggos!',
       'Understanding or willingness to learn about animal welfare.',
     ],
-    signupUrl: EXTERNAL_LINKS.volunteerForm,
+    signupUrl: '/volunteer-signup',
   },
   {
     slug: 'rescue-programs-manager-(remote)',
@@ -205,7 +203,7 @@ export const VOLUNTEER_ROLES: VolunteerRole[] = [
       'Proficiency in Google Suite - Drive, Docs, Sheets & Forms.',
       'Expert in email and calendar functioning.',
     ],
-    signupUrl: EXTERNAL_LINKS.volunteerForm,
+    signupUrl: '/volunteer-signup',
   },
   {
     slug: 'paws-on-the-ground-rescue-committee',
@@ -237,7 +235,7 @@ export const VOLUNTEER_ROLES: VolunteerRole[] = [
       'Consent to a background check for this volunteer position.',
       'Proficiency in emails and calendar functioning.',
     ],
-    signupUrl: EXTERNAL_LINKS.volunteerForm,
+    signupUrl: '/volunteer-signup',
   },
   {
     slug: 'rescue-care-coordinator',
@@ -269,7 +267,7 @@ export const VOLUNTEER_ROLES: VolunteerRole[] = [
       'Expert with Salesforce or CRMs alike.',
       'Experience in staff recruitment or project management is a plus.',
     ],
-    signupUrl: EXTERNAL_LINKS.volunteerForm,
+    signupUrl: '/volunteer-signup',
   },
   {
     slug: 'foster',
@@ -308,7 +306,7 @@ export const VOLUNTEER_ROLES: VolunteerRole[] = [
       'Be willing to coordinate meet and greets with potential adopters.',
     ],
     signupUrl: '/foster-application',
-    extraUrl: { label: 'Foster Inquiry Form', url: EXTERNAL_LINKS.fosterInquiry },
+    extraUrl: { label: 'Quick Foster Inquiry Form', url: '/foster-inquiry' },
   },
   {
     slug: 'stewardship-coordinator-(remote)-',
@@ -340,7 +338,7 @@ export const VOLUNTEER_ROLES: VolunteerRole[] = [
       'Familiarity with CRM/online database management (training provided).',
       'Ability to maintain confidentiality of sensitive information.',
     ],
-    signupUrl: EXTERNAL_LINKS.volunteerForm,
+    signupUrl: '/volunteer-signup',
   },
 ];
 

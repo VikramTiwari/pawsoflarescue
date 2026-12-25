@@ -1,4 +1,4 @@
-import { EXTERNAL_LINKS } from '../data/siteData';
+import { Link } from 'react-router-dom';
 
 const CHECKLIST = [
   'Vaccine Records',
@@ -79,14 +79,12 @@ export function RehomingPage() {
           </div>
 
           <div className="text-center">
-            <a
-              href={EXTERNAL_LINKS.rehomingForm}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/rehoming-application"
               className="btn-plum-rect inline-flex items-center justify-center normal-case tracking-[0.04em] text-[16px] px-7 py-2.5 rounded-[4px]"
             >
               Submit Inquiry Here
-            </a>
+            </Link>
           </div>
         </div>
       </div>

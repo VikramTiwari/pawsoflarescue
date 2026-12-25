@@ -68,14 +68,12 @@ export function VolunteerJobsPage() {
             need of loving supporters to help save more dogs. Whatever your interests or skill set,
             we have a volunteer opportunity for you!
           </p>
-          <a
-            href={EXTERNAL_LINKS.volunteerSalesforce}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to="/volunteer-signup"
             className="btn-plum inline-flex items-center justify-center text-[15px] px-10 py-3 mb-5"
           >
             Sign Up to be a Volunteer
-          </a>
+          </Link>
           <p className="text-[14px] text-[#666666]">
             Got something else in mind? Drop us a line at:{' '}
             <a

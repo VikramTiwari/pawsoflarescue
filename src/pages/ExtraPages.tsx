@@ -316,14 +316,12 @@ export function FosterSignUpPage() {
           >
             Open Foster Application
           </Link>
-          <a
-            href={EXTERNAL_LINKS.fosterInquiry}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to="/foster-inquiry"
             className="inline-flex items-center justify-center border-[1.5px] border-[#5a2d54] text-[#5a2d54] rounded-full font-display font-semibold text-[15px] px-8 py-3"
           >
             Foster Inquiry Form
-          </a>
+          </Link>
         </div>
       </div>
     </div>

@@ -74,15 +74,15 @@ test.describe('Rescue CRM & Live Website Sync', () => {
   }) => {
     test.skip(isMobile, 'Desktop end-to-end sync verification');
 
-    // 1. Adoption application -> CRM Applications
-    await page.goto('/adopt');
+    // 1. Volunteer Sign Up -> CRM Applications (fast 1-step native form)
+    await page.goto('/volunteer-signup');
     await page.getByLabel('First Name *').fill('ElenaSync');
     await page.getByLabel('Last Name *').fill('Tester');
     await page.getByLabel('Email *').fill('elenasync@example.com');
-    await page.getByLabel('Phone *').fill('310-555-0911');
-    await page.getByLabel(/I am at least 21 years old/i).check();
-    await page.getByLabel(/time and money/i).check();
-    await page.getByRole('button', { name: 'Submit Application' }).click();
+    await page.getByLabel('Phone').fill('310-555-0911');
+    await page.getByLabel(/City/i).fill('Los Angeles — Venice');
+    await page.getByLabel('Transporter').check();
+    await page.getByRole('button', { name: 'Submit Volunteer Sign Up' }).click();
     await expect(page).toHaveURL(/\/thankyou$/);
 
     // 2. Donate widget -> CRM Donations

@@ -13,7 +13,7 @@ test.describe('Home Page', () => {
     ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Find Support' })).toHaveAttribute(
       'href',
-      'https://forms.gle/WVCZhDLy5RdUTdvc6'
+      '/stay-request'
     );
 
     // Band 2: S.T.A.Y. Program
@@ -36,7 +36,7 @@ test.describe('Home Page', () => {
     await expect(page.getByText(/We can only consider Los Angeles area adoptions\./i)).toBeVisible();
     await expect(
       page.getByRole('link', { name: 'adoption application', exact: true })
-    ).toHaveAttribute('href', /docs\.google\.com\/forms/);
+    ).toHaveAttribute('href', '/adopt');
     await expect(page.getByRole('link', { name: 'Our Adoptable Dogs' })).toHaveAttribute(
       'href',
       '/adoptabledogs'

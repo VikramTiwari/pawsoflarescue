@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { CheckCircle2, Plus, Trash2, X } from 'lucide-react';
 import { useCrm } from './store';
-import { FosterApplicationDetailsView } from './FosterApplicationDetailsView';
+import { ApplicationDetailsView } from './ApplicationDetailsView';
 import type { ApplicationStatus, ApplicationType } from './types';
 
 const TYPES: ApplicationType[] = ['Adoption', 'Foster', 'Volunteer', 'S.T.A.Y.', 'P.A.S.S.'];
@@ -86,8 +86,8 @@ export function CrmApplicationsPage() {
             Applications &amp; Intakes
           </h1>
           <p className="text-[14px] text-[#666666]">
-            Automatically collects submissions from /adopt, /foster-application, and
-            /virtuallyvolunteer, plus manual S.T.A.Y. and P.A.S.S. intakes.
+            Automatically collects submissions from /adopt, /foster-application,
+            /volunteer-signup, /stay-request, and /rehoming-application.
           </p>
         </div>
         <button
@@ -180,8 +180,9 @@ export function CrmApplicationsPage() {
 
             <p className="text-[14px] text-[#444] leading-relaxed">{app.summary}</p>
 
-            {app.type === 'Foster' && app.details && (
-              <FosterApplicationDetailsView
+            {app.details && (
+              <ApplicationDetailsView
+                type={app.type}
                 details={app.details}
                 applicantName={app.applicantName}
               />

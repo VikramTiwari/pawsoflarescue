@@ -43,7 +43,7 @@ test.describe('Foster & Volunteer Pages', () => {
     ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign Up Now!' }).first()).toHaveAttribute(
       'href',
-      /docs\.google\.com\/forms/
+      '/volunteer-signup'
     );
 
     // Check Foster role detail directly

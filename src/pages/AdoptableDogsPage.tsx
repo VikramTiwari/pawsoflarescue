@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { EXTERNAL_LINKS } from '../data/siteData';
 import { useCrm } from '../crm/store';
 import { DogCarousel } from '../components/DogCarousel';
 
@@ -101,14 +100,12 @@ export function AdoptableDogsPage() {
                 >
                   Learn More
                 </Link>
-                <a
-                  href={EXTERNAL_LINKS.adoptionForm}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to={`/adopt?dog=${encodeURIComponent(dog.name)}`}
                   className="btn-plum inline-flex items-center justify-center text-[15px] px-10 py-2.5 min-w-[146px]"
                 >
                   Apply here
-                </a>
+                </Link>
               </div>
             </article>
           ))}

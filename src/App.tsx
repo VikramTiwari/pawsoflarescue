@@ -70,6 +70,18 @@ const FosterPage = lazy(() => import('./pages/FosterPage').then((m) => ({ defaul
 const FosterApplicationPage = lazy(() =>
   import('./pages/FosterApplicationPage').then((m) => ({ default: m.FosterApplicationPage }))
 );
+const StayRequestPage = lazy(() =>
+  import('./pages/NativeFormPages').then((m) => ({ default: m.StayRequestPage }))
+);
+const RehomingApplicationPage = lazy(() =>
+  import('./pages/NativeFormPages').then((m) => ({ default: m.RehomingApplicationPage }))
+);
+const VolunteerSignUpPage = lazy(() =>
+  import('./pages/NativeFormPages').then((m) => ({ default: m.VolunteerSignUpPage }))
+);
+const FosterInquiryPage = lazy(() =>
+  import('./pages/NativeFormPages').then((m) => ({ default: m.FosterInquiryPage }))
+);
 const FosterStoriesPage = lazy(() =>
   import('./pages/FosterStoriesPage').then((m) => ({ default: m.FosterStoriesPage }))
 );
@@ -146,18 +158,22 @@ const NotFoundPage = lazy(() =>
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'Paws of L.A. Rescue | Los Angeles',
   '/stay': 'STAY Program | Paws of L.A. Rescue',
+  '/stay-request': 'STAY Support Request | Paws of L.A. Rescue',
   '/adoptabledogs': 'Adoptable Dogs (All) | Paws of L.A. Rescue',
   '/learn-about-adoption': 'ADOPTION PROCESS | Paws of L.A. Rescue',
-  '/adopt': 'Adoption Process | Paws of L.A. Rescue',
+  '/adopt': 'Adoption Application | Paws of L.A. Rescue',
   '/foster': 'FOSTER | Paws of L.A. Rescue',
   '/foster-application': 'Foster Application & Agreement | Paws of L.A. Rescue',
+  '/foster-inquiry': 'Foster Inquiry | Paws of L.A. Rescue',
   '/foster-success-stories': 'Foster Stories | Paws of L.A. Rescue',
   '/volunteer': 'Volunteer | Paws of L.A. Rescue',
+  '/volunteer-signup': 'Volunteer Sign Up | Paws of L.A. Rescue',
   '/volunteerjobs': 'Open Volunteer Jobs!',
   '/virtuallyvolunteer': 'Virtually Volunteer | Paws of L.A. Rescue',
   '/volunteercalendar': 'Volunteer Calendar | Paws of L.A. Rescue',
   '/resources': 'RESOURCES | Paws of L.A. Rescue',
   '/rehomingyourdog': 'RE-HOMING YOUR DOG | Paws of L.A. Rescue',
+  '/rehoming-application': 'P.A.S.S. Re-Homing Inquiry | Paws of L.A. Rescue',
   '/faq-askgizmo': 'FAQ/ASK GIZMO | Paws of L.A. Rescue',
   '/apply': 'APPLY | Paws of L.A. Rescue',
   '/donate': 'Donate | Paws of L.A. Rescue',
@@ -275,18 +291,23 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/stay" element={<StayPage />} />
+                <Route path="/stay-request" element={<StayRequestPage />} />
+                <Route path="/stay-form" element={<Navigate to="/stay-request" replace />} />
                 <Route path="/adoptabledogs" element={<AdoptableDogsPage />} />
                 <Route path="/adoptabledogs/:slug" element={<DogDetailPage />} />
                 <Route path="/learn-about-adoption" element={<LearnAboutAdoptionPage />} />
                 <Route path="/adopt" element={<AdoptApplicationPage />} />
                 <Route path="/foster" element={<FosterPage />} />
                 <Route path="/foster-application" element={<FosterApplicationPage />} />
+                <Route path="/foster-inquiry" element={<FosterInquiryPage />} />
                 <Route
                   path="/fosterapplication"
                   element={<Navigate to="/foster-application" replace />}
                 />
                 <Route path="/foster-success-stories" element={<FosterStoriesPage />} />
                 <Route path="/volunteer" element={<VolunteerPage />} />
+                <Route path="/volunteer-signup" element={<VolunteerSignUpPage />} />
+                <Route path="/volunteersignup" element={<Navigate to="/volunteer-signup" replace />} />
                 <Route path="/volunteerjobs" element={<VolunteerJobsPage />} />
                 <Route path="/volunteerjobs/:slug" element={<VolunteerJobDetailPage />} />
                 <Route path="/virtuallyvolunteer" element={<VirtuallyVolunteerPage />} />
@@ -295,6 +316,8 @@ export default function App() {
                 <Route path="/resources/categories/:category" element={<ResourcesPage />} />
                 <Route path="/post/:slug" element={<PostDetailPage />} />
                 <Route path="/rehomingyourdog" element={<RehomingPage />} />
+                <Route path="/rehoming-application" element={<RehomingApplicationPage />} />
+                <Route path="/pass-application" element={<Navigate to="/rehoming-application" replace />} />
                 <Route path="/faq-askgizmo" element={<FaqAskGizmoPage />} />
                 <Route path="/apply" element={<ApplyPage />} />
                 <Route path="/donate" element={<DonatePage />} />

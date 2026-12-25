@@ -25,14 +25,12 @@ export function HomePage() {
               If you&apos;re struggling to care for your dog, we&apos;re here to listen and help you
               find support so you can keep your dog happy, healthy and at home.
             </p>
-            <a
-              href={EXTERNAL_LINKS.stayForm}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/stay-request"
               className="btn-plum inline-flex items-center justify-center text-[15px] px-20 py-3.5 min-w-[260px]"
             >
               Find Support
-            </a>
+            </Link>
           </div>
 
           {/* Right Puppy Cutout */}
@@ -119,14 +117,12 @@ export function HomePage() {
             </h2>
             <p className="text-[16px] leading-[1.5] text-[#555555] mb-3">
               We welcome you to check our adoptable dogs and submit your{' '}
-              <a
-                href={EXTERNAL_LINKS.adoptionForm}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#116dff] underline hover:text-[#0d54c7]"
+              <Link
+                to="/adopt"
+                className="text-[#0d54c7] underline hover:text-[#093e96]"
               >
                 adoption application
-              </a>
+              </Link>
             </p>
             <p className="text-[16px] leading-[1.5] text-[#555555] mb-7">
               We can only consider <strong className="font-bold text-[#222]">Los Angeles</strong>{' '}

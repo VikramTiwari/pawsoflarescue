@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { EXTERNAL_LINKS } from '../data/siteData';
 import { FosterStepArrowIcon, FosterStepHeartIcon } from '../components/Icons';
 
 const FAQ_COLUMNS = [
@@ -101,14 +100,12 @@ export function FosterPage() {
               their homes to fostering.
             </p>
             <div className="flex flex-col items-start gap-3">
-              <a
-                href={EXTERNAL_LINKS.fosterInquiry}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/foster-inquiry"
                 className="btn-plum-rect inline-flex items-center justify-center text-[13px] px-8 py-3 min-w-[220px]"
               >
                 FOSTER INQUIRY
-              </a>
+              </Link>
               <Link
                 to="/foster-application"
                 className="btn-plum-rect inline-flex items-center justify-center text-[13px] px-8 py-3 min-w-[220px]"

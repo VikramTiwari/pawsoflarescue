@@ -61,8 +61,7 @@ export const ADOPTABLE_DOGS: AdoptableDog[] = [
       '/images/mick-9.webp',
     ],
     totalOriginalPhotos: 9,
-    applyUrl:
-      'https://docs.google.com/forms/d/e/1FAIpQLSdwn4Ca6SfP8p8vWSw9JxvVtjVL2Z2kGsxV_fDq5_wGmNkJtw/viewform',
+    applyUrl: '/adopt',
   },
   {
     slug: 'lily-&-scarlett',
@@ -97,8 +96,7 @@ export const ADOPTABLE_DOGS: AdoptableDog[] = [
       '/images/lily-5.webp',
     ],
     totalOriginalPhotos: 5,
-    applyUrl:
-      'https://docs.google.com/forms/d/e/1FAIpQLSdwn4Ca6SfP8p8vWSw9JxvVtjVL2Z2kGsxV_fDq5_wGmNkJtw/viewform',
+    applyUrl: '/adopt',
   },
 ];
 

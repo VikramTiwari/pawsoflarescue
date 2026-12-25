@@ -88,14 +88,12 @@ export function ApplyPage() {
               >
                 VIEW ROLES
               </Link>
-              <a
-                href={EXTERNAL_LINKS.volunteerForm}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/volunteer-signup"
                 className="btn-plum-rect text-[13px] px-8 py-2.5 rounded-[4px] min-w-[165px]"
               >
                 SIGN UP!
-              </a>
+              </Link>
             </div>
           </div>
         </div>

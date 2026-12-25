@@ -87,19 +87,11 @@ export function DogDetailPage() {
 
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
-                to="/adopt"
+                to={`/adopt?dog=${encodeURIComponent(dog.name)}`}
                 className="btn-plum inline-flex items-center justify-center text-[15px] px-10 py-3"
               >
                 Adoption Application
               </Link>
-              <a
-                href="https://docs.google.com/forms/d/e/1FAIpQLSdwn4Ca6SfP8p8vWSw9JxvVtjVL2Z2kGsxV_fDq5_wGmNkJtw/viewform"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center border-[1.5px] border-[#5a2d54] text-[#5a2d54] hover:bg-[#f8f4ee] rounded-full font-display font-semibold text-[15px] px-8 py-3 transition-colors"
-              >
-                Apply via Google Form
-              </a>
             </div>
           </div>
         </div>

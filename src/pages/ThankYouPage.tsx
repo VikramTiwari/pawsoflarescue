@@ -1,42 +1,60 @@
 import { Link, useLocation } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 
+type ThankYouVariant =
+  | 'adoption'
+  | 'foster'
+  | 'volunteer'
+  | 'stay'
+  | 'pass'
+  | 'inquiry'
+  | 'donation';
+
 export function ThankYouPage({ variant = 'adoption' }: { variant?: 'adoption' | 'donation' }) {
   const location = useLocation();
-  const state = location.state as { name?: string; dog?: string; variant?: 'adoption' | 'foster' } | null;
-  const isFoster = state?.variant === 'foster';
+  const state = location.state as { name?: string; dog?: string; variant?: ThankYouVariant } | null;
+  const active: ThankYouVariant = variant === 'donation' ? 'donation' : state?.variant ?? 'adoption';
+  const namePrefix = state?.name ? `Thank you, ${state.name}! ` : '';
+
+  const copy: Record<ThankYouVariant, { title: string; body: string }> = {
+    donation: {
+      title: 'Thank You for Your Gift!',
+      body: 'Your generosity directly funds medical care, organic food, supplies, and loving foster placements for dogs in Los Angeles. You will receive a letter for your tax-deductible 501(c)3 contribution.',
+    },
+    foster: {
+      title: 'Foster Application Submitted!',
+      body: `${namePrefix}Thank you for having the compassion to foster! Someone from the Paws of L.A. Rescue team will review your application and be in touch shortly.`,
+    },
+    volunteer: {
+      title: 'Volunteer Sign Up Received!',
+      body: `${namePrefix}Welcome to our volunteer village! Our coordinator will reach out soon with upcoming opportunities matching your interests.`,
+    },
+    stay: {
+      title: 'STAY Support Request Received!',
+      body: `${namePrefix}We've received your S.T.A.Y. support request${state?.dog ? ` for ${state.dog}` : ''}. A Rescue Coordinator will review it and reach out with resources and next steps.`,
+    },
+    pass: {
+      title: 'P.A.S.S. Inquiry Submitted!',
+      body: `${namePrefix}We've received your re-homing inquiry${state?.dog ? ` for ${state.dog}` : ''}. Remember to share all 6 required records with info@pawsoflarescue.org if you didn't include a Drive link.`,
+    },
+    inquiry: {
+      title: 'Foster Inquiry Sent!',
+      body: `${namePrefix}Thanks for reaching out about fostering! Our team will answer your questions shortly.`,
+    },
+    adoption: {
+      title: 'Thank You for Applying!',
+      body: `${namePrefix}We've received your adoption application${
+        state?.dog && state.dog !== 'No preference yet' ? ` for ${state.dog}` : ''
+      }. We try our best to respond within 3–5 days, as we are a 100% volunteer-run nonprofit.`,
+    },
+  };
 
   return (
     <div className="w-full bg-[#f8f4ee] py-20 px-6">
       <div className="max-w-[580px] mx-auto bg-white rounded-[16px] p-10 shadow-sm text-center space-y-4">
         <CheckCircle2 className="w-14 h-14 text-[#5a2d54] mx-auto" />
-        <h1 className="font-display font-bold text-[34px] text-[#5a2d54]">
-          {variant === 'donation'
-            ? 'Thank You for Your Gift!'
-            : isFoster
-            ? 'Foster Application Submitted!'
-            : 'Thank You for Applying!'}
-        </h1>
-        {variant === 'donation' ? (
-          <p className="text-[16px] text-[#555555] leading-relaxed">
-            Your generosity directly funds medical care, organic food, supplies, and loving foster
-            placements for dogs in Los Angeles. You will receive a letter for your tax-deductible
-            501(c)3 contribution.
-          </p>
-        ) : isFoster ? (
-          <p className="text-[16px] text-[#555555] leading-relaxed">
-            {state?.name ? `Thank you, ${state.name}! ` : ''}
-            Thank you for having the compassion to foster! Someone from the Paws of L.A. Rescue
-            team will review your application and be in touch shortly.
-          </p>
-        ) : (
-          <p className="text-[16px] text-[#555555] leading-relaxed">
-            {state?.name ? `Thank you, ${state.name}! ` : ''}
-            We&apos;ve received your adoption inquiry
-            {state?.dog && state.dog !== 'No preference yet' ? ` for ${state.dog}` : ''}. Our
-            Adoption Coordinators will review it and reach out to schedule a consultation call.
-          </p>
-        )}
+        <h1 className="font-display font-bold text-[34px] text-[#5a2d54]">{copy[active].title}</h1>
+        <p className="text-[16px] text-[#555555] leading-relaxed">{copy[active].body}</p>
         <div className="flex flex-wrap justify-center gap-3 pt-4">
           <Link to="/" className="btn-plum text-[15px] px-9 py-2.5">
             Back to Home
