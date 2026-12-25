@@ -48,7 +48,10 @@ export function FosterStoriesPage() {
                 src={story.image}
                 alt={story.title}
                 className="w-full h-[260px] object-cover"
-              />
+              
+            loading="lazy"
+            decoding="async"
+          />
               <div className="p-6 flex flex-col flex-1">
                 <h2 className="font-display font-bold text-[20px] text-[#1a1a1a] mb-3 leading-snug">
                   {story.title}
@@ -74,6 +77,9 @@ export function FosterStoriesPage() {
             src="/images/story-carlos-banner.webp"
             alt="Happy rescue dog in loving foster home"
             className="w-full h-[300px] object-cover rounded-[12px]"
+          
+            loading="lazy"
+            decoding="async"
           />
           <div>
             <h2 className="font-display font-bold text-[34px] text-[#5a2d54] mb-4">

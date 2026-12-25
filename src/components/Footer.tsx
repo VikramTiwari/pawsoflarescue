@@ -49,6 +49,10 @@ export function Footer() {
                   <img
                     src="/images/social-facebook.webp"
                     alt="Facebook"
+                    width={28}
+                    height={28}
+                    loading="lazy"
+                    decoding="async"
                     className="w-[28px] h-[28px] rounded-full object-cover"
                   />
                 </a>
@@ -62,6 +66,10 @@ export function Footer() {
                   <img
                     src="/images/social-instagram.webp"
                     alt="Instagram"
+                    width={28}
+                    height={28}
+                    loading="lazy"
+                    decoding="async"
                     className="w-[28px] h-[28px] rounded-full object-cover"
                   />
                 </a>
@@ -75,6 +83,10 @@ export function Footer() {
                   <img
                     src="/images/social-amazon.webp"
                     alt="Amazon"
+                    width={28}
+                    height={28}
+                    loading="lazy"
+                    decoding="async"
                     className="w-[28px] h-[28px] rounded-full object-cover"
                   />
                 </a>
@@ -114,11 +126,19 @@ export function Footer() {
             <img
               src="/images/badge-guidestar.webp"
               alt="GuideStar Silver Seal of Transparency"
+              width={82}
+              height={82}
+              loading="lazy"
+              decoding="async"
               className="w-[82px] h-[82px] object-contain"
             />
             <img
               src="/images/badge-adoptapet.webp"
               alt="Adopt-a-Pet.com Approved Shelter 2022"
+              width={86}
+              height={82}
+              loading="lazy"
+              decoding="async"
               className="w-[86px] h-[82px] object-contain"
             />
           </div>

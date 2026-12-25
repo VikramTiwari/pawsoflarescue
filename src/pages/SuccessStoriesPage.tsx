@@ -76,7 +76,7 @@ export function SuccessStoriesPage() {
               key={s.slug}
               className="border border-[#e5e5e5] rounded-[8px] overflow-hidden flex flex-col bg-white shadow-sm"
             >
-              <img src={s.image} alt={s.title} className="w-full h-[230px] object-cover" />
+              <img src={s.image} alt={s.title} className="w-full h-[230px] object-cover"  loading="lazy" decoding="async" />
               <div className="p-6 flex flex-col flex-1">
                 <h3 className="font-display font-bold text-[19px] text-[#1a1a1a] mb-2">
                   {s.title}
@@ -103,7 +103,7 @@ export function SuccessStoriesPage() {
               key={s.slug}
               className="border border-[#e5e5e5] rounded-[8px] overflow-hidden flex flex-col bg-white shadow-sm"
             >
-              <img src={s.image} alt={s.title} className="w-full h-[230px] object-cover" />
+              <img src={s.image} alt={s.title} className="w-full h-[230px] object-cover"  loading="lazy" decoding="async" />
               <div className="p-6 flex flex-col flex-1">
                 <h3 className="font-display font-bold text-[19px] text-[#1a1a1a] mb-2">
                   {s.title}

@@ -12,6 +12,9 @@ export function ApplyPage() {
             src="/images/apply-adopt.webp"
             alt="Happy adoptive couple on the beach with their rescue dog"
             className="w-full h-[320px] sm:h-full sm:min-h-[420px] object-cover"
+          
+            loading="lazy"
+            decoding="async"
           />
           <div className="flex flex-col items-center justify-center text-center px-8 py-12">
             <h1 className="font-display font-semibold text-[30px] tracking-[0.06em] uppercase text-[#5a2d54] leading-[1.2] mb-4">
@@ -38,6 +41,9 @@ export function ApplyPage() {
             src="/images/apply-foster.webp"
             alt="Small black and tan rescue pup wrapped in a blue blanket"
             className="w-full h-[320px] sm:h-full sm:min-h-[420px] object-cover"
+          
+            loading="lazy"
+            decoding="async"
           />
           <div className="flex flex-col items-center justify-center text-center px-8 py-12">
             <h2 className="font-display font-semibold text-[30px] tracking-[0.06em] uppercase text-[#5a2d54] leading-[1.2] mb-4">
@@ -68,6 +74,9 @@ export function ApplyPage() {
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover opacity-12"
+          
+            loading="lazy"
+            decoding="async"
           />
           <div className="relative z-10 max-w-[360px]">
             <h2 className="font-display font-semibold text-[32px] tracking-[0.06em] uppercase text-[#5a2d54] leading-[1.2] mb-4">
@@ -103,6 +112,9 @@ export function ApplyPage() {
             src="/images/volunteer-6.webp"
             alt="Smiling rescue volunteers holding adorable dogs"
             className="absolute inset-0 w-full h-full object-cover"
+          
+            loading="lazy"
+            decoding="async"
           />
           <div className="absolute inset-0 bg-[#4e3d4c]/55" aria-hidden="true" />
           <p className="relative z-10 text-white text-[18px] leading-[1.6] max-w-[360px]">

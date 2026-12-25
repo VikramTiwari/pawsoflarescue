@@ -158,7 +158,9 @@ export function ResourcesPage() {
                         ? 'object-contain p-3'
                         : 'object-cover object-top'
                     }`}
-                  />
+                  
+            decoding="async"
+          />
                   {post.videoUrl && (
                     <span
                       aria-label="Video tutorial"

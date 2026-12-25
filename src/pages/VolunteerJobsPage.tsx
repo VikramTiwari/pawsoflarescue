@@ -11,7 +11,10 @@ export function VolunteerJobsPage() {
           src="/images/vjobs-banner.webp"
           alt="Volunteer hugging a smiling golden rescue dog"
           className="w-full h-full object-cover object-center"
-        />
+        
+            loading="lazy"
+            decoding="async"
+          />
       </div>
 
       {/* Header + Listings */}

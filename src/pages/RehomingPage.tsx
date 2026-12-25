@@ -61,7 +61,10 @@ export function RehomingPage() {
               src="/images/adopt-step-1.webp"
               alt="Checklist icon"
               className="w-[150px] h-[150px] object-contain shrink-0 rounded-full"
-            />
+            
+            loading="lazy"
+            decoding="async"
+          />
             <div>
               <h2 className="font-display font-bold text-[19px] text-[#1a1a1a] mb-3">
                 Be prepared to submit the following items:

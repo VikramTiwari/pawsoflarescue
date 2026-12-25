@@ -37,6 +37,9 @@ export function BirthdayFundraiserPage() {
             src="/images/donate-rooney.webp"
             alt="Rooney celebrating rescue birthdays"
             className="w-full max-w-[320px] h-auto object-contain"
+          
+            loading="lazy"
+            decoding="async"
           />
         </div>
 

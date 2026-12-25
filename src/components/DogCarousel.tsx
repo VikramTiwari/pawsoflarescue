@@ -38,6 +38,8 @@ export function DogCarousel({ name, images, className = '' }: DogCarouselProps) 
           <img
             src={images[index]}
             alt={`${name} photo ${index + 1}`}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
           />
           <span className="sr-only">press to zoom</span>
@@ -118,6 +120,7 @@ export function DogCarousel({ name, images, className = '' }: DogCarouselProps) 
               <img
                 src={images[index]}
                 alt={`${name} enlarged photo ${index + 1}`}
+                decoding="async"
                 className="max-h-[75vh] max-w-full rounded-md object-contain shadow-2xl"
               />
               {count > 1 && (

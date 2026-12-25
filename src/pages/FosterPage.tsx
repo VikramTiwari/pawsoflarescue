@@ -120,7 +120,10 @@ export function FosterPage() {
               src="/images/foster-hero.webp"
               alt="Paws of L.A. Rescue fosters and dogs beneath the Hollywood Sign"
               className="w-full h-[360px] sm:h-[400px] object-cover rounded-[2px]"
-            />
+            
+            loading="lazy"
+            decoding="async"
+          />
           </div>
         </div>
       </section>
@@ -241,7 +244,10 @@ export function FosterPage() {
                   src={story.image}
                   alt={story.title}
                   className="w-full h-[220px] object-cover"
-                />
+                
+            loading="lazy"
+            decoding="async"
+          />
                 <div className="p-6 flex flex-col flex-1">
                   <h3 className="font-display font-bold text-[18px] text-[#1a1a1a] mb-2 leading-snug">
                     {story.title}

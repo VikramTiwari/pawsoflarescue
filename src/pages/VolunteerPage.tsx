@@ -49,7 +49,10 @@ export function VolunteerPage() {
               src="/images/volunteer-1.webp"
               alt="Smiling volunteer holding a small white rescue dog"
               className="w-full h-[380px] sm:h-[460px] object-cover"
-            />
+            
+            loading="lazy"
+            decoding="async"
+          />
           </div>
         </div>
       </section>
@@ -85,7 +88,10 @@ export function VolunteerPage() {
                   src={img.src}
                   alt={img.alt}
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                />
+                
+            loading="lazy"
+            decoding="async"
+          />
               </div>
             ))}
           </div>

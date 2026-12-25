@@ -78,7 +78,10 @@ export function CrmDogDetailPage() {
           src={dog.thumbnail}
           alt={dog.name}
           className="w-full h-[200px] object-cover rounded-[10px]"
-        />
+        
+            loading="lazy"
+            decoding="async"
+          />
         <div className="space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -242,7 +245,7 @@ export function CrmDogDetailPage() {
                 key={url}
                 className="relative group rounded-[8px] overflow-hidden border border-[#e5dfd7] bg-[#f8f4ee]"
               >
-                <img src={url} alt={dog.name} className="w-full h-[110px] object-cover" />
+                <img src={url} alt={dog.name} className="w-full h-[110px] object-cover"  loading="lazy" decoding="async" />
                 <div className="p-1.5 flex items-center justify-between gap-1 text-[11px]">
                   <button
                     type="button"

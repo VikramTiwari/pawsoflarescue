@@ -111,7 +111,10 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
                   src="/images/donate-badge-circle.webp"
                   alt="Paws of L.A. Rescue — The best breeds are the ones in need."
                   className="w-full max-w-[440px] h-auto object-contain"
-                />
+                
+            loading="lazy"
+            decoding="async"
+          />
               </div>
             </div>
 
@@ -196,7 +199,10 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
                       src={card.image}
                       alt={card.title}
                       className="w-full h-[120px] object-contain mb-4"
-                    />
+                    
+            loading="lazy"
+            decoding="async"
+          />
                     <h3 className="font-display font-bold text-[17px] text-[#5a2d54] mb-2">
                       {card.title}
                     </h3>
@@ -258,6 +264,9 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
             src="/images/donate-dog-tlc.webp"
             alt="Rescue dog receiving loving veterinary and foster care"
             className="w-full h-[260px] object-cover rounded-[10px]"
+          
+            loading="lazy"
+            decoding="async"
           />
         </div>
 

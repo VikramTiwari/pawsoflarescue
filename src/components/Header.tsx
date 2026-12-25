@@ -63,6 +63,9 @@ export function Header() {
           <img
             src="/images/logo.webp"
             alt="Paws of L.A. Rescue"
+            width={600}
+            height={600}
+            decoding="async"
             className="h-[62px] w-auto object-contain"
           />
         </Link>

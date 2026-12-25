@@ -38,6 +38,9 @@ export function AskGizmoPage() {
             src="/images/gizmo-upright.webp"
             alt="Gizmo, Paws of L.A. Rescue mascot"
             className="w-full max-w-[240px] mx-auto object-contain"
+          
+            loading="lazy"
+            decoding="async"
           />
           <div>
             <h1 className="font-display font-bold text-[34px] text-[#5a2d54] mb-3">
@@ -114,7 +117,10 @@ export function VolunteerThankYouPage() {
         src="/images/volunteer-thanks.webp"
         alt="Happy rescue dog thanking volunteers"
         className="absolute inset-0 w-full h-full object-cover"
-      />
+      
+            loading="lazy"
+            decoding="async"
+          />
       <div className="absolute inset-0 bg-[#5a2d54]/65" aria-hidden="true" />
       <div className="relative z-10 text-center text-white max-w-[580px] space-y-5">
         <h1 className="font-display font-bold text-[38px] sm:text-[46px] uppercase tracking-[0.04em] text-white">
@@ -201,7 +207,10 @@ export function FeaturesPage() {
           src="/images/foster-hero.webp"
           alt="Paws of L.A. Rescue team and dogs below the Hollywood Sign"
           className="w-full max-h-[420px] object-cover rounded-[12px]"
-        />
+        
+            loading="lazy"
+            decoding="async"
+          />
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link to="/adoptabledogs" className="btn-plum text-[15px] px-9 py-2.5">
             Meet Adoptable Dogs

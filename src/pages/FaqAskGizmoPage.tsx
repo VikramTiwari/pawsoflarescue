@@ -74,7 +74,10 @@ export function FaqAskGizmoPage() {
               src="/images/gizmo-upright.webp"
               alt="Gizmo, Paws of L.A. Rescue mascot wearing glasses and a bow tie"
               className="w-full max-w-[330px] h-auto object-contain"
-            />
+            
+            loading="lazy"
+            decoding="async"
+          />
           </div>
           <div className="space-y-4 text-[16px] leading-[1.6] text-[#333333]">
             <p>
@@ -127,7 +130,9 @@ export function FaqAskGizmoPage() {
                     alt={post.title}
                     loading="lazy"
                     className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform"
-                  />
+                  
+            decoding="async"
+          />
                 </div>
                 <div className="p-4 flex-1 flex items-start">
                   <h3 className="font-display font-medium text-[15px] leading-[1.4] text-[#1a1a1a] group-hover:text-[#5a2d54] line-clamp-3">

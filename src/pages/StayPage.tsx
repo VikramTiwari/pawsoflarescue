@@ -32,7 +32,10 @@ export function StayPage() {
               src="/images/hero-dog.webp"
               alt="Rescue dog waiting comfortably with family"
               className="relative w-full max-w-[480px] h-auto object-contain block"
-            />
+            
+            loading="lazy"
+            decoding="async"
+          />
           </div>
         </div>
       </section>

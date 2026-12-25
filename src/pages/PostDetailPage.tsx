@@ -88,6 +88,9 @@ export function PostDetailPage() {
             src={post.cover}
             alt={post.title}
             className="w-full max-h-[460px] object-cover rounded-[8px] mb-8"
+          
+            loading="lazy"
+            decoding="async"
           />
         )}
 
@@ -155,7 +158,10 @@ export function PostDetailPage() {
                   src={item.cover}
                   alt={item.title}
                   className="w-full h-[160px] object-cover group-hover:scale-[1.02] transition-transform"
-                />
+                
+            loading="lazy"
+            decoding="async"
+          />
                 <div className="p-4">
                   <p className="text-[12px] text-[#767676] mb-1">{item.displayDate}</p>
                   <h3 className="font-display font-semibold text-[16px] text-[#1a1a1a] group-hover:text-[#5a2d54] leading-snug">

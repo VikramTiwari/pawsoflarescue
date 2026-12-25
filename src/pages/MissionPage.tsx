@@ -6,7 +6,10 @@ export function MissionPage() {
           src="/images/mission-dog.webp"
           alt="Happy tricolor rescue dog running joyfully on the grass"
           className="absolute inset-0 w-full h-full object-cover object-left"
-        />
+        
+            loading="lazy"
+            decoding="async"
+          />
 
         <div className="relative z-10 bg-white/88 backdrop-blur-[1px] w-full max-w-[460px] p-8 sm:p-12 text-center shadow-sm">
           <h1 className="font-display font-bold text-[42px] sm:text-[50px] tracking-[0.06em] uppercase text-[#1a1a1a] leading-[1.1] mb-7">

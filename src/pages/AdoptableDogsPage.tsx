@@ -66,7 +66,10 @@ export function AdoptableDogsPage() {
                   src={dog.thumbnail}
                   alt={dog.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
+                
+            loading="lazy"
+            decoding="async"
+          />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-2.5 py-2 text-white font-display font-semibold text-[12px] tracking-[0.04em]">
                   {dog.name}
                 </span>

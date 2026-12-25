@@ -16,6 +16,9 @@ export function HomePage() {
             <img
               src="/images/logo.webp"
               alt="Paws of L.A. Rescue logo"
+              width={600}
+              height={600}
+              decoding="async"
               className="h-[78px] w-auto object-contain mb-5"
             />
             <h1 className="font-display font-bold text-[38px] sm:text-[48px] leading-[1.08] tracking-[-0.01em] text-[#1a1a1a] mb-5 max-w-[440px]">
@@ -38,6 +41,10 @@ export function HomePage() {
             <img
               src="/images/hero-dog.webp"
               alt="Happy fluffy rescue puppy sitting calmly"
+              width={960}
+              height={876}
+              fetchPriority="high"
+              decoding="async"
               className="w-full max-w-[470px] h-auto object-contain block select-none"
             />
           </div>
@@ -51,6 +58,10 @@ export function HomePage() {
             <img
               src="/images/home-stay.webp"
               alt="Woman smiling and hugging her rescue dog"
+              width={600}
+              height={591}
+              loading="lazy"
+              decoding="async"
               className="w-full max-w-[410px] aspect-[4/3.1] object-cover rounded-[12px]"
             />
           </div>
@@ -108,6 +119,10 @@ export function HomePage() {
             <img
               src="/images/home-adoptable-mick.webp"
               alt="Mick Jagger smiling happily on green grass"
+              width={903}
+              height={1200}
+              loading="lazy"
+              decoding="async"
               className="w-full aspect-square object-cover rounded-[12px]"
             />
           </div>
@@ -160,6 +175,10 @@ export function HomePage() {
             <img
               src="/images/ralphs-logo.webp"
               alt="Ralphs Community Rewards"
+              width={600}
+              height={429}
+              loading="lazy"
+              decoding="async"
               className="w-[155px] h-auto object-contain mx-auto"
             />
           </a>

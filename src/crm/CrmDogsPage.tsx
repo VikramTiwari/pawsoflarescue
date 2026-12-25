@@ -180,7 +180,10 @@ export function CrmDogsPage() {
                             src={dog.thumbnail}
                             alt={dog.name}
                             className="w-12 h-12 rounded-[6px] object-cover shrink-0"
-                          />
+                          
+            loading="lazy"
+            decoding="async"
+          />
                           <div className="min-w-0">
                             <Link
                               to={`/crm/dogs/${dog.id}`}

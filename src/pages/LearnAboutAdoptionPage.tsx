@@ -84,7 +84,10 @@ export function LearnAboutAdoptionPage() {
               src="/images/why-adopt.webp"
               alt="Rescue chihuahua peeking warmly out of a dark blanket"
               className="w-full aspect-square object-cover rounded-[4px]"
-            />
+            
+            loading="lazy"
+            decoding="async"
+          />
           </div>
         </div>
       </section>
@@ -142,7 +145,10 @@ export function LearnAboutAdoptionPage() {
                   src={step.image}
                   alt={step.title}
                   className="w-[96px] h-[96px] object-contain shrink-0 rounded-full"
-                />
+                
+            loading="lazy"
+            decoding="async"
+          />
                 <div className="pt-1">
                   <h3 className="font-display font-bold text-[19px] text-[#5a2d54] mb-1.5">
                     {step.title}
@@ -162,6 +168,9 @@ export function LearnAboutAdoptionPage() {
             src="/images/not-ready-laptop.webp"
             alt="Volunteer working on laptop outdoors"
             className="w-full h-full object-cover min-h-[260px]"
+          
+            loading="lazy"
+            decoding="async"
           />
         </div>
         <div className="bg-[#ffcd9b] flex flex-col items-center justify-center text-center px-8 py-14">

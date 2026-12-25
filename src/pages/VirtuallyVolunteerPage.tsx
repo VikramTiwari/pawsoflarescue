@@ -64,6 +64,9 @@ export function VirtuallyVolunteerPage() {
             src="/images/vvp-hero.webp"
             alt="Virtual volunteer helping rescue dogs"
             className="w-full max-w-[440px] mx-auto rounded-[12px] object-contain"
+          
+            loading="lazy"
+            decoding="async"
           />
         </div>
       </section>
@@ -84,7 +87,10 @@ export function VirtuallyVolunteerPage() {
                 src={s.img}
                 alt={s.title}
                 className="w-full h-[220px] object-cover rounded-[12px]"
-              />
+              
+            loading="lazy"
+            decoding="async"
+          />
               <h3 className="font-display font-bold text-[19px] text-[#1a1a1a]">{s.title}</h3>
             </div>
           ))}
@@ -99,6 +105,9 @@ export function VirtuallyVolunteerPage() {
             src="/images/vvp-why.webp"
             alt="Happy community advocate smiling"
             className="w-full h-[360px] object-cover rounded-[12px]"
+          
+            loading="lazy"
+            decoding="async"
           />
           <div>
             <h2 className="font-display font-bold text-[32px] text-[#1a1a1a] mb-4">
@@ -143,7 +152,7 @@ export function VirtuallyVolunteerPage() {
             },
           ].map((way) => (
             <div key={way.title} className="bg-[#f8f4ee] rounded-[12px] p-7">
-              <img src={way.img} alt={way.title} className="w-16 h-16 mx-auto object-contain mb-4" />
+              <img src={way.img} alt={way.title} className="w-16 h-16 mx-auto object-contain mb-4"  loading="lazy" decoding="async" />
               <h3 className="font-display font-bold text-[19px] text-[#5a2d54] mb-2">
                 {way.title}
               </h3>
