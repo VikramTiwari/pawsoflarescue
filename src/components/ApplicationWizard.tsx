@@ -425,50 +425,44 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
           </div>
         )}
 
-        {/* Progress Header */}
-        <div className="bg-white rounded-[12px] border border-[#e5dfd7] p-4 shadow-sm space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] font-display font-semibold text-[#5a2d54]">
-            <span>
-              {singleStep
-                ? step.title
-                : `Step ${stepIdx + 1} of ${schema.steps.length}: ${step.title}`}
-            </span>
-            <span className="flex flex-wrap items-center gap-3 text-[12px] font-normal text-[#555555]">
-              {!singleStep && (
+        {/* Progress Header (multi-step wizards only) */}
+        {!singleStep && (
+          <div className="bg-white rounded-[12px] border border-[#e5dfd7] p-4 shadow-sm space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] font-display font-semibold text-[#5a2d54]">
+              <span>
+                Step {stepIdx + 1} of {schema.steps.length}: {step.title}
+              </span>
+              <span className="flex flex-wrap items-center gap-3 text-[12px] font-normal text-[#555555]">
                 <span className="inline-flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />~{estMinsLeft} min left
                 </span>
-              )}
-              {savedAt && <span>Draft saved {savedAt}</span>}
-            </span>
+                {savedAt && <span>Draft saved {savedAt}</span>}
+              </span>
+            </div>
+            <div className="w-full h-2 bg-[#ece6df] rounded-full overflow-hidden">
+              <div className="h-full bg-[#5a2d54] transition-all duration-300" style={{ width: `${pct}%` }} />
+            </div>
+            <nav aria-label={`${schema.title} steps`} className="flex flex-wrap gap-1.5 pt-0.5">
+              {schema.steps.map((s, idx) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => (idx <= stepIdx ? goTo(idx) : handleNext())}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-display font-semibold cursor-pointer ${
+                    idx === stepIdx
+                      ? 'bg-[#5a2d54] text-white'
+                      : idx < stepIdx
+                      ? 'bg-[#bbe8eb] text-[#1a1a1a]'
+                      : 'bg-[#f3efea] text-[#555555] hover:bg-[#e5dfd7]'
+                  }`}
+                >
+                  {idx < stepIdx && <Check className="w-3 h-3" />}
+                  {idx + 1}. {s.short}
+                </button>
+              ))}
+            </nav>
           </div>
-          {!singleStep && (
-            <>
-              <div className="w-full h-2 bg-[#ece6df] rounded-full overflow-hidden">
-                <div className="h-full bg-[#5a2d54] transition-all duration-300" style={{ width: `${pct}%` }} />
-              </div>
-              <nav aria-label={`${schema.title} steps`} className="flex flex-wrap gap-1.5 pt-0.5">
-                {schema.steps.map((s, idx) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => (idx <= stepIdx ? goTo(idx) : handleNext())}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-display font-semibold cursor-pointer ${
-                      idx === stepIdx
-                        ? 'bg-[#5a2d54] text-white'
-                        : idx < stepIdx
-                        ? 'bg-[#bbe8eb] text-[#1a1a1a]'
-                        : 'bg-[#f3efea] text-[#555555] hover:bg-[#e5dfd7]'
-                    }`}
-                  >
-                    {idx < stepIdx && <Check className="w-3 h-3" />}
-                    {idx + 1}. {s.short}
-                  </button>
-                ))}
-              </nav>
-            </>
-          )}
-        </div>
+        )}
 
         {/* Form Body */}
         <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-6">
