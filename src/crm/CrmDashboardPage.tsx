@@ -170,7 +170,7 @@ export function CrmDashboardPage() {
                     </p>
                   </div>
                   <span
-                    className={`shrink-0 text-[11px] font-display font-semibold px-2.5 py-0.5 rounded-full ${
+                    className={`shrink-0 text-[12px] font-display font-semibold px-2.5 py-0.5 rounded-full ${
                       task.priority === 'Urgent'
                         ? 'bg-[#fee4e2] text-[#b42318]'
                         : task.priority === 'High'
@@ -195,7 +195,7 @@ export function CrmDashboardPage() {
                 <span className="mt-1.5 w-2 h-2 rounded-full bg-[#5a2d54] shrink-0" />
                 <div>
                   <p className="text-[#333333]">{act.text}</p>
-                  <p className="text-[11px] text-[#595959]">
+                  <p className="text-[12px] text-[#595959]">
                     {new Date(act.timestamp).toLocaleDateString()}
                   </p>
                 </div>

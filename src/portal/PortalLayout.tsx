@@ -91,7 +91,7 @@ export function PortalLayout() {
         {renderLinks()}
         <div className="p-4 border-t border-white/15 space-y-2">
           <p className="text-[12px] text-white font-semibold truncate px-1">{authUser.name}</p>
-          <p className="text-[11px] text-[#bbe8eb] truncate px-1">{authUser.email}</p>
+          <p className="text-[12px] text-[#bbe8eb] truncate px-1">{authUser.email}</p>
           <button
             type="button"
             onClick={() => void logout()}

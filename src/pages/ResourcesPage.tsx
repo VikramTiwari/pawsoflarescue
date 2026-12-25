@@ -181,7 +181,7 @@ export function ResourcesPage() {
                         onClick={() => handleShare(post.slug)}
                         aria-label={`Copy link to ${post.title}`}
                         title="Copy link"
-                        className="text-[#555555] hover:text-[#5a2d54] p-1 cursor-pointer inline-flex items-center gap-1 text-[11.5px] font-display"
+                        className="text-[#555555] hover:text-[#5a2d54] p-1 cursor-pointer inline-flex items-center gap-1 text-[12px] font-display"
                       >
                         {copiedSlug === post.slug ? (
                           <>
@@ -213,14 +213,14 @@ export function ResourcesPage() {
                           <Link
                             key={c}
                             to={match.slug === 'all' ? '/resources' : `/resources/categories/${match.slug}`}
-                            className="text-[11px] bg-[#f8f4ee] hover:bg-[#e5d9e3] text-[#5a2d54] px-2.5 py-0.5 rounded-full font-display font-medium"
+                            className="text-[12px] bg-[#f8f4ee] hover:bg-[#e5d9e3] text-[#5a2d54] px-2.5 py-0.5 rounded-full font-display font-medium"
                           >
                             {c}
                           </Link>
                         ) : (
                           <span
                             key={c}
-                            className="text-[11px] bg-[#f8f4ee] text-[#5a2d54] px-2.5 py-0.5 rounded-full font-display font-medium"
+                            className="text-[12px] bg-[#f8f4ee] text-[#5a2d54] px-2.5 py-0.5 rounded-full font-display font-medium"
                           >
                             {c}
                           </span>

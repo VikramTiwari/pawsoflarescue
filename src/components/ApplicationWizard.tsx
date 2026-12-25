@@ -433,7 +433,7 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
                 ? step.title
                 : `Step ${stepIdx + 1} of ${schema.steps.length}: ${step.title}`}
             </span>
-            <span className="flex flex-wrap items-center gap-3 text-[11.5px] font-normal text-[#555555]">
+            <span className="flex flex-wrap items-center gap-3 text-[12px] font-normal text-[#555555]">
               {!singleStep && (
                 <span className="inline-flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />~{estMinsLeft} min left

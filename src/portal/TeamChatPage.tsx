@@ -244,7 +244,7 @@ export function TeamChatPage() {
       <div className="bg-white rounded-[14px] border border-[#e5dfd7] shadow-sm grid grid-cols-1 md:grid-cols-[240px_1fr] min-h-[580px] overflow-hidden">
         {/* Channels Sidebar */}
         <aside className="bg-[#faf8f5] border-b md:border-b-0 md:border-r border-[#e5dfd7] p-3 flex flex-col gap-1">
-          <p className="px-2 pt-1 pb-2 text-[11px] font-display font-bold uppercase tracking-[0.06em] text-[#555555]">
+          <p className="px-2 pt-1 pb-2 text-[12px] font-display font-bold uppercase tracking-[0.06em] text-[#555555]">
             Channels
           </p>
           <div className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-2 md:pb-0">
@@ -273,7 +273,7 @@ export function TeamChatPage() {
                   </span>
                   {ch.messageCount > 0 && (
                     <span
-                      className={`text-[11px] px-1.5 py-0.5 rounded-full ${
+                      className={`text-[12px] px-1.5 py-0.5 rounded-full ${
                         active ? 'bg-white/20 text-white' : 'bg-[#ece6df] text-[#555555]'
                       }`}
                     >
@@ -338,7 +338,7 @@ export function TeamChatPage() {
                           {m.authorName}
                         </span>
                         <span
-                          className={`text-[10.5px] font-display font-bold uppercase px-2 py-0.5 rounded-full ${
+                          className={`text-[12px] font-display font-bold uppercase px-2 py-0.5 rounded-full ${
                             m.isBot
                               ? 'bg-[#bbe8eb] text-[#1a1a1a]'
                               : 'bg-white border border-[#e5dfd7] text-[#5a2d54]'
@@ -348,7 +348,7 @@ export function TeamChatPage() {
                             ? 'Live CRM'
                             : USER_ROLE_LABELS[m.authorRole as UserRole] ?? m.authorRole}
                         </span>
-                        <span className="text-[11px] text-[#555555]">
+                        <span className="text-[12px] text-[#555555]">
                           {new Date(m.createdAt).toLocaleTimeString([], {
                             hour: 'numeric',
                             minute: '2-digit',
@@ -390,7 +390,7 @@ export function TeamChatPage() {
 
           {/* Quick CRM Prompts */}
           <div className="px-5 pt-3 pb-2 border-t border-[#ece6df] bg-[#faf8f5] flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-display font-bold uppercase text-[#5a2d54] mr-1">
+            <span className="inline-flex items-center gap-1 text-[12px] font-display font-bold uppercase tracking-[0.04em] text-[#5a2d54] mr-1">
               <Sparkles className="w-3 h-3" />
               Ask CRM:
             </span>
@@ -399,7 +399,7 @@ export function TeamChatPage() {
                 key={prompt}
                 type="button"
                 onClick={() => void sendMessage(`@crm ${prompt}`, true)}
-                className="text-[11.5px] font-display font-medium px-2.5 py-1 rounded-full bg-white border border-[#d6cfc7] text-[#333333] hover:border-[#5a2d54] hover:text-[#5a2d54] cursor-pointer"
+                className="text-[12px] font-display font-medium px-2.5 py-1 rounded-full bg-white border border-[#d6cfc7] text-[#333333] hover:border-[#5a2d54] hover:text-[#5a2d54] cursor-pointer"
               >
                 {prompt}
               </button>

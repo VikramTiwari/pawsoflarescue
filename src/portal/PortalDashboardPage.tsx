@@ -102,7 +102,7 @@ export function PortalDashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-display font-bold uppercase tracking-[0.06em] px-3 py-1 rounded-full bg-[#bbe8eb] text-[#1a1a1a] mb-2">
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-display font-bold uppercase tracking-[0.06em] px-3 py-1 rounded-full bg-[#bbe8eb] text-[#1a1a1a] mb-2">
             <UserCheck className="w-3.5 h-3.5" />
             {USER_ROLE_LABELS[authUser.role]}
           </span>
@@ -139,7 +139,7 @@ export function PortalDashboardPage() {
             to="/crm/dogs"
             className="bg-white rounded-[12px] p-5 border border-[#e5dfd7] hover:border-[#5a2d54]"
           >
-            <p className="text-[12px] font-display font-bold uppercase text-[#555555]">
+            <p className="text-[12px] font-display font-bold uppercase tracking-[0.04em] text-[#555555]">
               Dogs in Care
             </p>
             <p className="font-display font-bold text-[30px] text-[#5a2d54]">
@@ -150,7 +150,7 @@ export function PortalDashboardPage() {
             to="/crm/applications"
             className="bg-white rounded-[12px] p-5 border border-[#e5dfd7] hover:border-[#5a2d54]"
           >
-            <p className="text-[12px] font-display font-bold uppercase text-[#555555]">
+            <p className="text-[12px] font-display font-bold uppercase tracking-[0.04em] text-[#555555]">
               Open Applications
             </p>
             <p className="font-display font-bold text-[30px] text-[#1a1a1a]">
@@ -161,7 +161,7 @@ export function PortalDashboardPage() {
             to="/crm/tasks"
             className="bg-white rounded-[12px] p-5 border border-[#e5dfd7] hover:border-[#5a2d54]"
           >
-            <p className="text-[12px] font-display font-bold uppercase text-[#555555]">
+            <p className="text-[12px] font-display font-bold uppercase tracking-[0.04em] text-[#555555]">
               Open Tasks
             </p>
             <p className="font-display font-bold text-[30px] text-[#1a1a1a]">
@@ -207,7 +207,7 @@ export function PortalDashboardPage() {
                   className="border border-[#e5dfd7] hover:border-[#5a2d54] rounded-[10px] p-4 space-y-2 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-display font-bold uppercase px-2 py-0.5 rounded-full bg-[#f3edf2] text-[#5a2d54]">
+                    <span className="text-[12px] font-display font-bold uppercase tracking-[0.04em] px-2 py-0.5 rounded-full bg-[#f3edf2] text-[#5a2d54]">
                       {WORKFLOW_CATEGORY_LABELS[run.category]}
                     </span>
                     <span className="text-[12px] font-semibold text-[#555555]">

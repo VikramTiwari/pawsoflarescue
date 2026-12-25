@@ -64,7 +64,7 @@ export function CrmExpensesPage() {
         className="bg-white rounded-[12px] p-5 border border-[#e5dfd7] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
       >
         <div>
-          <label htmlFor="exp-dog" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
+          <label htmlFor="exp-dog" className="block text-[12px] font-bold uppercase tracking-[0.04em] text-[#555555] mb-1">
             Dog
           </label>
           <select
@@ -81,7 +81,7 @@ export function CrmExpensesPage() {
           </select>
         </div>
         <div>
-          <label htmlFor="exp-cat" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
+          <label htmlFor="exp-cat" className="block text-[12px] font-bold uppercase tracking-[0.04em] text-[#555555] mb-1">
             Category
           </label>
           <select
@@ -96,7 +96,7 @@ export function CrmExpensesPage() {
           </select>
         </div>
         <div>
-          <label htmlFor="exp-item" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
+          <label htmlFor="exp-item" className="block text-[12px] font-bold uppercase tracking-[0.04em] text-[#555555] mb-1">
             Item *
           </label>
           <input
@@ -109,7 +109,7 @@ export function CrmExpensesPage() {
           />
         </div>
         <div>
-          <label htmlFor="exp-vendor" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
+          <label htmlFor="exp-vendor" className="block text-[12px] font-bold uppercase tracking-[0.04em] text-[#555555] mb-1">
             Vendor
           </label>
           <input
@@ -121,7 +121,7 @@ export function CrmExpensesPage() {
           />
         </div>
         <div>
-          <label htmlFor="exp-amount" className="block text-[11px] font-bold uppercase text-[#555555] mb-1">
+          <label htmlFor="exp-amount" className="block text-[12px] font-bold uppercase tracking-[0.04em] text-[#555555] mb-1">
             Amount ($) *
           </label>
           <input
@@ -184,7 +184,7 @@ export function CrmExpensesPage() {
                 <td className="px-4 py-3 text-[#555555]">{e.date}</td>
                 <td className="px-4 py-3 font-semibold">{e.dogName}</td>
                 <td className="px-4 py-3">
-                  <span className="text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full bg-[#f8f4ee] text-[#5a2d54]">
+                  <span className="text-[12px] font-display font-bold px-2.5 py-0.5 rounded-full bg-[#f8f4ee] text-[#5a2d54]">
                     {e.category}
                   </span>
                 </td>

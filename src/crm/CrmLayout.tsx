@@ -127,7 +127,7 @@ export function CrmLayout() {
               {item.label}
             </span>
             {typeof item.badge === 'number' && item.badge > 0 && (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#ffcd9b] text-[#1a1a1a]">
+              <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-[#ffcd9b] text-[#1a1a1a]">
                 {item.badge}
               </span>
             )}
@@ -157,12 +157,12 @@ export function CrmLayout() {
               <Search className="w-3.5 h-3.5" />
               Quick Search
             </span>
-            <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-white/15">⌘K</kbd>
+            <kbd className="text-[12px] px-1.5 py-0.5 rounded bg-white/15">⌘K</kbd>
           </button>
         </div>
         {renderLinks()}
         <div className="p-4 border-t border-white/15 space-y-2">
-          <p className="text-[11px] text-[#bbe8eb] truncate px-1" title={authUser.email}>
+          <p className="text-[12px] text-[#bbe8eb] truncate px-1" title={authUser.email}>
             {authUser.email}
           </p>
           <button

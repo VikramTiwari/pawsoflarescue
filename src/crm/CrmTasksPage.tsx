@@ -185,7 +185,7 @@ export function CrmTasksPage() {
             </div>
             <div className="flex items-center gap-2">
               <span
-                className={`text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full ${
+                className={`text-[12px] font-display font-bold px-2.5 py-0.5 rounded-full ${
                   t.priority === 'Urgent'
                     ? 'bg-[#fee4e2] text-[#b42318]'
                     : t.priority === 'High'
@@ -224,7 +224,7 @@ export function CrmTasksPage() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[11px] font-display font-semibold px-2 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]">
+                    <span className="text-[12px] font-display font-semibold px-2 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]">
                       {shift.type}
                     </span>
                     <h3 className="font-display font-bold text-[16px] text-[#1a1a1a] mt-1">

@@ -264,11 +264,11 @@ export function WorkflowsPage({ isCrmView = false }: { isCrmView?: boolean }) {
                       <div className="p-5 flex flex-wrap items-center justify-between gap-4">
                         <div className="space-y-1 flex-1 min-w-[220px]">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[11px] font-display font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]">
+                            <span className="text-[12px] font-display font-bold uppercase tracking-[0.04em] px-2.5 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]">
                               {WORKFLOW_CATEGORY_LABELS[run.category]}
                             </span>
                             <span
-                              className={`text-[11px] font-display font-bold uppercase px-2.5 py-0.5 rounded-full ${
+                              className={`text-[12px] font-display font-bold uppercase px-2.5 py-0.5 rounded-full ${
                                 run.status === 'Completed'
                                   ? 'bg-[#e6f4ea] text-[#1e6a3b]'
                                   : 'bg-[#f3edf2] text-[#5a2d54]'
@@ -351,7 +351,7 @@ export function WorkflowsPage({ isCrmView = false }: { isCrmView?: boolean }) {
                                   >
                                     {idx + 1}. {step.title}
                                   </p>
-                                  <span className="text-[11px] font-display font-semibold px-2 py-0.5 rounded-full bg-white border border-[#e5dfd7] text-[#5a2d54]">
+                                  <span className="text-[12px] font-display font-semibold px-2 py-0.5 rounded-full bg-white border border-[#e5dfd7] text-[#5a2d54]">
                                     {step.ownerRole}
                                   </span>
                                 </div>
@@ -368,7 +368,7 @@ export function WorkflowsPage({ isCrmView = false }: { isCrmView?: boolean }) {
                                     </Link>
                                   )}
                                   {step.doneBy && (
-                                    <span className="text-[11.5px] text-[#555555]">
+                                    <span className="text-[12px] text-[#555555]">
                                       Done by {step.doneBy} on {step.doneAt}
                                     </span>
                                   )}
@@ -412,7 +412,7 @@ export function WorkflowsPage({ isCrmView = false }: { isCrmView?: boolean }) {
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-display font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#f3edf2] text-[#5a2d54]">
+                    <span className="text-[12px] font-display font-bold uppercase tracking-[0.04em] px-2.5 py-0.5 rounded-full bg-[#f3edf2] text-[#5a2d54]">
                       {WORKFLOW_CATEGORY_LABELS[tpl.category]}
                     </span>
                     <span className="text-[12px] text-[#555555]">

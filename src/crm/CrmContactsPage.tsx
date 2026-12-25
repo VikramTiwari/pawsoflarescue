@@ -182,7 +182,7 @@ export function CrmContactsPage() {
                     {c.roles.map((role) => (
                       <span
                         key={role}
-                        className="text-[11px] font-display font-semibold px-2 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]"
+                        className="text-[12px] font-display font-semibold px-2 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]"
                       >
                         {role}
                       </span>
@@ -242,7 +242,7 @@ export function CrmContactsPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2 text-[11.5px] font-display font-semibold">
+            <div className="flex flex-wrap gap-2 text-[12px] font-display font-semibold">
               {selected.ageVerified21 && (
                 <span className="px-2.5 py-1 rounded-full bg-[#e6f4ea] text-[#1e6a3b]">21+ Verified</span>
               )}
@@ -282,7 +282,7 @@ export function CrmContactsPage() {
                 {selected.notes.map((n) => (
                   <li key={n.id} className="bg-[#f8f4ee] rounded-[6px] p-3">
                     <p className="text-[#333]">{n.text}</p>
-                    <p className="text-[11px] text-[#595959] mt-1">{n.date}</p>
+                    <p className="text-[12px] text-[#595959] mt-1">{n.date}</p>
                   </li>
                 ))}
               </ul>

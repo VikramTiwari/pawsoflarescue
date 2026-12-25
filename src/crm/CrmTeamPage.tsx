@@ -142,7 +142,7 @@ export function CrmTeamPage() {
                   <button
                     type="button"
                     onClick={() => void patchUser(u.id, { isActive: !u.isActive })}
-                    className={`text-[11.5px] font-display font-bold px-3 py-1 rounded-full cursor-pointer ${
+                    className={`text-[12px] font-display font-bold px-3 py-1 rounded-full cursor-pointer ${
                       u.isActive
                         ? 'bg-[#e6f4ea] text-[#1e6a3b]'
                         : 'bg-[#fee4e2] text-[#b42318]'

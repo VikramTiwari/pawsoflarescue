@@ -99,7 +99,7 @@ export function AskGizmoPage() {
                 </button>
               </form>
             )}
-            <p className="text-[11px] text-[#555555] mt-4">
+            <p className="text-[12px] text-[#555555] mt-4">
               {ORG_INFO.privacyNote} Psst: Although Gizmo is very smart, and has many areas of
               first-hand expertise, he has yet to pass the bar or his vet exams.
             </p>
@@ -253,17 +253,17 @@ export function MuffinFacePage() {
           <div className="space-y-5 text-[15.5px] leading-[1.65] text-[#444444]">
             <div className="grid grid-cols-3 gap-4 bg-[#f8f4ee] rounded-[12px] p-4">
               <div>
-                <p className="text-[11px] uppercase font-display font-semibold text-[#555555]">Age</p>
+                <p className="text-[12px] uppercase tracking-[0.04em] font-display font-semibold text-[#555555]">Age</p>
                 <p className="font-bold text-[#1a1a1a]">Approx. 3 y/o</p>
               </div>
               <div>
-                <p className="text-[11px] uppercase font-display font-semibold text-[#555555]">
+                <p className="text-[12px] uppercase tracking-[0.04em] font-display font-semibold text-[#555555]">
                   Weight
                 </p>
                 <p className="font-bold text-[#1a1a1a]">77 lbs</p>
               </div>
               <div>
-                <p className="text-[11px] uppercase font-display font-semibold text-[#555555]">
+                <p className="text-[12px] uppercase tracking-[0.04em] font-display font-semibold text-[#555555]">
                   Breed
                 </p>
                 <p className="font-bold text-[#1a1a1a]">Pittie Mix</p>

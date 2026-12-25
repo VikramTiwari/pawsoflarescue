@@ -54,7 +54,7 @@ function FieldLabelRow({
         {required ? (
           <span className="text-[#b42318]">*</span>
         ) : (
-          <span className="ml-1.5 text-[11px] font-normal text-[#555555] bg-[#f3efea] px-1.5 py-0.5 rounded">
+          <span className="ml-1.5 text-[12px] font-normal text-[#555555] bg-[#f3efea] px-1.5 py-0.5 rounded">
             Optional
           </span>
         )}
@@ -73,7 +73,7 @@ function FieldLabelRow({
         {required ? (
           <span className="text-[#b42318]">*</span>
         ) : (
-          <span className="ml-1.5 text-[11px] font-normal text-[#555555] bg-[#f3efea] px-1.5 py-0.5 rounded">
+          <span className="ml-1.5 text-[12px] font-normal text-[#555555] bg-[#f3efea] px-1.5 py-0.5 rounded">
             Optional
           </span>
         )}
@@ -82,7 +82,7 @@ function FieldLabelRow({
         <button
           type="button"
           onClick={() => onCopy(copied)}
-          className="text-[11.5px] font-display font-semibold text-[#5a2d54] bg-[#f3edf2] hover:bg-[#e5d9e3] px-2.5 py-1 rounded-full cursor-pointer"
+          className="text-[12px] font-display font-semibold text-[#5a2d54] bg-[#f3edf2] hover:bg-[#e5d9e3] px-3 py-1.5 rounded-full cursor-pointer"
         >
           {copyFrom.label}
         </button>
@@ -110,7 +110,7 @@ function QuickChips({
             key={chip}
             type="button"
             onClick={() => onPick(chip)}
-            className={`text-[11.5px] font-display px-2.5 py-1 rounded-full border cursor-pointer transition-colors ${
+            className={`text-[12px] font-display px-3 py-1.5 rounded-full border cursor-pointer transition-colors ${
               active
                 ? 'bg-[#5a2d54] text-white border-[#5a2d54]'
                 : 'bg-[#faf8f5] text-[#444444] border-[#ddd6cd] hover:border-[#5a2d54] hover:text-[#5a2d54]'
@@ -182,7 +182,7 @@ export function WizardFieldRenderer({
         </div>
         {f.sectionCount && (
           <span
-            className={`text-[11.5px] font-display font-semibold px-2.5 py-0.5 rounded-full ${
+            className={`text-[12px] font-display font-semibold px-2.5 py-0.5 rounded-full ${
               f.sectionCount.done >= f.sectionCount.total && f.sectionCount.total > 0
                 ? 'bg-[#e7f6ec] text-[#166534]'
                 : 'bg-[#f3efea] text-[#555555]'
@@ -310,7 +310,7 @@ export function WizardFieldRenderer({
           <span className="font-display font-semibold text-[13.5px] text-[#5a2d54]">
             {uploading ? 'Uploading to secure storage...' : 'Click or drop PDFs, photos, or short videos'}
           </span>
-          <span className="text-[11.5px] text-[#555555]">
+          <span className="text-[12px] text-[#555555]">
             Max 10 MB per file · PDF, JPG, PNG, WebP, GIF, MP4, MOV
           </span>
           <input
@@ -598,7 +598,7 @@ export function WizardFieldRenderer({
                 }
                 setVal(f.key, next);
               }}
-              className="inline-flex items-center gap-1 text-[11.5px] font-display font-semibold px-2.5 py-1 rounded-full bg-[#f3edf2] text-[#5a2d54] hover:bg-[#e5d9e3] cursor-pointer"
+              className="inline-flex items-center gap-1 text-[12px] font-display font-semibold px-3 py-1.5 rounded-full bg-[#f3edf2] text-[#5a2d54] hover:bg-[#e5d9e3] cursor-pointer"
             >
               <CheckCircle2 className="w-3 h-3" />
               Set all: {bulkVal}

@@ -196,7 +196,7 @@ export function CrmDogsPage() {
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center justify-between text-[11px] text-[#555555]">
+                        <div className="flex items-center justify-between text-[12px] text-[#555555]">
                           <span>Medical: {medDone}/8</span>
                           <button
                             type="button"

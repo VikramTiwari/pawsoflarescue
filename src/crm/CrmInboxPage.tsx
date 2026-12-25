@@ -54,11 +54,11 @@ export function CrmInboxPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-[11px] font-display font-bold px-2.5 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]">
+                  <span className="text-[12px] font-display font-bold px-2.5 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]">
                     {msg.source}
                   </span>
                   <span
-                    className={`text-[11px] font-display font-semibold px-2.5 py-0.5 rounded-full ${
+                    className={`text-[12px] font-display font-semibold px-2.5 py-0.5 rounded-full ${
                       msg.status === 'Resolved'
                         ? 'bg-[#e6f4ea] text-[#1e6a3b]'
                         : 'bg-[#ffcd9b] text-[#1a1a1a]'

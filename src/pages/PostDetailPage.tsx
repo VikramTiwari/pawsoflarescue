@@ -62,7 +62,7 @@ export function PostDetailPage() {
           {post.categories.map((cat) => (
             <span
               key={cat}
-              className="ml-1 text-[11px] bg-[#f8f4ee] text-[#5a2d54] px-2.5 py-0.5 rounded-full font-display font-semibold"
+              className="ml-1 text-[12px] bg-[#f8f4ee] text-[#5a2d54] px-2.5 py-0.5 rounded-full font-display font-semibold"
             >
               {cat}
             </span>

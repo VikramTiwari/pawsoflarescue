@@ -127,10 +127,10 @@ export function CrmApplicationsPage() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-[11px] font-display font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]">
+                  <span className="text-[12px] font-display font-bold uppercase tracking-[0.04em] px-2.5 py-0.5 rounded-full bg-[#bbe8eb] text-[#1a1a1a]">
                     {app.type}
                   </span>
-                  <span className="text-[11px] font-display font-semibold px-2.5 py-0.5 rounded-full bg-[#f3edf2] text-[#5a2d54]">
+                  <span className="text-[12px] font-display font-semibold px-2.5 py-0.5 rounded-full bg-[#f3edf2] text-[#5a2d54]">
                     {app.status}
                   </span>
                   <span className="text-[12px] text-[#555555]">{app.submittedAt}</span>

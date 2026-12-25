@@ -146,7 +146,7 @@ export function CrmCommandSearch({
                       </p>
                       <p className="text-[12px] text-[#555555] truncate">{item.subtitle}</p>
                     </div>
-                    <span className="text-[10.5px] font-display font-bold uppercase px-2 py-0.5 rounded-full bg-[#f3edf2] text-[#5a2d54]">
+                    <span className="text-[12px] font-display font-bold uppercase tracking-[0.04em] px-2 py-0.5 rounded-full bg-[#f3edf2] text-[#5a2d54]">
                       {item.group}
                     </span>
                   </button>

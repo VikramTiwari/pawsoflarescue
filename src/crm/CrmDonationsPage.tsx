@@ -85,13 +85,13 @@ export function CrmDonationsPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-[12px] p-5 border border-[#e5dfd7]">
-          <p className="text-[12px] uppercase font-display font-semibold text-[#555555]">Total Raised</p>
+          <p className="text-[12px] uppercase tracking-[0.04em] font-display font-semibold text-[#555555]">Total Raised</p>
           <p className="font-display font-bold text-[30px] text-[#5a2d54]">
             ${totalRaised.toLocaleString()}
           </p>
         </div>
         <div className="bg-white rounded-[12px] p-5 border border-[#e5dfd7]">
-          <p className="text-[12px] uppercase font-display font-semibold text-[#555555]">
+          <p className="text-[12px] uppercase tracking-[0.04em] font-display font-semibold text-[#555555]">
             Monthly Recurring
           </p>
           <p className="font-display font-bold text-[30px] text-[#1a1a1a]">
@@ -99,7 +99,7 @@ export function CrmDonationsPage() {
           </p>
         </div>
         <div className="bg-white rounded-[12px] p-5 border border-[#e5dfd7]">
-          <p className="text-[12px] uppercase font-display font-semibold text-[#555555]">
+          <p className="text-[12px] uppercase tracking-[0.04em] font-display font-semibold text-[#555555]">
             Pending Thank-You Cards
           </p>
           <p className="font-display font-bold text-[30px] text-[#1a1a1a]">{pendingCards}</p>
@@ -128,7 +128,7 @@ export function CrmDonationsPage() {
                 </td>
                 <td className="px-4 py-3 font-bold text-[#5a2d54] whitespace-nowrap">
                   ${d.amount.toFixed(2)}{' '}
-                  <span className="text-[11px] font-normal text-[#555555]">({d.frequency})</span>
+                  <span className="text-[12px] font-normal text-[#555555]">({d.frequency})</span>
                 </td>
                 <td className="px-4 py-3">{d.method}</td>
                 <td className="px-4 py-3">

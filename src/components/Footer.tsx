@@ -116,7 +116,7 @@ export function Footer() {
               >
                 <span>501(c)3 EIN {ORG_INFO.ein}</span>
                 {einCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                {einCopied && <span className="text-[11px]">Copied</span>}
+                {einCopied && <span className="text-[12px]">Copied</span>}
               </button>
             </div>
           </div>
@@ -181,7 +181,7 @@ export function Footer() {
                 Thank you for subscribing!
               </p>
             )}
-            <p className="text-[11px] text-white/80 mt-3 max-w-[290px] leading-[1.4]">
+            <p className="text-[12px] text-white/80 mt-3 max-w-[290px] leading-[1.4]">
               {ORG_INFO.privacyNote}
             </p>
           </form>

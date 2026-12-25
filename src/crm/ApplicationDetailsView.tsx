@@ -62,7 +62,7 @@ export function ApplicationDetailsView({
   return (
     <div className="space-y-2.5">
       {/* Quick Triage Pills */}
-      <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-display font-semibold">
+      <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-display font-semibold">
         {ageYears !== null && (
           <span
             className={`px-2.5 py-0.5 rounded-full ${
@@ -153,7 +153,7 @@ export function ApplicationDetailsView({
         >
           {recordFiles.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-[11px] font-display font-bold uppercase tracking-[0.04em] text-[#5a2d54]">
+              <p className="text-[12px] font-display font-bold uppercase tracking-[0.04em] text-[#5a2d54]">
                 Uploaded Records &amp; Media ({recordFiles.length})
               </p>
               <div className="flex flex-wrap gap-2">
@@ -175,7 +175,7 @@ export function ApplicationDetailsView({
           <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {rows.map((r) => (
               <div key={r.key} className="space-y-0.5">
-                <dt className="text-[11px] font-display font-bold uppercase tracking-[0.04em] text-[#555555]">
+                <dt className="text-[12px] font-display font-bold uppercase tracking-[0.04em] text-[#555555]">
                   {r.label}
                 </dt>
                 <dd className="text-[13px] text-[#1a1a1a] whitespace-pre-wrap break-words">
