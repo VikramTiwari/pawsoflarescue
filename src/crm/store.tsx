@@ -187,56 +187,44 @@ export function CrmProvider({ children }: { children: ReactNode }) {
   async function hydrateAuthenticatedState() {
     setLoading(true);
     try {
-      const health = await apiJson<{ ok: boolean; db: 'd1' }>('/api/health');
-      if (!health?.ok) return;
       const remote = await apiJson<CrmState>('/api/crm/state');
       if (remote) {
         setState(remote);
-        setBackendMode(health.db);
+        setBackendMode('d1');
       }
     } finally {
       setLoading(false);
     }
   }
 
-  // Hydrate public dogs for all visitors + CRM state if staff session is active
+  // Hydrate auth session and public dogs in parallel (no redundant /api/health hop)
   useEffect(() => {
     let active = true;
     (async () => {
-      const health = await apiJson<{ ok: boolean; db: 'd1' }>('/api/health');
+      const [meRes, dogsRes] = await Promise.all([
+        apiRequest<{ authenticated: boolean; user: AuthUser | null }>('/api/auth/me'),
+        apiRequest<CrmDog[]>('/api/public/dogs'),
+      ]);
       if (!active) return;
-      if (!health?.ok) {
+
+      const d1Reachable = meRes.ok || dogsRes.ok;
+      if (!d1Reachable) {
         setAuthChecked(true);
         return;
       }
+      setBackendMode('d1');
 
-      const me = await apiJson<{ authenticated: boolean; user: AuthUser | null }>('/api/auth/me');
-      if (!active) return;
+      const me = meRes.ok ? meRes.data : null;
+      const publicDogs = dogsRes.ok ? dogsRes.data : null;
 
       if (me?.authenticated && me.user) {
         setAuthUser(me.user);
-        setBackendMode(health.db);
         if (isStaffRole(me.user.role as UserRole)) {
           const remote = await apiJson<CrmState>('/api/crm/state');
           if (remote && active) {
             setState(remote);
           }
-        } else {
-          const publicDogs = await apiJson<CrmDog[]>('/api/public/dogs');
-          if (publicDogs && active) {
-            setState((prev) => ({
-              ...prev,
-              dogs: [
-                ...publicDogs,
-                ...prev.dogs.filter((d) => !d.showOnWebsite && !publicDogs.some((pd) => pd.id === d.id)),
-              ],
-            }));
-          }
-        }
-      } else {
-        setAuthUser(null);
-        const publicDogs = await apiJson<CrmDog[]>('/api/public/dogs');
-        if (publicDogs && active) {
+        } else if (publicDogs) {
           setState((prev) => ({
             ...prev,
             dogs: [
@@ -244,7 +232,17 @@ export function CrmProvider({ children }: { children: ReactNode }) {
               ...prev.dogs.filter((d) => !d.showOnWebsite && !publicDogs.some((pd) => pd.id === d.id)),
             ],
           }));
-          setBackendMode(health.db);
+        }
+      } else {
+        setAuthUser(null);
+        if (publicDogs) {
+          setState((prev) => ({
+            ...prev,
+            dogs: [
+              ...publicDogs,
+              ...prev.dogs.filter((d) => !d.showOnWebsite && !publicDogs.some((pd) => pd.id === d.id)),
+            ],
+          }));
         }
       }
       if (active) setAuthChecked(true);
@@ -254,13 +252,23 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Only persist CRM fallback state to localStorage when offline (never thrash in D1 mode)
+  const mountedRef = useRef(false);
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore storage quota errors
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
     }
-  }, [state]);
+    if (backendMode === 'd1') return;
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // ignore storage quota errors
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [state, backendMode]);
 
   function pushActivity(prev: CrmState, kind: ActivityEntry['kind'], text: string): ActivityEntry[] {
     return [

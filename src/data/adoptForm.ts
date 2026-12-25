@@ -1,5 +1,5 @@
 import { arrVal, strVal, type WizardSchema, type WizardState } from '../components/ApplicationWizard';
-import { computeAgeYears } from './fosterForm';
+import { computeAgeYears } from '../lib/dateUtils';
 
 const HOME_TYPES = ['House', 'Condo', 'Apartment', 'Duplex', 'Townhouse', 'Military Housing', 'Mobile Home'] as const;
 const EXPERIENCE_LEVELS = ['First time dog parent', 'Beginner', 'Intermediate', 'Advanced', 'Expert'] as const;
