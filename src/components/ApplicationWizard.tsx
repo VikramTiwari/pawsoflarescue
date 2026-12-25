@@ -197,7 +197,6 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
   const [submitError, setSubmitError] = useState('');
   const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [savedAt, setSavedAt] = useState<string>('');
   const [dismissReuse, setDismissReuse] = useState(false);
   const lastZipLookedUp = useRef('');
 
@@ -229,7 +228,6 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
     try {
       window.localStorage.setItem(schema.draftKey, JSON.stringify({ data, step: stepIdx }));
       saveSharedProfile(data);
-      setSavedAt(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
     } catch {
       // ignore
     }
@@ -436,7 +434,6 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
                 <span className="inline-flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />~{estMinsLeft} min left
                 </span>
-                {savedAt && <span>Draft saved {savedAt}</span>}
               </span>
             </div>
             <div className="w-full h-2 bg-[#ece6df] rounded-full overflow-hidden">
