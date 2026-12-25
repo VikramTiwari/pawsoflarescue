@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Bookmark, Check, Clock, Copy, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { useCrm } from '../crm/store';
 import { lookupZip } from '../data/usLocations';
 import { getReusableMatches, saveSharedProfile } from '../lib/formProfile';
@@ -199,31 +199,12 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
   const [submitting, setSubmitting] = useState(false);
   const [savedAt, setSavedAt] = useState<string>('');
   const [dismissReuse, setDismissReuse] = useState(false);
-  const [resumeToken, setResumeToken] = useState<string | null>(() => params.get('resume'));
-  const [resumeModalUrl, setResumeModalUrl] = useState<string | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
   const lastZipLookedUp = useRef('');
 
   const publicDogs = useMemo(
     () => crmState.dogs.filter((d) => d.showOnWebsite).map((d) => d.name),
     [crmState.dogs]
   );
-
-  // Hydrate server-side draft if `?resume=<token>` is present
-  useEffect(() => {
-    const token = params.get('resume');
-    if (!token) return;
-    fetch(`/api/public/drafts/${encodeURIComponent(token)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((draft: { formKey: string; data: WizardState; step: number } | null) => {
-        if (draft && draft.formKey === schema.draftKey) {
-          setData((prev) => ({ ...prev, ...draft.data }));
-          setStepIdx(Math.min(draft.step ?? 0, schema.steps.length - 1));
-          setResumeToken(token);
-        }
-      })
-      .catch(() => {});
-  }, [params, schema.draftKey, schema.steps.length]);
 
   // Pre-fill signed-in member info if blank
   useEffect(() => {
@@ -334,32 +315,6 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
     setDismissReuse(true);
   }
 
-  async function handleSaveResumeLink() {
-    try {
-      const res = await fetch('/api/public/drafts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          token: resumeToken ?? undefined,
-          formKey: schema.draftKey,
-          data,
-          step: stepIdx,
-        }),
-      });
-      const body = (await res.json().catch(() => ({}))) as { token?: string; error?: string };
-      if (!res.ok || !body.token) {
-        setSubmitError(body.error ?? 'Could not create resume link.');
-        return;
-      }
-      setResumeToken(body.token);
-      const url = `${window.location.origin}${window.location.pathname}?resume=${encodeURIComponent(body.token)}`;
-      setResumeModalUrl(url);
-      setCopiedLink(false);
-    } catch {
-      setSubmitError('Network error creating resume link.');
-    }
-  }
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (stepIdx < schema.steps.length - 1) {
@@ -396,9 +351,6 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
         window.localStorage.removeItem(schema.draftKey);
       } catch {
         // ignore
-      }
-      if (resumeToken) {
-        void fetch(`/api/public/drafts/${encodeURIComponent(resumeToken)}`, { method: 'DELETE' }).catch(() => {});
       }
       if (authUser) void refreshState();
       navigate('/thankyou', { state: thankYouState });
@@ -488,14 +440,6 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
                 </span>
               )}
               {savedAt && <span>Draft saved {savedAt}</span>}
-              <button
-                type="button"
-                onClick={() => void handleSaveResumeLink()}
-                className="inline-flex items-center gap-1 text-[#5a2d54] font-semibold underline cursor-pointer"
-              >
-                <Bookmark className="w-3.5 h-3.5" />
-                Save &amp; Resume Link
-              </button>
             </span>
           </div>
           {!singleStep && (
@@ -615,55 +559,6 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
           </div>
         </form>
       </div>
-
-      {/* Save & Resume Link Modal */}
-      {resumeModalUrl && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Save and Resume Link"
-          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
-          onClick={() => setResumeModalUrl(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-[14px] p-6 w-full max-w-[480px] space-y-4 shadow-xl"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-display font-bold text-[20px] text-[#5a2d54]">
-                Draft Saved on Server
-              </h2>
-              <button type="button" aria-label="Close resume modal" onClick={() => setResumeModalUrl(null)} className="cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <p className="text-[13.5px] text-[#555555]">
-              Bookmark or open this private link on any phone or computer to pick up right where you
-              left off. It is automatically deleted once you submit.
-            </p>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                readOnly
-                aria-label="Private resume link"
-                value={resumeModalUrl}
-                className="flex-1 min-w-0 px-3 py-2 border border-[#cfcfcf] rounded-[6px] text-[12.5px] font-mono bg-[#faf8f5]"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  void navigator.clipboard?.writeText(resumeModalUrl);
-                  setCopiedLink(true);
-                }}
-                className="btn-plum inline-flex items-center gap-1.5 px-4 py-2 text-[13px] shrink-0 cursor-pointer"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                {copiedLink ? 'Copied!' : 'Copy'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

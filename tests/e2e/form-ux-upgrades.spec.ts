@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Form UX Upgrades (ZIP, Chips, Copy, Cross-Form, Set-All, R2 Upload, Resume Link)', () => {
-  test('ZIP auto-fills City/State, phone formats, chips/copy work, cross-form prefill & D1 resume link work', async ({
+test.describe('Form UX Upgrades (ZIP, Chips, Copy, Cross-Form, Set-All, R2 Upload, Local Auto-Save)', () => {
+  test('ZIP auto-fills City/State, phone formats, chips/copy work, localStorage auto-restores & cross-form prefill works', async ({
     page,
     isMobile,
   }) => {
@@ -27,15 +27,9 @@ test.describe('Form UX Upgrades (ZIP, Chips, Copy, Cross-Form, Set-All, R2 Uploa
     await page.getByRole('button', { name: 'Same as applicant' }).click();
     await expect(page.getByLabel(/Who would be the primary caregiver/i)).toHaveValue('Casey Helper');
 
-    // Save & Get Resume Link -> clears localStorage -> resumes from D1 token!
-    await page.getByRole('button', { name: /Save & Resume Link/i }).click();
-    const dlg = page.getByRole('dialog', { name: 'Save and Resume Link' });
-    await expect(dlg).toBeVisible();
-    const resumeUrl = await dlg.getByLabel('Private resume link').inputValue();
-    expect(resumeUrl).toContain('?resume=drf-');
-    await page.evaluate(() => window.localStorage.removeItem('polar_foster_application_draft_v1'));
-
-    await page.goto(resumeUrl);
+    // Draft auto-saves to localStorage and restores automatically on reload (no Save & Resume Link button)
+    await expect(page.getByRole('button', { name: /Save & Resume Link/i })).toHaveCount(0);
+    await page.reload();
     await expect(page.getByLabel('Email Address *')).toHaveValue('casey.helper@example.com');
     await expect(page.getByLabel('City *')).toHaveValue('Santa Monica');
 
