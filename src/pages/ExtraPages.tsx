@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronLeft } from 'lucide-react';
-import { EXTERNAL_LINKS, ORG_INFO } from '../data/siteData';
+import { ORG_INFO } from '../data/siteData';
 import { DogCarousel } from '../components/DogCarousel';
 import { useCrm } from '../crm/store';
 
@@ -243,13 +243,18 @@ export function MuffinFacePage() {
           className="inline-flex items-center gap-1 text-[14px] font-display font-medium text-[#5a2d54] hover:underline mb-6"
         >
           <ChevronLeft className="w-4 h-4" />
-          ADOPTABLE DOGS
+          Adoptable Dogs
         </Link>
-        <h1 className="text-center font-display font-bold text-[42px] text-[#5a2d54] mb-6 uppercase tracking-[0.06em]">
-          MUFFINFACE
-        </h1>
+        <div className="text-center mb-6 space-y-2">
+          <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#bbe8eb] text-[#1a1a1a] font-display font-bold text-[12px] uppercase tracking-[0.06em]">
+            Adopted — Alumni Spotlight
+          </span>
+          <h1 className="font-display font-bold text-[42px] text-[#5a2d54] tracking-[0.02em]">
+            MuffinFace
+          </h1>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-[360px_1fr] gap-10 items-start">
-          <DogCarousel name="MUFFINFACE" images={images} className="w-full h-[380px] shadow-md" />
+          <DogCarousel name="MuffinFace" images={images} className="w-full h-[380px] shadow-md" />
           <div className="space-y-5 text-[15.5px] leading-[1.65] text-[#444444]">
             <div className="grid grid-cols-3 gap-4 bg-[#f8f4ee] rounded-[12px] p-4">
               <div>
@@ -281,26 +286,29 @@ export function MuffinFacePage() {
                 <li key={attr}>&gt; {attr}</li>
               ))}
             </ul>
+            <div className="bg-[#f2f9fa] border border-[#bbe8eb] rounded-[10px] px-4 py-3 text-[14.5px] text-[#1a1a1a]">
+              <strong>Happy update:</strong> Sweet Mr. MuffinFace has been adopted! Check out our
+              currently available dogs below.
+            </div>
             <p>
-              Sweet Mr. MuffinFace is looking for a loving home so he can continue to be the
-              goofiest boy in a peaceful home. This gentle 3 y/o squish loves clicker training,
-              hiking, puzzles, and most of all CARROTS!
+              This gentle 3 y/o squish loves clicker training, hiking, puzzles, and most of all
+              CARROTS!
             </p>
             <p>
               He&apos;s good on leash, has good recall, does fine in the car, knows how to sit, lay
-              down and spin 360! MuffinFace would adore a home where he can rest in a cool shaded
-              area right next to you.
+              down and spin 360! MuffinFace adores resting in a cool shaded area right next to his
+              family.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
-              <Link to="/adopt" className="btn-plum text-[15px] px-9 py-2.5">
-                ADOPTION APPLICATION
+              <Link to="/adoptabledogs" className="btn-plum text-[15px] px-9 py-2.5">
+                View Adoptable Dogs
               </Link>
-              <a
-                href={EXTERNAL_LINKS.email}
-                className="inline-flex items-center justify-center border-[1.5px] border-[#5a2d54] text-[#5a2d54] rounded-full font-display font-semibold text-[15px] px-8 py-2.5"
+              <Link
+                to="/adopt"
+                className="inline-flex items-center justify-center border-[1.5px] border-[#5a2d54] text-[#5a2d54] rounded-full font-display font-semibold text-[15px] px-8 py-2.5 hover:bg-[#f3edf2]"
               >
-                Email us
-              </a>
+                Adoption Application
+              </Link>
             </div>
           </div>
         </div>

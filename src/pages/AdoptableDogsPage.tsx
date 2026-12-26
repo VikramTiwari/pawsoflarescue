@@ -48,7 +48,7 @@ export function AdoptableDogsPage() {
             Adoptable Dogs
           </h1>
           <p className="text-[15px] text-[#555555] max-w-[580px] mx-auto">
-            Los Angeles area adoptions. Click any photo to zoom, or filter below by size and home fit.
+            Los Angeles area adoptions (exceptions noted per dog). Click any photo to zoom, or filter below by size and home fit.
           </p>
         </div>
 

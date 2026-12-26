@@ -141,7 +141,7 @@ export function VolunteerPage() {
                   to="/volunteerjobs"
                   className="btn-plum-rect inline-flex items-center justify-center text-[13px] px-9 py-3"
                 >
-                  VIEW OPEN ROLES
+                  View Open Roles
                 </Link>
               </>
             )}

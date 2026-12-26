@@ -2,19 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.pawsoflarescue.org/</loc></url>
   <url><loc>https://www.pawsoflarescue.org/stay</loc></url>
+  <url><loc>https://www.pawsoflarescue.org/stay-request</loc></url>
   <url><loc>https://www.pawsoflarescue.org/adoptabledogs</loc></url>
   <url><loc>https://www.pawsoflarescue.org/learn-about-adoption</loc></url>
   <url><loc>https://www.pawsoflarescue.org/adopt</loc></url>
   <url><loc>https://www.pawsoflarescue.org/foster</loc></url>
+  <url><loc>https://www.pawsoflarescue.org/foster-application</loc></url>
+  <url><loc>https://www.pawsoflarescue.org/foster-inquiry</loc></url>
   <url><loc>https://www.pawsoflarescue.org/foster-success-stories</loc></url>
-  <url><loc>https://www.pawsoflarescue.org/fostersignup</loc></url>
   <url><loc>https://www.pawsoflarescue.org/volunteer</loc></url>
+  <url><loc>https://www.pawsoflarescue.org/volunteer-signup</loc></url>
   <url><loc>https://www.pawsoflarescue.org/volunteerjobs</loc></url>
   <url><loc>https://www.pawsoflarescue.org/virtuallyvolunteer</loc></url>
-  <url><loc>https://www.pawsoflarescue.org/virtualvolunteersignup</loc></url>
   <url><loc>https://www.pawsoflarescue.org/volunteercalendar</loc></url>
   <url><loc>https://www.pawsoflarescue.org/resources</loc></url>
   <url><loc>https://www.pawsoflarescue.org/rehomingyourdog</loc></url>
+  <url><loc>https://www.pawsoflarescue.org/rehoming-application</loc></url>
   <url><loc>https://www.pawsoflarescue.org/faq-askgizmo</loc></url>
   <url><loc>https://www.pawsoflarescue.org/apply</loc></url>
   <url><loc>https://www.pawsoflarescue.org/donate</loc></url>
@@ -30,7 +33,6 @@
   <url><loc>https://www.pawsoflarescue.org/workflows</loc></url>
   <url><loc>https://www.pawsoflarescue.org/adoptabledogs/mick-jagger</loc></url>
   <url><loc>https://www.pawsoflarescue.org/adoptabledogs/lily-%26-scarlett</loc></url>
-  <url><loc>https://www.pawsoflarescue.org/volunteerjobs/undefined</loc></url>
   <url><loc>https://www.pawsoflarescue.org/resources/categories/ask-gizmo</loc></url>
   <url><loc>https://www.pawsoflarescue.org/resources/categories/tipsandtricksvideotutorials</loc></url>
   <url><loc>https://www.pawsoflarescue.org/resources/categories/events</loc></url>

@@ -24,7 +24,7 @@ test.describe('Foster & Volunteer Pages', () => {
     // Switch carousel dot to slide 2
     await page.getByRole('tab', { name: 'Show slide 2' }).click();
     await expect(page.getByText('Got something else in mind?')).toBeVisible();
-    await page.getByRole('link', { name: 'VIEW OPEN ROLES' }).click();
+    await page.getByRole('link', { name: 'View Open Roles' }).click();
     await expect(page).toHaveURL(/\/volunteerjobs$/);
   });
 
@@ -48,7 +48,7 @@ test.describe('Foster & Volunteer Pages', () => {
 
     // Check Foster role detail directly
     await page.goto('/volunteerjobs/foster');
-    await expect(page.getByRole('heading', { name: 'Foster', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Foster', exact: true })).toBeVisible();
     await expect(page.getByText(/MUST BE 25\+/i)).toBeVisible();
   });
 

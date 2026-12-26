@@ -2,7 +2,6 @@ export const EXTERNAL_LINKS = {
   ralphsRewards: 'https://www.ralphs.com/topic/community-contribution-2',
   amazonWishlist:
     'https://www.amazon.com/registry/wishlist/UA69ECEANCR6/ref=cm_sw_r_cp_ep_ws_ar7-AbMTRATMZ',
-  amazonSmile: 'https://smile.amazon.com/ch/82-5522526',
   facebook: 'https://www.facebook.com/pawsoflarescue',
   facebookFundraiser: 'https://www.facebook.com/fund/PawsofLArescue/',
   instagram: 'https://www.instagram.com/pawsoflarescue',
