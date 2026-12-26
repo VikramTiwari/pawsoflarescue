@@ -30,7 +30,7 @@ export function Footer() {
 
   return (
     <footer className="w-full bg-[#5a2d54] text-white">
-      <div className="max-w-[1040px] mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-[1.15fr_1fr_1fr] gap-10 md:gap-12">
+      <div className="max-w-[1320px] mx-auto px-6 sm:px-8 py-14 grid grid-cols-1 md:grid-cols-[1.25fr_1fr_1fr] gap-10 md:gap-14">
         {/* Column 1: Social, Mission, Badges, Newsletter */}
         <div className="flex flex-col gap-5">
           <div>

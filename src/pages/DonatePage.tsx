@@ -99,7 +99,7 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
         <>
           <h1 className="sr-only">DONATE</h1>
           {/* Top Donorbox + Rooney Dog + Circle Badge matching live_donate.png */}
-          <section className="max-w-[1000px] mx-auto px-6 py-10 md:py-14">
+          <section className="max-w-[1280px] mx-auto px-6 sm:px-8 py-10 md:py-14">
             <div className="grid grid-cols-1 md:grid-cols-[1fr_1.1fr] gap-10 items-center">
               <DonorBoxWidget
                 idPrefix="main"
@@ -185,7 +185,7 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
 
           {/* Help At No Cost To You */}
           <section className="bg-[#f8f4ee] py-16 px-6">
-            <div className="max-w-[1000px] mx-auto">
+            <div className="max-w-[1280px] mx-auto">
               <h2 className="text-center font-display font-bold text-[34px] sm:text-[40px] tracking-[0.04em] uppercase text-[#1a1a1a] mb-10">
                 HELP AT NO COST TO YOU
               </h2>
@@ -235,7 +235,7 @@ export function DonatePage({ compact = false }: { compact?: boolean }) {
       )}
 
       {/* Where does your money go? */}
-      <section className="max-w-[1000px] mx-auto px-6 py-16">
+      <section className="max-w-[1280px] mx-auto px-6 sm:px-8 py-16">
         {compact && (
           <h1 className="text-center font-display font-bold text-[38px] text-[#5a2d54] mb-4">
             DONATE

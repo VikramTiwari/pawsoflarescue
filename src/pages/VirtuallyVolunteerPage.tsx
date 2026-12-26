@@ -41,7 +41,7 @@ export function VirtuallyVolunteerPage() {
   return (
     <div className="w-full bg-white">
       <section className="bg-[#f8f4ee] py-14 px-6">
-        <div className="max-w-[1000px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+        <div className="max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div>
             <Link to="/" className="text-[14px] text-[#5a2d54] underline font-display mb-4 inline-block">
               Back to Home
@@ -72,7 +72,7 @@ export function VirtuallyVolunteerPage() {
       </section>
 
       {/* How to become a Virtual Volunteer */}
-      <section className="max-w-[1000px] mx-auto px-6 py-16 text-center">
+      <section className="max-w-[1280px] mx-auto px-6 sm:px-8 py-16 text-center">
         <h2 className="font-display font-bold text-[32px] text-[#5a2d54] mb-10">
           How to become a Virtual Volunteer
         </h2>
@@ -100,7 +100,7 @@ export function VirtuallyVolunteerPage() {
 
       {/* Why Virtually Volunteer? */}
       <section className="bg-[#f2f9fa] py-16 px-6">
-        <div className="max-w-[1000px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+        <div className="max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <img
             src="/images/vvp-why.webp"
             alt="Happy community advocate smiling"
@@ -129,7 +129,7 @@ export function VirtuallyVolunteerPage() {
       </section>
 
       {/* Ways our Virtual Volunteers help */}
-      <section className="max-w-[1000px] mx-auto px-6 py-16 text-center">
+      <section className="max-w-[1280px] mx-auto px-6 sm:px-8 py-16 text-center">
         <h2 className="font-display font-bold text-[32px] text-[#1a1a1a] mb-10">
           Ways our Virtual Volunteers help
         </h2>

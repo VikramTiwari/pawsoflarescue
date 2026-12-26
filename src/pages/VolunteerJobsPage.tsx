@@ -18,7 +18,7 @@ export function VolunteerJobsPage() {
       </div>
 
       {/* Header + Listings */}
-      <section className="max-w-[920px] mx-auto px-6 py-12 md:py-16">
+      <section className="max-w-[1160px] mx-auto px-6 sm:px-8 py-12 md:py-16">
         <h1 className="font-display font-bold text-[40px] sm:text-[52px] leading-[1.1] text-[#5a2d54] mb-5">
           Volunteer your time for
           <br />

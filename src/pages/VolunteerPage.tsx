@@ -23,7 +23,7 @@ export function VolunteerPage() {
   return (
     <div className="w-full bg-white">
       {/* Hero with overlapping cream panel matching live_volunteer.png */}
-      <section className="max-w-[1060px] mx-auto px-6 py-10 md:py-14">
+      <section className="max-w-[1320px] mx-auto px-6 sm:px-8 py-10 md:py-14">
         <div className="relative grid grid-cols-1 md:grid-cols-[0.85fr_1.15fr] items-center">
           <div className="relative z-10 bg-[#faf6f1] p-8 sm:p-12 md:-mr-16 shadow-sm order-2 md:order-1">
             <h1 className="font-display font-bold text-[34px] sm:text-[40px] text-[#1a1a1a] mb-5 leading-tight">
@@ -58,7 +58,7 @@ export function VolunteerPage() {
       </section>
 
       {/* 4 Highlighted Volunteer Role Cards */}
-      <section className="max-w-[1040px] mx-auto px-6 pb-16">
+      <section className="max-w-[1320px] mx-auto px-6 sm:px-8 pb-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {HIGHLIGHTED_VOLUNTEER_CARDS.map((card) => (
             <Link
@@ -80,7 +80,7 @@ export function VolunteerPage() {
 
       {/* Plum Band with Photo Collage */}
       <section className="relative bg-[#5a2d54] pt-12 pb-16 px-6">
-        <div className="max-w-[1040px] mx-auto">
+        <div className="max-w-[1320px] mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
             {COLLAGE_IMAGES.map((img) => (
               <div key={img.src} className="aspect-square overflow-hidden bg-[#452040]">
@@ -100,7 +100,7 @@ export function VolunteerPage() {
 
       {/* Bottom Carousel CTA */}
       <section className="bg-[#f8f4ee] py-14 px-6">
-        <div className="relative max-w-[780px] mx-auto">
+        <div className="relative max-w-[960px] mx-auto">
           <button
             type="button"
             aria-label="Previous volunteer highlight"

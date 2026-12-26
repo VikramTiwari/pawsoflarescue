@@ -31,7 +31,7 @@ export function BirthdayFundraiserPage() {
 
   return (
     <div className="w-full bg-[#f8f4ee] py-14 px-6">
-      <div className="max-w-[920px] mx-auto grid grid-cols-1 md:grid-cols-[0.9fr_1.1fr] gap-10 items-center">
+      <div className="max-w-[1120px] mx-auto grid grid-cols-1 md:grid-cols-[0.9fr_1.1fr] gap-12 items-center">
         <div className="flex justify-center">
           <img
             src="/images/donate-rooney.webp"

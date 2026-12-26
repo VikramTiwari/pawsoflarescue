@@ -42,7 +42,7 @@ export function StayPage() {
 
       {/* Support Details */}
       <section className="w-full bg-[#f2f9fa] py-16">
-        <div className="max-w-[960px] mx-auto px-6 text-center">
+        <div className="max-w-[1240px] mx-auto px-6 sm:px-8 text-center">
           <h1 className="font-display font-bold text-[30px] sm:text-[34px] text-[#1a1a1a] mb-4">
             Supporting Tails, Alongside You
           </h1>

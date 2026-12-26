@@ -10,7 +10,7 @@ export function HomePage() {
           aria-hidden="true"
           className="absolute inset-0 hero-paw-watermark"
         />
-        <div className="relative max-w-[1040px] mx-auto px-6 pt-6 pb-0 grid grid-cols-1 md:grid-cols-[1.02fr_1fr] items-end gap-6 min-h-[500px]">
+        <div className="relative max-w-[1320px] mx-auto px-6 sm:px-8 pt-6 pb-0 grid grid-cols-1 md:grid-cols-[1.02fr_1fr] items-end gap-8 min-h-[520px]">
           {/* Left Copy */}
           <div className="pb-12 md:pb-16 pt-2 flex flex-col items-start">
             <img
@@ -21,10 +21,10 @@ export function HomePage() {
               decoding="async"
               className="h-[78px] w-auto object-contain mb-5"
             />
-            <h1 className="font-display font-bold text-[38px] sm:text-[48px] leading-[1.08] tracking-[-0.01em] text-[#1a1a1a] mb-5 max-w-[440px]">
+            <h1 className="font-display font-bold text-[38px] sm:text-[48px] lg:text-[52px] leading-[1.08] tracking-[-0.01em] text-[#1a1a1a] mb-5 max-w-[540px]">
               Keeping dogs and their families together
             </h1>
-            <p className="text-[16px] leading-[1.5] text-[#555555] max-w-[390px] mb-8 font-normal">
+            <p className="text-[16px] leading-[1.5] text-[#555555] max-w-[470px] mb-8 font-normal">
               If you&apos;re struggling to care for your dog, we&apos;re here to listen and help you
               find support so you can keep your dog happy, healthy and at home.
             </p>
@@ -45,7 +45,7 @@ export function HomePage() {
               height={876}
               fetchPriority="high"
               decoding="async"
-              className="w-full max-w-[470px] h-auto object-contain block select-none"
+              className="w-full max-w-[540px] h-auto object-contain block select-none"
             />
           </div>
         </div>
@@ -53,7 +53,7 @@ export function HomePage() {
 
       {/* Band 2: S.T.A.Y. Program */}
       <section className="w-full bg-white py-16 md:py-20">
-        <div className="max-w-[1000px] mx-auto px-6 grid grid-cols-1 md:grid-cols-2 items-center gap-10 md:gap-14">
+        <div className="max-w-[1280px] mx-auto px-6 sm:px-8 grid grid-cols-1 md:grid-cols-2 items-center gap-10 md:gap-16">
           <div className="flex justify-center md:justify-end">
             <img
               src="/images/home-stay.webp"
@@ -62,10 +62,10 @@ export function HomePage() {
               height={591}
               loading="lazy"
               decoding="async"
-              className="w-full max-w-[410px] aspect-[4/3.1] object-cover rounded-[12px]"
+              className="w-full max-w-[500px] aspect-[4/3.1] object-cover rounded-[12px]"
             />
           </div>
-          <div className="flex flex-col items-start max-w-[420px]">
+          <div className="flex flex-col items-start max-w-[520px]">
             <h2 className="font-display font-bold text-[34px] sm:text-[38px] tracking-[0.04em] text-[#1a1a1a] mb-3 leading-[1.15]">
               S.T.A.Y. Program
             </h2>
@@ -93,8 +93,8 @@ export function HomePage() {
 
       {/* Band 3: Looking to re-home your dog? / P.A.S.S. */}
       <section className="w-full bg-[#f2f9fa] py-14 md:py-16">
-        <div className="max-w-[980px] mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          <div className="max-w-[500px]">
+        <div className="max-w-[1280px] mx-auto px-6 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+          <div className="max-w-[660px]">
             <h2 className="font-display font-bold text-[28px] sm:text-[32px] tracking-[0.06em] text-[#1a1a1a] mb-3 leading-[1.2]">
               Looking to re-home your dog?
             </h2>
@@ -114,7 +114,7 @@ export function HomePage() {
 
       {/* Band 4: Adoptable Dogs */}
       <section className="w-full bg-white py-16 md:py-20">
-        <div className="max-w-[1060px] mx-auto px-6 grid grid-cols-1 md:grid-cols-[1.1fr_1fr] items-center gap-10 md:gap-12">
+        <div className="max-w-[1320px] mx-auto px-6 sm:px-8 grid grid-cols-1 md:grid-cols-[1.15fr_1fr] items-center gap-10 md:gap-16">
           <div>
             <img
               src="/images/home-adoptable-mick.webp"
@@ -126,7 +126,7 @@ export function HomePage() {
               className="w-full aspect-square object-cover rounded-[12px]"
             />
           </div>
-          <div className="flex flex-col items-start max-w-[430px]">
+          <div className="flex flex-col items-start max-w-[520px]">
             <h2 className="font-display font-bold text-[34px] sm:text-[38px] tracking-[0.04em] text-[#1a1a1a] mb-3 leading-[1.15]">
               Adoptable Dogs
             </h2>
@@ -156,7 +156,7 @@ export function HomePage() {
       {/* Band 5: Help rescue dogs at no cost to you! (Ralph's Rewards) */}
       <section className="relative bg-[#f8f4ee] overflow-hidden py-16 md:py-20">
         <div aria-hidden="true" className="absolute inset-0 paw-watermark" />
-        <div className="relative max-w-[680px] mx-auto px-6 text-center flex flex-col items-center">
+        <div className="relative max-w-[820px] mx-auto px-6 text-center flex flex-col items-center">
           <h2 className="font-display font-bold text-[32px] sm:text-[38px] tracking-[0.02em] text-[#1a1a1a] mb-4 leading-[1.15]">
             Help rescue dogs at no cost to you!
           </h2>

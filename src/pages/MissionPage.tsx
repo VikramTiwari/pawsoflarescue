@@ -1,7 +1,7 @@
 export function MissionPage() {
   return (
     <div className="w-full bg-white py-6 px-4 sm:px-6">
-      <div className="relative max-w-[1000px] mx-auto overflow-hidden min-h-[520px] flex items-center justify-end p-6 sm:p-10">
+      <div className="relative max-w-[1280px] mx-auto overflow-hidden min-h-[540px] flex items-center justify-end p-6 sm:p-12">
         <img
           src="/images/mission-dog.webp"
           alt="Happy tricolor rescue dog running joyfully on the grass"

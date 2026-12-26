@@ -84,7 +84,7 @@ export function FosterPage() {
     <div className="w-full">
       {/* Hero */}
       <section className="w-full bg-[#f8f4ee] py-12 md:py-16">
-        <div className="max-w-[1040px] mx-auto px-6 grid grid-cols-1 md:grid-cols-[0.88fr_1.12fr] gap-10 items-center">
+        <div className="max-w-[1320px] mx-auto px-6 sm:px-8 grid grid-cols-1 md:grid-cols-[0.88fr_1.12fr] gap-12 items-center">
           <div>
             <h1 className="font-display font-bold text-[36px] sm:text-[42px] leading-[1.12] text-[#1a1a1a] mb-6">
               Fosters are the HEROES of the rescue world!
@@ -130,7 +130,7 @@ export function FosterPage() {
 
       {/* All you need to provide is love */}
       <section className="w-full bg-white py-16 md:py-20">
-        <div className="max-w-[960px] mx-auto px-6 text-center">
+        <div className="max-w-[1240px] mx-auto px-6 sm:px-8 text-center">
           <h2 className="font-display font-bold text-[32px] sm:text-[38px] text-[#1a1a1a] mb-3">
             All you need to provide is{' '}
             <span className="italic text-[#5a2d54] font-semibold">love</span>
@@ -183,8 +183,8 @@ export function FosterPage() {
 
       {/* FAQs */}
       <section id="faqs" className="w-full bg-[#f8f4ee] py-16">
-        <div className="max-w-[1060px] mx-auto px-6">
-          <div className="bg-white max-w-[920px] mx-auto py-12 px-6 text-center mb-12">
+        <div className="max-w-[1320px] mx-auto px-6 sm:px-8">
+          <div className="bg-white max-w-[1160px] mx-auto py-12 px-6 text-center mb-12">
             <h2 className="font-display font-bold text-[34px] text-[#1a1a1a] mb-3">FAQs</h2>
             <p className="text-[15px] text-[#555555] mb-6">
               <a
@@ -230,7 +230,7 @@ export function FosterPage() {
 
       {/* Foster Stories Preview */}
       <section className="w-full bg-white py-16 md:py-20">
-        <div className="max-w-[1040px] mx-auto px-6">
+        <div className="max-w-[1320px] mx-auto px-6 sm:px-8">
           <h2 className="text-center font-display font-bold text-[34px] text-[#5a2d54] mb-10">
             Foster stories
           </h2>

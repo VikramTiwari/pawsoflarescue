@@ -52,7 +52,7 @@ export function LearnAboutAdoptionPage() {
   return (
     <div className="w-full bg-white">
       {/* Why Adopt? */}
-      <section id="why-adopt" className="max-w-[1040px] mx-auto px-6 py-16 md:py-20">
+      <section id="why-adopt" className="max-w-[1320px] mx-auto px-6 sm:px-8 py-16 md:py-20">
         <div className="grid grid-cols-1 md:grid-cols-[1fr_1.05fr] gap-12 items-center">
           <div>
             <h1 className="font-display font-bold text-[40px] sm:text-[46px] text-[#1a1a1a] mb-8 tracking-[0.02em]">
@@ -93,7 +93,7 @@ export function LearnAboutAdoptionPage() {
       </section>
 
       {/* How does it work? */}
-      <section className="max-w-[1040px] mx-auto px-6 py-12 md:py-16">
+      <section className="max-w-[1320px] mx-auto px-6 sm:px-8 py-12 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-[1fr_1.05fr] gap-12 items-start">
           <div className="md:sticky md:top-36">
             <h2 className="font-display font-bold text-[38px] sm:text-[44px] text-[#1a1a1a] mb-5 tracking-[0.02em] leading-[1.15]">

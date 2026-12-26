@@ -12,14 +12,14 @@ const CHECKLIST = [
 export function RehomingPage() {
   return (
     <div className="w-full bg-[#f8f4ee] py-10 md:py-14 px-5 sm:px-6">
-      <div className="max-w-[920px] mx-auto">
+      <div className="max-w-[1160px] mx-auto">
         <div className="text-center mb-5">
           <h1 className="font-display font-bold text-[38px] sm:text-[46px] text-[#1a1a1a] tracking-[0.02em] pb-3 inline-block border-b-2 border-[#ffcd9b]">
             Re- homing your dog
           </h1>
         </div>
 
-        <div className="space-y-5 text-[15px] leading-[1.65] text-[#555555] max-w-[820px] mx-auto mb-10">
+        <div className="space-y-5 text-[15px] leading-[1.65] text-[#555555] max-w-[960px] mx-auto mb-10">
           <p>
             Surrendering your beloved dog is trying and if you&apos;ve found yourself here, please
             re-consider all of your options. A few suggestions before submitting:
@@ -55,7 +55,7 @@ export function RehomingPage() {
         </div>
 
         {/* White Checklist Card matching live_rehomingyourdog.png */}
-        <div className="bg-white rounded-[4px] p-8 sm:p-12 shadow-[0_2px_10px_rgba(0,0,0,0.03)] max-w-[820px] mx-auto">
+        <div className="bg-white rounded-[4px] p-8 sm:p-12 shadow-[0_2px_10px_rgba(0,0,0,0.03)] max-w-[960px] mx-auto">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-8 mb-8">
             <img
               src="/images/adopt-step-1.webp"

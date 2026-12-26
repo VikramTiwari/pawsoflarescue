@@ -210,7 +210,7 @@ export function VolunteerCalendarPage() {
 
   return (
     <div className="w-full bg-white py-14 px-6">
-      <div className="max-w-[900px] mx-auto">
+      <div className="max-w-[1160px] mx-auto">
         <div className="text-center mb-8">
           <h1 className="font-display font-bold text-[38px] sm:text-[46px] text-[#5a2d54] mb-3">
             Volunteer Calendar

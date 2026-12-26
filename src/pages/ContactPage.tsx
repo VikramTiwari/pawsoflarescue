@@ -37,7 +37,7 @@ export function ContactPage() {
 
   return (
     <div className="w-full bg-white py-12 md:py-16 px-6">
-      <div className="max-w-[900px] mx-auto grid grid-cols-1 md:grid-cols-[0.85fr_1.15fr] gap-10 items-start">
+      <div className="max-w-[1160px] mx-auto grid grid-cols-1 md:grid-cols-[0.85fr_1.15fr] gap-12 items-start">
         {/* Direct Contact & Quick Routing Card */}
         <aside className="bg-[#f8f4ee] border border-[#e5dfd7] rounded-[14px] p-6 sm:p-7 space-y-5">
           <div>

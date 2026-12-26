@@ -62,13 +62,13 @@ export function FaqAskGizmoPage() {
 
   return (
     <div className="w-full bg-white py-12 md:py-16">
-      <div className="max-w-[1040px] mx-auto px-6">
+      <div className="max-w-[1320px] mx-auto px-6 sm:px-8">
         {/* Meet Gizmo Header */}
         <h1 className="text-center font-display font-bold text-[40px] sm:text-[48px] text-[#1a1a1a] mb-8">
           Meet Gizmo
         </h1>
 
-        <div className="grid grid-cols-1 md:grid-cols-[360px_1fr] gap-10 items-center max-w-[880px] mx-auto mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-[380px_1fr] gap-12 items-center max-w-[1060px] mx-auto mb-16">
           <div className="flex justify-center">
             <img
               src="/images/gizmo-upright.webp"

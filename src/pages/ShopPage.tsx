@@ -7,7 +7,7 @@ export function ShopPage() {
 
   return (
     <div className="w-full bg-[#faf6f0] relative overflow-hidden">
-      <div className="max-w-[1160px] mx-auto px-10 md:px-16 py-16 md:py-24 relative">
+      <div className="max-w-[1320px] mx-auto px-10 md:px-16 py-16 md:py-24 relative">
         <button
           type="button"
           aria-label="Previous merch banner"

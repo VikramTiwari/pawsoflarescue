@@ -31,7 +31,7 @@ export function PostDetailPage() {
 
   return (
     <div className="w-full bg-white py-10 md:py-14">
-      <article className="max-w-[780px] mx-auto px-5 sm:px-6">
+      <article className="max-w-[820px] mx-auto px-5 sm:px-6">
         <div className="flex items-center justify-between gap-4 mb-6">
           <Link
             to="/resources"
@@ -147,7 +147,7 @@ export function PostDetailPage() {
       </article>
 
       {related.length > 0 && (
-        <section className="max-w-[960px] mx-auto px-5 sm:px-6 mt-16 pt-12 border-t border-[#e5e5e5]">
+        <section className="max-w-[1280px] mx-auto px-5 sm:px-8 mt-16 pt-12 border-t border-[#e5e5e5]">
           <h2 className="font-display font-bold text-[24px] text-[#1a1a1a] mb-6">Recent Posts</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {related.map((item) => (

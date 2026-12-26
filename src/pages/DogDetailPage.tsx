@@ -24,7 +24,7 @@ export function DogDetailPage() {
 
   return (
     <div className="w-full bg-white py-10 md:py-14">
-      <div className="max-w-[980px] mx-auto px-5 sm:px-6">
+      <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
         <div className="flex items-center justify-between gap-4 mb-6">
           <Link
             to="/adoptabledogs"

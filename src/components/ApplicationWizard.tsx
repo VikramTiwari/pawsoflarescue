@@ -383,7 +383,7 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
 
   return (
     <div className="w-full bg-[#f8f4ee] py-10 md:py-14 pb-28 sm:pb-14">
-      <div className="max-w-[880px] mx-auto px-4 sm:px-6 space-y-5">
+      <div className="max-w-[980px] mx-auto px-4 sm:px-6 space-y-5">
         <header className="text-center space-y-2">
           <p className="text-[12px] font-display font-bold uppercase tracking-[0.08em] text-[#5a2d54]">
             {schema.eyebrow}

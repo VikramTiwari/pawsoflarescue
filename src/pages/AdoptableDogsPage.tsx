@@ -42,7 +42,7 @@ export function AdoptableDogsPage() {
 
   return (
     <div className="w-full bg-white py-10 md:py-14">
-      <div className="max-w-[1040px] mx-auto px-5 sm:px-6">
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8">
         <div className="text-center mb-8">
           <h1 className="font-display font-bold text-[36px] sm:text-[44px] text-[#5a2d54] leading-tight mb-2">
             Adoptable Dogs

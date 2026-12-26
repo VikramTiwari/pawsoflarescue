@@ -50,7 +50,7 @@ export function ResourcesPage() {
 
   return (
     <div className="w-full bg-white py-8 md:py-12">
-      <div className="max-w-[940px] mx-auto px-5 sm:px-6">
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8">
         <div className="mb-6">
           <h1 className="font-display font-bold text-[32px] sm:text-[38px] text-[#5a2d54] leading-tight">
             {activeHeading}
@@ -137,16 +137,16 @@ export function ResourcesPage() {
             </button>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {shownPosts.map((post) => (
               <article
                 key={post.slug}
                 data-testid="resource-post-card"
-                className="border border-[#e0e0e0] rounded-[6px] bg-white grid grid-cols-1 sm:grid-cols-[380px_1fr] overflow-hidden hover:border-[#c9b4c6] transition-colors"
+                className="border border-[#e0e0e0] rounded-[8px] bg-white flex flex-col overflow-hidden hover:border-[#c9b4c6] transition-colors h-full"
               >
                 <Link
                   to={`/post/${post.slug}`}
-                  className={`relative block h-[220px] sm:h-[250px] overflow-hidden ${
+                  className={`relative block h-[220px] overflow-hidden shrink-0 ${
                     post.categories.includes('Ask Gizmo') ? 'bg-white' : 'bg-[#f8f4ee]'
                   }`}
                 >
@@ -240,7 +240,7 @@ export function ResourcesPage() {
             ))}
 
             {remaining > 0 && (
-              <div className="text-center pt-4">
+              <div className="text-center pt-4 lg:col-span-2">
                 <button
                   type="button"
                   onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}

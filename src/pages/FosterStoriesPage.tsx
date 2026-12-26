@@ -37,7 +37,7 @@ export function FosterStoriesPage() {
         </p>
       </section>
 
-      <section className="max-w-[1040px] mx-auto px-6 py-16">
+      <section className="max-w-[1320px] mx-auto px-6 sm:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {STORIES.map((story) => (
             <article
@@ -72,7 +72,7 @@ export function FosterStoriesPage() {
       </section>
 
       <section className="bg-[#f2f9fa] py-16 px-6">
-        <div className="max-w-[960px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+        <div className="max-w-[1240px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <img
             src="/images/story-carlos-banner.webp"
             alt="Happy rescue dog in loving foster home"

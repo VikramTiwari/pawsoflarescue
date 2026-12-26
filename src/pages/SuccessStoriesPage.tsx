@@ -66,7 +66,7 @@ export function SuccessStoriesPage() {
         </p>
       </section>
 
-      <section className="max-w-[1040px] mx-auto px-6 py-14">
+      <section className="max-w-[1320px] mx-auto px-6 sm:px-8 py-14">
         <h2 className="font-display font-bold text-[32px] text-[#1a1a1a] mb-8 text-center">
           Adoption Stories
         </h2>

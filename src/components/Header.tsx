@@ -55,7 +55,7 @@ export function Header() {
       }`}
     >
       {/* Top Row: Logo + Action Pills */}
-      <div className="max-w-[1040px] mx-auto px-5 sm:px-6 pt-3 pb-2 flex items-center justify-between gap-4">
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 pt-3 pb-2 flex items-center justify-between gap-4">
         <Link
           to="/"
           className="inline-flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5a2d54] rounded"
@@ -128,7 +128,7 @@ export function Header() {
         aria-label="Primary navigation"
         className="hidden md:block w-full bg-white"
       >
-        <ul className="max-w-[920px] mx-auto px-6 flex items-center justify-center gap-12 lg:gap-16 h-[44px]">
+        <ul className="max-w-[1160px] mx-auto px-6 flex items-center justify-center gap-12 lg:gap-20 h-[44px]">
           {NAV_ITEMS.map((item) => {
             const isActive =
               pathname === item.to ||

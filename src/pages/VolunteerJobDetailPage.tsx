@@ -12,7 +12,7 @@ export function VolunteerJobDetailPage() {
 
   return (
     <div className="w-full bg-white py-12 md:py-16">
-      <div className="max-w-[820px] mx-auto px-6">
+      <div className="max-w-[960px] mx-auto px-6">
         <Link
           to="/volunteerjobs"
           className="inline-flex items-center gap-1 text-[14px] font-display font-medium text-[#5a2d54] hover:underline mb-6"
