@@ -12,9 +12,10 @@ test.describe('Public Website UX Improvements (Batches 1-5)', () => {
 
     const header = page.locator('header');
     await expect(header.getByRole('link', { name: 'Donate' })).toHaveAttribute('href', '/donate');
-    await expect(header.getByRole('link', { name: 'Sign In' })).toHaveAttribute('href', '/login');
+    await expect(header.getByRole('link', { name: 'Sign In' })).toHaveCount(0);
 
     const footer = page.locator('footer');
+    await expect(footer.getByRole('link', { name: 'Sign In' })).toHaveAttribute('href', '/login');
     await expect(footer.getByRole('link', { name: '310-845-6418' })).toHaveAttribute(
       'href',
       'tel:310-845-6418'

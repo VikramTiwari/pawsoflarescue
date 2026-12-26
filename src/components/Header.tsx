@@ -1,14 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronDown, Heart, User } from 'lucide-react';
+import { Menu, X, ChevronDown, Heart } from 'lucide-react';
 import { NAV_ITEMS } from '../data/siteData';
-import { useCrm } from '../crm/store';
 import { prefetchRoute } from '../lib/routePrefetch';
 import { ArrowCircleIcon } from './Icons';
 
 export function Header() {
   const { pathname } = useLocation();
-  const { authUser } = useCrm();
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
@@ -99,15 +97,6 @@ export function Header() {
           >
             <Heart className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Donate</span>
-          </Link>
-          <Link
-            to={authUser ? '/portal' : '/login'}
-            onMouseEnter={() => prefetchRoute(authUser ? '/portal' : '/login')}
-            onFocus={() => prefetchRoute(authUser ? '/portal' : '/login')}
-            className="inline-flex items-center justify-center gap-1.5 border border-[#5a2d54]/30 hover:border-[#5a2d54] text-[#5a2d54] font-display font-semibold text-[12.5px] px-3.5 py-2 rounded-full transition-colors whitespace-nowrap"
-          >
-            <User className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{authUser ? 'Portal' : 'Sign In'}</span>
           </Link>
         </div>
 
@@ -229,22 +218,13 @@ export function Header() {
               <span>Adopt a Dog</span>
               <ArrowCircleIcon className="w-[17px] h-[17px]" />
             </Link>
-            <div className="grid grid-cols-2 gap-2">
-              <Link
-                to="/donate"
-                className="inline-flex items-center justify-center gap-1.5 bg-[#5a2d54] text-white font-display font-semibold text-[14px] px-4 py-2.5 rounded-full"
-              >
-                <Heart className="w-4 h-4" aria-hidden="true" />
-                <span>Donate</span>
-              </Link>
-              <Link
-                to={authUser ? '/portal' : '/login'}
-                className="inline-flex items-center justify-center gap-1.5 border border-[#5a2d54] text-[#5a2d54] font-display font-semibold text-[14px] px-4 py-2.5 rounded-full"
-              >
-                <User className="w-4 h-4" aria-hidden="true" />
-                <span>{authUser ? 'Portal' : 'Sign In'}</span>
-              </Link>
-            </div>
+            <Link
+              to="/donate"
+              className="inline-flex items-center justify-center gap-1.5 bg-[#5a2d54] text-white font-display font-semibold text-[14px] px-4 py-2.5 rounded-full"
+            >
+              <Heart className="w-4 h-4" aria-hidden="true" />
+              <span>Donate</span>
+            </Link>
           </div>
           <nav aria-label="Mobile navigation" className="px-5 py-3 divide-y divide-[#eee]">
             {NAV_ITEMS.map((item) => {

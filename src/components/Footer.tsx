@@ -5,7 +5,7 @@ import { EXTERNAL_LINKS, FOOTER_COLUMNS, ORG_INFO } from '../data/siteData';
 import { useCrm } from '../crm/store';
 
 export function Footer() {
-  const { addMessage } = useCrm();
+  const { addMessage, authUser } = useCrm();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'error' | 'subscribed'>('idle');
   const [einCopied, setEinCopied] = useState(false);
@@ -190,7 +190,16 @@ export function Footer() {
         {/* Column 2: ADOPT & OUR ORGANIZATION */}
         <div className="flex flex-col gap-10 md:pt-1">
           <FooterGroup {...FOOTER_COLUMNS.adopt} />
-          <FooterGroup {...FOOTER_COLUMNS.org} />
+          <FooterGroup
+            heading={FOOTER_COLUMNS.org.heading}
+            links={FOOTER_COLUMNS.org.links.map((item) =>
+              item.to === '/login'
+                ? authUser
+                  ? { label: 'Member Portal', to: '/portal' }
+                  : { label: 'Sign In', to: '/login' }
+                : item
+            )}
+          />
         </div>
 
         {/* Column 3: FOSTER & WAYS TO HELP */}
