@@ -120,7 +120,16 @@ export function PostDetailPage() {
                     Have a question for Gizmo?
                   </h2>
                   <p className="text-[14px] text-[#555555] mt-0.5">
-                    Ask our advice column or email{' '}
+                    Ask our advice column, DM{' '}
+                    <a
+                      href="https://www.instagram.com/pawsoflarescue"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#0d54c7] underline"
+                    >
+                      @pawsoflarescue
+                    </a>
+                    , or email{' '}
                     <a href="mailto:info@pawsoflarescue.org" className="text-[#0d54c7] underline">
                       info@pawsoflarescue.org
                     </a>

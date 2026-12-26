@@ -21,7 +21,7 @@ const LEAD_IN_RE = /^([A-Za-z0-9'"’&/() -]{2,52}?)\s*:\s+(.+)$/;
 const BULLET_PREFIX_RE = /^\s*[*•·]\s+(.+)$/;
 const SIGNATURE_RE = /^[-–—]\s*([A-Z][A-Za-z .]{1,36})$/;
 const LEGACY_CTA_RE =
-  /^(Did this remind you of something|Go for it and ask him HERE|¿Te record[oó] esto|·\s*(email us|email at|private message|private messenger|Envíanos un correo|un mensaje privado))/i;
+  /^(Did this remind you of something|Go for it and ask him HERE|¿Te record[oó] esto|·\s*(email us|email at|private message|private messenger|direct message|Envíanos un correo|un mensaje privado|mándanos un mensaje))/i;
 
 function cleanSpacing(raw: string): string {
   return raw
@@ -33,33 +33,75 @@ function cleanSpacing(raw: string): string {
     .trim();
 }
 
+const INLINE_LINK_RE =
+  /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,})|(https?:\/\/[^\s,)"”’]+)|(www\.[A-Za-z0-9.-]+\.[a-z]{2,}(?:\/[^\s,)"”’]*)?)|\b([a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|us|shop|app|pets|dog|vet)(?:\/[^\s,)"”’]*)?)|((?:^|[\s(:“"'])@[A-Za-z0-9._]{2,30})/g;
+
 function renderInlineLinks(text: string): ReactNode {
-  const parts = text.split(/(info@pawsoflarescue\.org|volunteer@pawsoflarescue\.org|https?:\/\/[^\s)]+|www\.facebook\.com\/[^\s)]+)/gi);
-  if (parts.length === 1) return text;
-  return parts.map((part, idx) => {
-    if (/^(info|volunteer)@pawsoflarescue\.org$/i.test(part)) {
-      return (
-        <a key={idx} href={`mailto:${part}`} className="text-[#0d54c7] underline hover:text-[#093e96]">
-          {part}
+  const nodes: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  INLINE_LINK_RE.lastIndex = 0;
+
+  while ((match = INLINE_LINK_RE.exec(text)) !== null) {
+    const [full, email, fullUrl, wwwUrl, bareDomain, prefixedHandle] = match;
+    let start = match.index;
+    let token = full;
+
+    // Preserve any leading whitespace/punctuation captured before an @handle
+    if (prefixedHandle && !token.startsWith('@')) {
+      const atPos = token.indexOf('@');
+      start += atPos;
+      token = token.slice(atPos);
+    }
+
+    // Keep trailing sentence punctuation outside the hyperlink
+    const punctMatch = token.match(/[.,;:!?]+$/);
+    let trailing = '';
+    if (punctMatch) {
+      trailing = punctMatch[0];
+      token = token.slice(0, -trailing.length);
+    }
+
+    if (start > lastIndex) nodes.push(text.slice(lastIndex, start));
+
+    const linkCls = 'text-[#0d54c7] underline hover:text-[#093e96] break-words';
+    if (email) {
+      nodes.push(
+        <a key={start} href={`mailto:${token}`} className={linkCls}>
+          {token}
         </a>
       );
-    }
-    if (/^(https?:\/\/|www\.facebook\.com\/)/i.test(part)) {
-      const href = part.startsWith('http') ? part : `https://${part}`;
-      return (
+    } else if (fullUrl || wwwUrl || bareDomain) {
+      const href = token.startsWith('http') ? token : `https://${token}`;
+      nodes.push(
+        <a key={start} href={href} target="_blank" rel="noopener noreferrer" className={linkCls}>
+          {token}
+        </a>
+      );
+    } else if (prefixedHandle) {
+      const handle = token.slice(1);
+      nodes.push(
         <a
-          key={idx}
-          href={href}
+          key={start}
+          href={`https://www.instagram.com/${encodeURIComponent(handle)}/`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#0d54c7] underline hover:text-[#093e96] break-all"
+          className={linkCls}
         >
-          {part}
+          {token}
         </a>
       );
+    } else {
+      nodes.push(token);
     }
-    return <span key={idx}>{part}</span>;
-  });
+
+    if (trailing) nodes.push(trailing);
+    lastIndex = match.index + full.length;
+  }
+
+  if (nodes.length === 0) return text;
+  if (lastIndex < text.length) nodes.push(text.slice(lastIndex));
+  return nodes;
 }
 
 function parseBlocks(paragraphs: string[], isAskGizmo: boolean): Block[] {
