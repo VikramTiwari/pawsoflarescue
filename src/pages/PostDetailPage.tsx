@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Share2, Check, Clock } from 'lucide-react';
 import { BLOG_POSTS_INDEX, findPostSummaryBySlug } from '../data/postsIndex';
 import { BLOG_POST_BODIES } from '../data/postsBodies';
+import { RichArticleBody } from '../components/RichArticleBody';
 import { NotFoundPage } from './NotFoundPage';
 
 export function PostDetailPage() {
@@ -89,18 +90,49 @@ export function PostDetailPage() {
           <img
             src={post.cover}
             alt={post.title}
-            className="w-full max-h-[460px] object-cover rounded-[8px] mb-8"
-          
-            loading="lazy"
+            className={
+              post.categories.includes('Ask Gizmo')
+                ? 'w-full max-h-[260px] object-contain rounded-[10px] bg-white border border-[#ece6df] p-4 mb-6'
+                : 'w-full max-h-[460px] object-cover rounded-[10px] mb-8'
+            }
             decoding="async"
           />
         )}
 
-        <div className="space-y-4 text-[16px] leading-[1.7] text-[#333333]">
-          {post.paragraphs.map((para, i) => (
-            <p key={i}>{para}</p>
-          ))}
-        </div>
+        <RichArticleBody
+          paragraphs={post.paragraphs}
+          isAskGizmo={post.categories.includes('Ask Gizmo')}
+        />
+
+        {post.categories.includes('Ask Gizmo') && (
+          <aside className="mt-8 bg-[#f8f4ee] border border-[#e5dfd7] rounded-[12px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display font-bold text-[18px] text-[#5a2d54]">
+                Have a question for Gizmo?
+              </h2>
+              <p className="text-[14px] text-[#555555] mt-0.5">
+                Ask our advice column or email{' '}
+                <a href="mailto:info@pawsoflarescue.org" className="text-[#0d54c7] underline">
+                  info@pawsoflarescue.org
+                </a>
+                .
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2.5 shrink-0">
+              {post.slug.includes('foster') && (
+                <Link to="/foster-application" className="btn-plum text-[13.5px] px-5 py-2">
+                  Apply to Foster
+                </Link>
+              )}
+              <Link
+                to="/faq-askgizmo"
+                className="px-5 py-2 rounded-full border border-[#5a2d54] text-[#5a2d54] hover:bg-[#f3edf2] font-display font-semibold text-[13.5px]"
+              >
+                Ask Gizmo
+              </Link>
+            </div>
+          </aside>
+        )}
 
         {post.links && post.links.length > 0 && (
           <aside className="mt-8 bg-[#f8f4ee] border border-[#e5dfd7] rounded-[10px] p-5">
