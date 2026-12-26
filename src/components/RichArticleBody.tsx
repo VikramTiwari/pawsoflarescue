@@ -73,7 +73,7 @@ function parseBlocks(paragraphs: string[], isAskGizmo: boolean): Block[] {
     }
 
     // Short colon-terminated subheading (allow abbreviations like "L.A.")
-    if (text.endsWith(':') && text.length <= 72 && !/\.\s/.test(text)) {
+    if (text.endsWith(':') && text.length <= 72 && !/[a-z]{2,}\.\s/.test(text)) {
       flushList();
       blocks.push({ kind: 'h3', text });
       continue;
