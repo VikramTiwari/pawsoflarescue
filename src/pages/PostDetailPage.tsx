@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Share2, Check, Clock } from 'lucide-react';
 import { BLOG_POSTS_INDEX, findPostSummaryBySlug } from '../data/postsIndex';
 import { BLOG_POST_BODIES } from '../data/postsBodies';
+import { POST_INLINE_LINKS } from '../data/postInlineLinks';
 import { RichArticleBody } from '../components/RichArticleBody';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -102,6 +103,7 @@ export function PostDetailPage() {
         <RichArticleBody
           paragraphs={post.paragraphs}
           isAskGizmo={post.categories.includes('Ask Gizmo')}
+          inlineAnchors={POST_INLINE_LINKS[post.slug]}
         />
 
         {(() => {

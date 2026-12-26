@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { EXTERNAL_LINKS } from '../data/siteData';
+import type { InlineAnchor } from '../data/postInlineLinks';
 
 interface RichArticleBodyProps {
   paragraphs: string[];
   isAskGizmo?: boolean;
+  inlineAnchors?: InlineAnchor[];
 }
 
 type Block =
@@ -76,7 +79,7 @@ function renderSocialPhrases(text: string, keyBase: number): ReactNode[] {
   return out;
 }
 
-function renderInlineLinks(text: string): ReactNode {
+function renderAutoTokens(text: string, keySeed = 0): ReactNode {
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -102,19 +105,19 @@ function renderInlineLinks(text: string): ReactNode {
       token = token.slice(0, -trailing.length);
     }
 
-    if (start > lastIndex) nodes.push(...renderSocialPhrases(text.slice(lastIndex, start), lastIndex));
+    if (start > lastIndex) nodes.push(...renderSocialPhrases(text.slice(lastIndex, start), keySeed + lastIndex));
 
     const linkCls = 'text-[#0d54c7] underline hover:text-[#093e96] break-words';
     if (email) {
       nodes.push(
-        <a key={start} href={`mailto:${token}`} className={linkCls}>
+        <a key={`${keySeed}-${start}`} href={`mailto:${token}`} className={linkCls}>
           {token}
         </a>
       );
     } else if (fullUrl || wwwUrl || bareDomain) {
       const href = token.startsWith('http') ? token : `https://${token}`;
       nodes.push(
-        <a key={start} href={href} target="_blank" rel="noopener noreferrer" className={linkCls}>
+        <a key={`${keySeed}-${start}`} href={href} target="_blank" rel="noopener noreferrer" className={linkCls}>
           {token}
         </a>
       );
@@ -122,7 +125,7 @@ function renderInlineLinks(text: string): ReactNode {
       const handle = token.slice(1);
       nodes.push(
         <a
-          key={start}
+          key={`${keySeed}-${start}`}
           href={`https://www.instagram.com/${encodeURIComponent(handle)}/`}
           target="_blank"
           rel="noopener noreferrer"
@@ -140,11 +143,92 @@ function renderInlineLinks(text: string): ReactNode {
   }
 
   if (nodes.length === 0) {
-    const social = renderSocialPhrases(text, 0);
+    const social = renderSocialPhrases(text, keySeed);
     return social.length === 1 ? social[0] : social;
   }
-  if (lastIndex < text.length) nodes.push(...renderSocialPhrases(text.slice(lastIndex), lastIndex));
+  if (lastIndex < text.length) nodes.push(...renderSocialPhrases(text.slice(lastIndex), keySeed + lastIndex));
   return nodes;
+}
+
+function renderAnchorNode(label: string, url: string, key: string): ReactNode {
+  const linkCls = 'text-[#0d54c7] underline hover:text-[#093e96] break-words';
+  if (url.startsWith('/')) {
+    return (
+      <Link key={key} to={url} className={linkCls}>
+        {label}
+      </Link>
+    );
+  }
+  return (
+    <a key={key} href={url} target="_blank" rel="noopener noreferrer" className={linkCls}>
+      {label}
+    </a>
+  );
+}
+
+function renderInlineLinks(
+  text: string,
+  anchors?: InlineAnchor[],
+  usedAnchors?: Set<string>
+): ReactNode {
+  if (!anchors || anchors.length === 0) return renderAutoTokens(text);
+
+  // Split recursively applying each explicit anchor on unmatched text segments (first occurrence per article)
+  let segments: (string | ReactNode)[] = [text];
+  const sorted = [...anchors].sort((a, b) => b.match.length - a.match.length);
+
+  for (let ai = 0; ai < sorted.length; ai++) {
+    const anchor = sorted[ai];
+    const anchorKey = `${anchor.match.toLowerCase()}::${anchor.url}`;
+    if (usedAnchors?.has(anchorKey)) continue;
+
+    const nextSegs: (string | ReactNode)[] = [];
+    let matchedOnce = false;
+    const escaped = anchor.match.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9])`, 'i');
+
+    for (let si = 0; si < segments.length; si++) {
+      const seg = segments[si];
+      if (typeof seg !== 'string' || matchedOnce) {
+        nextSegs.push(seg);
+        continue;
+      }
+      const m = re.exec(seg);
+      if (!m) {
+        nextSegs.push(seg);
+        continue;
+      }
+      matchedOnce = true;
+      usedAnchors?.add(anchorKey);
+      const idx = m.index;
+      const matched = seg.slice(idx, idx + anchor.match.length);
+      const before = seg.slice(0, idx);
+      const after = seg.slice(idx + anchor.match.length);
+      if (before) nextSegs.push(before);
+
+      if (anchor.linkText) {
+        const subIdx = matched.toLowerCase().indexOf(anchor.linkText.toLowerCase());
+        if (subIdx !== -1) {
+          const subBefore = matched.slice(0, subIdx);
+          const subText = matched.slice(subIdx, subIdx + anchor.linkText.length);
+          const subAfter = matched.slice(subIdx + anchor.linkText.length);
+          if (subBefore) nextSegs.push(subBefore);
+          nextSegs.push(renderAnchorNode(subText, anchor.url, `anc-${ai}-${si}`));
+          if (subAfter) nextSegs.push(subAfter);
+        } else {
+          nextSegs.push(renderAnchorNode(matched, anchor.url, `anc-${ai}-${si}`));
+        }
+      } else {
+        nextSegs.push(renderAnchorNode(matched, anchor.url, `anc-${ai}-${si}`));
+      }
+      if (after) nextSegs.push(after);
+    }
+    segments = nextSegs;
+  }
+
+  return segments.map((seg, i) =>
+    typeof seg === 'string' ? <span key={`seg-${i}`}>{renderAutoTokens(seg, i * 1000)}</span> : seg
+  );
 }
 
 function parseBlocks(paragraphs: string[], isAskGizmo: boolean): Block[] {
@@ -263,8 +347,13 @@ function parseBlocks(paragraphs: string[], isAskGizmo: boolean): Block[] {
   return blocks;
 }
 
-export function RichArticleBody({ paragraphs, isAskGizmo = false }: RichArticleBodyProps) {
+export function RichArticleBody({
+  paragraphs,
+  isAskGizmo = false,
+  inlineAnchors,
+}: RichArticleBodyProps) {
   const blocks = parseBlocks(paragraphs, isAskGizmo);
+  const usedAnchors = new Set<string>();
 
   return (
     <div className="space-y-4 text-[17px] leading-[1.75] text-[#2b2b2b]">
@@ -315,10 +404,10 @@ export function RichArticleBody({ paragraphs, isAskGizmo = false }: RichArticleB
                   {item.lead ? (
                     <>
                       <strong className="font-bold text-[#1a1a1a]">{item.lead}:</strong>{' '}
-                      <span>{renderInlineLinks(item.body)}</span>
+                      <span>{renderInlineLinks(item.body, inlineAnchors, usedAnchors)}</span>
                     </>
                   ) : (
-                    <span>{renderInlineLinks(item.body)}</span>
+                    <span>{renderInlineLinks(item.body, inlineAnchors, usedAnchors)}</span>
                   )}
                 </li>
               ))}
@@ -332,7 +421,7 @@ export function RichArticleBody({ paragraphs, isAskGizmo = false }: RichArticleB
               key={i}
               className="mt-6 bg-[#f2f9fa] border border-[#bbe8eb] rounded-[10px] px-5 py-3.5 text-[14.5px] leading-[1.6] text-[#333333]"
             >
-              {renderInlineLinks(block.text)}
+              {renderInlineLinks(block.text, inlineAnchors, usedAnchors)}
             </aside>
           );
         }
@@ -365,7 +454,7 @@ export function RichArticleBody({ paragraphs, isAskGizmo = false }: RichArticleB
 
         return (
           <p key={i} className="max-w-[68ch]">
-            {renderInlineLinks(block.text)}
+            {renderInlineLinks(block.text, inlineAnchors, usedAnchors)}
           </p>
         );
       })}
