@@ -1,19 +1,27 @@
+import type { ReactNode } from 'react';
+
 interface RichArticleBodyProps {
   paragraphs: string[];
   isAskGizmo?: boolean;
 }
 
 type Block =
-  | { kind: 'question'; text: string }
+  | { kind: 'question'; text: string; asker?: string }
   | { kind: 'h2'; text: string }
   | { kind: 'h3'; text: string }
-  | { kind: 'list'; items: { lead: string; body: string }[] }
+  | { kind: 'list'; items: { lead?: string; body: string }[] }
   | { kind: 'note'; text: string }
+  | { kind: 'signature'; text: string }
+  | { kind: 'tags'; items: string[] }
   | { kind: 'p'; text: string };
 
-const NUMBERED_HEADING_RE = /^\d+\.\s+[^.!?\n]{3,90}$/;
+const NUMBERED_HEADING_RE = /^\d+[).]\s+[^.!?\n]{3,90}$/;
 const KNOWN_HEADINGS = new Set(['final thoughts', 'conclusion', 'summary', 'takeaway', 'takeaways']);
 const LEAD_IN_RE = /^([A-Za-z0-9'"’&/() -]{2,52}?)\s*:\s+(.+)$/;
+const BULLET_PREFIX_RE = /^\s*[*•·]\s+(.+)$/;
+const SIGNATURE_RE = /^[-–—]\s*([A-Z][A-Za-z .]{1,36})$/;
+const LEGACY_CTA_RE =
+  /^(Did this remind you of something|Go for it and ask him HERE|¿Te record[oó] esto|·\s*(email us|email at|private message|private messenger|Envíanos un correo|un mensaje privado))/i;
 
 function cleanSpacing(raw: string): string {
   return raw
@@ -25,9 +33,38 @@ function cleanSpacing(raw: string): string {
     .trim();
 }
 
+function renderInlineLinks(text: string): ReactNode {
+  const parts = text.split(/(info@pawsoflarescue\.org|volunteer@pawsoflarescue\.org|https?:\/\/[^\s)]+|www\.facebook\.com\/[^\s)]+)/gi);
+  if (parts.length === 1) return text;
+  return parts.map((part, idx) => {
+    if (/^(info|volunteer)@pawsoflarescue\.org$/i.test(part)) {
+      return (
+        <a key={idx} href={`mailto:${part}`} className="text-[#0d54c7] underline hover:text-[#093e96]">
+          {part}
+        </a>
+      );
+    }
+    if (/^(https?:\/\/|www\.facebook\.com\/)/i.test(part)) {
+      const href = part.startsWith('http') ? part : `https://${part}`;
+      return (
+        <a
+          key={idx}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[#0d54c7] underline hover:text-[#093e96] break-all"
+        >
+          {part}
+        </a>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 function parseBlocks(paragraphs: string[], isAskGizmo: boolean): Block[] {
   const blocks: Block[] = [];
-  let listBuf: { lead: string; body: string }[] = [];
+  let listBuf: { lead?: string; body: string }[] = [];
 
   const flushList = () => {
     if (listBuf.length > 0) {
@@ -39,22 +76,51 @@ function parseBlocks(paragraphs: string[], isAskGizmo: boolean): Block[] {
   for (let i = 0; i < paragraphs.length; i++) {
     const raw = paragraphs[i]?.trim();
     if (!raw) continue;
+
+    // Collect trailing "Tags:" followed by short label lines
+    if (/^tags:$/i.test(raw)) {
+      flushList();
+      const tags: string[] = [];
+      for (let j = i + 1; j < paragraphs.length; j++) {
+        const t = paragraphs[j]?.trim();
+        if (t) tags.push(t);
+      }
+      if (tags.length > 0) blocks.push({ kind: 'tags', items: tags });
+      break;
+    }
+
     const text = cleanSpacing(raw);
 
-    // Skip legacy plain-text footer CTA lines rendered as real buttons below
-    if (
-      isAskGizmo &&
-      (/Did this remind you of something/i.test(text) ||
-        /Go for it and ask him HERE/i.test(text) ||
-        /^[·•]\s*email us:/i.test(text))
-    ) {
+    // Skip legacy plain-text Ask Gizmo contact/CTA lines (replaced by real interactive buttons below)
+    if (isAskGizmo && LEGACY_CTA_RE.test(text)) {
       continue;
     }
 
-    // Opening reader question callout
-    if (i === 0 && isAskGizmo && (/\?\s*[~–-]\s*[A-Za-z]/.test(text) || text.length < 180 && text.includes('?'))) {
+    // Opening reader question callout (EN & ES)
+    if (i === 0 && isAskGizmo) {
+      const tilde = text.match(/^(.*?)\s*[~–]\s*([A-Za-zÀ-ÿ .]+)$/);
+      if (tilde && tilde[1].includes('?')) {
+        flushList();
+        blocks.push({
+          kind: 'question',
+          text: tilde[1].replace(/^¿(?=Gizmo)/i, '').trim(),
+          asker: tilde[2].trim(),
+        });
+        continue;
+      }
+      const weekAsked = text.match(/^(?:This week|Esta semana)\s+([A-Za-zÀ-ÿ]+)\s+(?:asked|pregunt[oó]):\s*(.+)$/i);
+      if (weekAsked) {
+        flushList();
+        blocks.push({ kind: 'question', text: weekAsked[2].trim(), asker: weekAsked[1].trim() });
+        continue;
+      }
+    }
+
+    // Author sign-off ("- Chalisse O.", "- Marc")
+    const sigMatch = SIGNATURE_RE.exec(text);
+    if (sigMatch && text.length <= 42) {
       flushList();
-      blocks.push({ kind: 'question', text });
+      blocks.push({ kind: 'signature', text: sigMatch[1].trim() });
       continue;
     }
 
@@ -65,17 +131,30 @@ function parseBlocks(paragraphs: string[], isAskGizmo: boolean): Block[] {
       continue;
     }
 
-    // Numbered section heading or Final Thoughts
+    // Numbered section heading ("1. ...", "1) ...") or Final Thoughts
     if (NUMBERED_HEADING_RE.test(text) || KNOWN_HEADINGS.has(text.toLowerCase())) {
       flushList();
       blocks.push({ kind: 'h2', text });
       continue;
     }
 
-    // Short colon-terminated subheading (allow abbreviations like "L.A.")
+    // Short colon-terminated subheading (allow single-letter abbreviations like "L.A.")
     if (text.endsWith(':') && text.length <= 72 && !/[a-z]{2,}\.\s/.test(text)) {
       flushList();
       blocks.push({ kind: 'h3', text });
+      continue;
+    }
+
+    // Explicit pseudo-bullet line ("* ...", "• ...", "· ...")
+    const bulletMatch = BULLET_PREFIX_RE.exec(raw);
+    if (bulletMatch) {
+      const inner = cleanSpacing(bulletMatch[1]);
+      const leadInner = LEAD_IN_RE.exec(inner);
+      if (leadInner && leadInner[1].trim().split(/\s+/).length <= 5) {
+        listBuf.push({ lead: leadInner[1].trim(), body: leadInner[2].trim() });
+      } else {
+        listBuf.push({ body: inner });
+      }
       continue;
     }
 
@@ -106,17 +185,16 @@ export function RichArticleBody({ paragraphs, isAskGizmo = false }: RichArticleB
     <div className="space-y-4 text-[17px] leading-[1.75] text-[#2b2b2b]">
       {blocks.map((block, i) => {
         if (block.kind === 'question') {
-          const [qText, asker] = block.text.split(/\s*[~–]\s*/);
           return (
             <blockquote
               key={i}
               className="my-6 bg-[#f8f4ee] border-l-4 border-[#5a2d54] rounded-r-[10px] px-5 py-4"
             >
               <p className="text-[12px] font-display font-bold uppercase tracking-[0.06em] text-[#5a2d54] mb-1">
-                Reader Question{asker ? ` · ${asker.trim()}` : ''}
+                Reader Question{block.asker ? ` · ${block.asker}` : ''}
               </p>
               <p className="text-[18px] font-medium italic text-[#1a1a1a] leading-[1.55]">
-                “{qText.trim()}”
+                “{block.text}”
               </p>
             </blockquote>
           );
@@ -149,8 +227,14 @@ export function RichArticleBody({ paragraphs, isAskGizmo = false }: RichArticleB
             <ul key={i} className="space-y-3 pl-5 list-disc marker:text-[#5a2d54]">
               {block.items.map((item, j) => (
                 <li key={j} className="pl-1">
-                  <strong className="font-bold text-[#1a1a1a]">{item.lead}:</strong>{' '}
-                  <span>{item.body}</span>
+                  {item.lead ? (
+                    <>
+                      <strong className="font-bold text-[#1a1a1a]">{item.lead}:</strong>{' '}
+                      <span>{renderInlineLinks(item.body)}</span>
+                    </>
+                  ) : (
+                    <span>{renderInlineLinks(item.body)}</span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -163,14 +247,40 @@ export function RichArticleBody({ paragraphs, isAskGizmo = false }: RichArticleB
               key={i}
               className="mt-6 bg-[#f2f9fa] border border-[#bbe8eb] rounded-[10px] px-5 py-3.5 text-[14.5px] leading-[1.6] text-[#333333]"
             >
-              {block.text}
+              {renderInlineLinks(block.text)}
             </aside>
+          );
+        }
+
+        if (block.kind === 'signature') {
+          return (
+            <p key={i} className="pt-2 font-serif-editorial italic text-[18px] text-[#5a2d54]">
+              — {block.text}
+            </p>
+          );
+        }
+
+        if (block.kind === 'tags') {
+          return (
+            <div key={i} className="pt-5 mt-6 border-t border-[#ece6df] flex flex-wrap items-center gap-2">
+              <span className="text-[12px] font-display font-bold uppercase tracking-[0.05em] text-[#555555] mr-1">
+                Tags
+              </span>
+              {block.items.map((tag) => (
+                <span
+                  key={tag}
+                  className="text-[12px] font-display font-medium bg-[#f3efea] text-[#5a2d54] px-3 py-1 rounded-full"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
           );
         }
 
         return (
           <p key={i} className="max-w-[68ch]">
-            {block.text}
+            {renderInlineLinks(block.text)}
           </p>
         );
       })}

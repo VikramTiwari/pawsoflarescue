@@ -93,7 +93,7 @@ export function PostDetailPage() {
             className={
               post.categories.includes('Ask Gizmo')
                 ? 'w-full max-h-[260px] object-contain rounded-[10px] bg-white border border-[#ece6df] p-4 mb-6'
-                : 'w-full max-h-[460px] object-cover rounded-[10px] mb-8'
+                : 'w-full h-auto max-h-[540px] object-contain rounded-[10px] bg-[#f8f4ee] mb-8'
             }
             decoding="async"
           />
@@ -104,35 +104,100 @@ export function PostDetailPage() {
           isAskGizmo={post.categories.includes('Ask Gizmo')}
         />
 
-        {post.categories.includes('Ask Gizmo') && (
-          <aside className="mt-8 bg-[#f8f4ee] border border-[#e5dfd7] rounded-[12px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-display font-bold text-[18px] text-[#5a2d54]">
-                Have a question for Gizmo?
-              </h2>
-              <p className="text-[14px] text-[#555555] mt-0.5">
-                Ask our advice column or email{' '}
-                <a href="mailto:info@pawsoflarescue.org" className="text-[#0d54c7] underline">
-                  info@pawsoflarescue.org
-                </a>
-                .
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2.5 shrink-0">
-              {post.slug.includes('foster') && (
-                <Link to="/foster-application" className="btn-plum text-[13.5px] px-5 py-2">
-                  Apply to Foster
-                </Link>
-              )}
-              <Link
-                to="/faq-askgizmo"
-                className="px-5 py-2 rounded-full border border-[#5a2d54] text-[#5a2d54] hover:bg-[#f3edf2] font-display font-semibold text-[13.5px]"
-              >
-                Ask Gizmo
-              </Link>
-            </div>
-          </aside>
-        )}
+        {(() => {
+          const isAskGizmo = post.categories.includes('Ask Gizmo');
+          const isFoster =
+            post.categories.includes('My Foster Story') || /foster/i.test(post.slug);
+          const isAdopt =
+            post.categories.includes('Happily Ever Afters') ||
+            /adopt|success-story|fred/i.test(post.slug);
+
+          if (isAskGizmo) {
+            return (
+              <aside className="mt-8 bg-[#f8f4ee] border border-[#e5dfd7] rounded-[12px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display font-bold text-[18px] text-[#5a2d54]">
+                    Have a question for Gizmo?
+                  </h2>
+                  <p className="text-[14px] text-[#555555] mt-0.5">
+                    Ask our advice column or email{' '}
+                    <a href="mailto:info@pawsoflarescue.org" className="text-[#0d54c7] underline">
+                      info@pawsoflarescue.org
+                    </a>
+                    .
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2.5 shrink-0">
+                  {isFoster && (
+                    <Link to="/foster-application" className="btn-plum text-[13.5px] px-5 py-2">
+                      Apply to Foster
+                    </Link>
+                  )}
+                  <Link
+                    to="/faq-askgizmo"
+                    className="px-5 py-2 rounded-full border border-[#5a2d54] text-[#5a2d54] hover:bg-[#f3edf2] font-display font-semibold text-[13.5px]"
+                  >
+                    Ask Gizmo
+                  </Link>
+                </div>
+              </aside>
+            );
+          }
+
+          if (isFoster) {
+            return (
+              <aside className="mt-8 bg-[#f8f4ee] border border-[#e5dfd7] rounded-[12px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display font-bold text-[18px] text-[#5a2d54]">
+                    Ready to foster a dog in L.A.?
+                  </h2>
+                  <p className="text-[14px] text-[#555555] mt-0.5">
+                    We cover vet care and supplies while you provide a safe temporary home.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2.5 shrink-0">
+                  <Link to="/foster-application" className="btn-plum text-[13.5px] px-5 py-2">
+                    Apply to Foster
+                  </Link>
+                  <Link
+                    to="/foster"
+                    className="px-5 py-2 rounded-full border border-[#5a2d54] text-[#5a2d54] hover:bg-[#f3edf2] font-display font-semibold text-[13.5px]"
+                  >
+                    Foster Process
+                  </Link>
+                </div>
+              </aside>
+            );
+          }
+
+          if (isAdopt) {
+            return (
+              <aside className="mt-8 bg-[#f8f4ee] border border-[#e5dfd7] rounded-[12px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display font-bold text-[18px] text-[#5a2d54]">
+                    Ready to meet your new best friend?
+                  </h2>
+                  <p className="text-[14px] text-[#555555] mt-0.5">
+                    Los Angeles area adoptions — browse available pups or apply anytime.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2.5 shrink-0">
+                  <Link to="/adopt" className="btn-plum text-[13.5px] px-5 py-2">
+                    Apply to Adopt
+                  </Link>
+                  <Link
+                    to="/adoptabledogs"
+                    className="px-5 py-2 rounded-full border border-[#5a2d54] text-[#5a2d54] hover:bg-[#f3edf2] font-display font-semibold text-[13.5px]"
+                  >
+                    Adoptable Dogs
+                  </Link>
+                </div>
+              </aside>
+            );
+          }
+
+          return null;
+        })()}
 
         {post.links && post.links.length > 0 && (
           <aside className="mt-8 bg-[#f8f4ee] border border-[#e5dfd7] rounded-[10px] p-5">

@@ -70,7 +70,7 @@ export const BLOG_POSTS_INDEX: BlogPostSummary[] = [
     "date": "2023-03-06",
     "displayDate": "Mar 6, 2023",
     "categories": [],
-    "excerpt": "Senior dogs are often overlooked at the shelter. But, they can be great companions! Here are five reasons you should adopt a senior dog.",
+    "excerpt": "Senior dogs are often overlooked at the shelter. But, they can be great companions! Here are four reasons you should adopt a senior dog.",
     "cover": "/images/post-reasonstoadoptaseniordog.webp",
     "hasVideo": false,
     "readMins": 2

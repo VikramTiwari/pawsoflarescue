@@ -51,10 +51,10 @@ export const BLOG_POST_BODIES: Record<string, BlogPostBody> = {
   },
   "reasonstoadoptaseniordog": {
     "paragraphs": [
-      "Typically, senior dogs are often overlooked at the shelter. But, they can be great companions! Here are five reasons you should adopt a senior dog.",
+      "Typically, senior dogs are often overlooked at the shelter. But, they can be great companions! Here are four reasons you should adopt a senior dog.",
       "1. They’ll know the Ropes",
       "Older dogs typically know how to behave in a home. Older dogs will have the instant-knowledge of good home manners. A senior dog has likely been through the home training so they won’t chew up your shoes or your furniture when you’re not looking! Older dogs can easily transition into their forever home.",
-      "Most senior dogs do not require intensive training or expensive training classes that a puppy would need. They will know the ropes for leash etiquette and potty training outside the home",
+      "Most senior dogs do not require intensive training or expensive training classes that a puppy would need. They will know the ropes for leash etiquette and potty training outside the home.",
       "2. Less Supervision",
       "While a puppy requires constant attention and care, a senior dog can typically be left alone. Senior dogs will be content while you go out for your errands or work. Senior dogs have had their time to be hyper puppies, now they just want to relax! If you find yourself having a busy schedule but still wanting a fun four-legged friend, a senior dog would be perfect for your lifestyle.",
       "3. Laid Back Life",
