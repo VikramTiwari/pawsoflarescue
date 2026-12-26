@@ -35,8 +35,8 @@ export function Footer() {
         <div className="flex flex-col gap-5">
           <div>
             <div className="flex items-center gap-3 mb-2.5">
-              <span className="font-display font-bold text-[18px] tracking-[0.06em] uppercase text-white">
-                FOLLOW US!
+              <span className="font-display font-bold text-[18px] tracking-[0.02em] text-white">
+                Follow Us!
               </span>
               <div className="flex items-center gap-2" aria-label="Social Bar">
                 <a
@@ -212,7 +212,7 @@ function FooterGroup({
 }) {
   return (
     <div>
-      <h2 className="font-display font-bold text-[19px] tracking-[0.06em] uppercase text-white mb-4 leading-[1.2]">
+      <h2 className="font-display font-bold text-[19px] tracking-[0.02em] text-white mb-4 leading-[1.2]">
         {heading}
       </h2>
       <ul className="space-y-2.5">

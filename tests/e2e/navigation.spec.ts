@@ -12,7 +12,7 @@ test.describe('Header, Dropdowns, Footer & Mobile Navigation', () => {
     await header.getByRole('link', { name: 'S.T.A.Y. Program' }).click();
     await expect(page).toHaveURL(/\/stay$/);
 
-    await header.getByRole('link', { name: 'ADOPT A DOG' }).click();
+    await header.getByRole('link', { name: 'Adopt a Dog' }).click();
     await expect(page).toHaveURL(/\/adoptabledogs$/);
   });
 
@@ -25,19 +25,19 @@ test.describe('Header, Dropdowns, Footer & Mobile Navigation', () => {
     const nav = page.getByRole('navigation', { name: 'Primary navigation' });
 
     const menuChecks = [
-      { parent: 'ADOPT', child: 'ADOPTION PROCESS', expectedPath: '/learn-about-adoption' },
-      { parent: 'ADOPT', child: 'ADOPTION STORIES', expectedPath: '/resources/categories/happilyeverafters' },
-      { parent: 'FOSTER', child: 'Foster Stories', expectedPath: '/foster-success-stories' },
-      { parent: 'VOLUNTEER', child: 'OPEN ROLES', expectedPath: '/volunteerjobs' },
-      { parent: 'RESOURCES', child: 'PASS PROGRAM', expectedPath: '/rehomingyourdog' },
-      { parent: 'RESOURCES', child: 'FAQ/ASK GIZMO', expectedPath: '/faq-askgizmo' },
+      { parent: 'Adopt', child: 'Adoption Process', expectedPath: '/learn-about-adoption' },
+      { parent: 'Adopt', child: 'Adoption Stories', expectedPath: '/resources/categories/happilyeverafters' },
+      { parent: 'Foster', child: 'Foster Stories', expectedPath: '/foster-success-stories' },
+      { parent: 'Volunteer', child: 'Open Roles', expectedPath: '/volunteerjobs' },
+      { parent: 'Resources', child: 'P.A.S.S. Program', expectedPath: '/rehomingyourdog' },
+      { parent: 'Resources', child: 'FAQ / Ask Gizmo', expectedPath: '/faq-askgizmo' },
       {
-        parent: 'RESOURCES',
-        child: 'TIPS & TRICKS VIDEOS',
+        parent: 'Resources',
+        child: 'Tips & Tricks Videos',
         expectedPath: '/resources/categories/tipsandtricksvideotutorials',
       },
-      { parent: 'RESOURCES', child: 'EVENTS', expectedPath: '/resources/categories/events' },
-      { parent: 'APPLY', child: 'Adoption Process', expectedPath: '/adopt' },
+      { parent: 'Resources', child: 'Events', expectedPath: '/resources/categories/events' },
+      { parent: 'Apply', child: 'Adoption Application', expectedPath: '/adopt' },
     ];
 
     for (const check of menuChecks) {
@@ -52,10 +52,10 @@ test.describe('Header, Dropdowns, Footer & Mobile Navigation', () => {
     // Escape closes open dropdown (wait for lazy /adopt route & pathname effect to settle)
     await expect(page.getByRole('heading', { name: 'Adoption Application' })).toBeVisible();
     await page.mouse.move(0, 0);
-    await nav.getByRole('link', { name: 'RESOURCES', exact: true }).hover();
-    await expect(nav.getByRole('menuitem', { name: 'EVENTS' })).toBeVisible();
+    await nav.getByRole('link', { name: 'Resources', exact: true }).hover();
+    await expect(nav.getByRole('menuitem', { name: 'Events' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(nav.getByRole('menuitem', { name: 'EVENTS' })).toBeHidden();
+    await expect(nav.getByRole('menuitem', { name: 'Events' })).toBeHidden();
   });
 
   test('mobile drawer toggles open, expands submenus, and navigates', async ({ page, isMobile }) => {
@@ -69,8 +69,8 @@ test.describe('Header, Dropdowns, Footer & Mobile Navigation', () => {
     const drawer = page.getByTestId('mobile-nav-drawer');
     await expect(drawer).toBeVisible();
 
-    await drawer.getByRole('button', { name: 'Toggle ADOPT submenu' }).click();
-    await drawer.getByRole('link', { name: 'ADOPTION PROCESS' }).click();
+    await drawer.getByRole('button', { name: 'Toggle Adopt submenu' }).click();
+    await drawer.getByRole('link', { name: 'Adoption Process' }).click();
     await expect(page).toHaveURL(/\/learn-about-adoption$/);
     await expect(drawer).toBeHidden();
   });
@@ -81,10 +81,10 @@ test.describe('Header, Dropdowns, Footer & Mobile Navigation', () => {
     await page.goto('/');
     const footer = page.locator('footer');
 
-    await expect(footer.getByRole('heading', { name: 'ADOPT' })).toBeVisible();
-    await expect(footer.getByRole('heading', { name: 'FOSTER' })).toBeVisible();
-    await expect(footer.getByRole('heading', { name: 'OUR ORGANIZATION' })).toBeVisible();
-    await expect(footer.getByRole('heading', { name: 'WAYS TO HELP' })).toBeVisible();
+    await expect(footer.getByRole('heading', { name: 'Adopt' })).toBeVisible();
+    await expect(footer.getByRole('heading', { name: 'Foster' })).toBeVisible();
+    await expect(footer.getByRole('heading', { name: 'Our Organization' })).toBeVisible();
+    await expect(footer.getByRole('heading', { name: 'Ways to Help' })).toBeVisible();
 
     // Social links
     await expect(footer.getByRole('link', { name: 'Facebook' })).toHaveAttribute(

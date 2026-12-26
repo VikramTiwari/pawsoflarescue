@@ -34,16 +34,16 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   {
-    label: 'ADOPT',
+    label: 'Adopt',
     to: '/adoptabledogs',
     children: [
-      { label: 'ADOPTABLE DOGS', to: '/adoptabledogs' },
-      { label: 'ADOPTION PROCESS', to: '/learn-about-adoption' },
-      { label: 'ADOPTION STORIES', to: '/resources/categories/happilyeverafters' },
+      { label: 'Adoptable Dogs', to: '/adoptabledogs' },
+      { label: 'Adoption Process', to: '/learn-about-adoption' },
+      { label: 'Adoption Stories', to: '/resources/categories/happilyeverafters' },
     ],
   },
   {
-    label: 'FOSTER',
+    label: 'Foster',
     to: '/foster',
     children: [
       { label: 'Foster Process', to: '/foster' },
@@ -51,34 +51,34 @@ export const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
-    label: 'VOLUNTEER',
+    label: 'Volunteer',
     to: '/volunteer',
-    children: [{ label: 'OPEN ROLES', to: '/volunteerjobs' }],
+    children: [{ label: 'Open Roles', to: '/volunteerjobs' }],
   },
   {
-    label: 'RESOURCES',
+    label: 'Resources',
     to: '/resources',
     children: [
-      { label: 'PASS PROGRAM', to: '/rehomingyourdog' },
-      { label: 'FAQ/ASK GIZMO', to: '/faq-askgizmo' },
-      { label: 'TIPS & TRICKS VIDEOS', to: '/resources/categories/tipsandtricksvideotutorials' },
-      { label: 'EVENTS', to: '/resources/categories/events' },
+      { label: 'P.A.S.S. Program', to: '/rehomingyourdog' },
+      { label: 'FAQ / Ask Gizmo', to: '/faq-askgizmo' },
+      { label: 'Tips & Tricks Videos', to: '/resources/categories/tipsandtricksvideotutorials' },
+      { label: 'Events', to: '/resources/categories/events' },
     ],
   },
   {
-    label: 'APPLY',
+    label: 'Apply',
     to: '/apply',
     children: [
-      { label: 'Adoption Process', to: '/adopt' },
-      { label: 'APPLY TO FOSTER', to: '/foster-application' },
-      { label: 'SIGN UP TO VOLUNTEER', to: '/volunteer-signup' },
+      { label: 'Adoption Application', to: '/adopt' },
+      { label: 'Apply to Foster', to: '/foster-application' },
+      { label: 'Sign Up to Volunteer', to: '/volunteer-signup' },
     ],
   },
 ];
 
 export const FOOTER_COLUMNS = {
   adopt: {
-    heading: 'ADOPT',
+    heading: 'Adopt',
     links: [
       { label: 'Adoption Application', to: '/adopt' },
       { label: 'Adoption Process', to: '/learn-about-adoption' },
@@ -87,7 +87,7 @@ export const FOOTER_COLUMNS = {
     ],
   },
   foster: {
-    heading: 'FOSTER',
+    heading: 'Foster',
     links: [
       { label: 'Foster Application', to: '/foster-application' },
       { label: 'Foster FAQ', to: '/foster#faqs' },
@@ -96,7 +96,7 @@ export const FOOTER_COLUMNS = {
     ],
   },
   org: {
-    heading: 'OUR ORGANIZATION',
+    heading: 'Our Organization',
     links: [
       { label: 'Our Mission', to: '/mission' },
       { label: 'Contact Us', to: '/contact' },
@@ -106,7 +106,7 @@ export const FOOTER_COLUMNS = {
     ],
   },
   help: {
-    heading: 'WAYS TO HELP',
+    heading: 'Ways to Help',
     links: [
       { label: 'Monthly Donations', to: '/donate' },
       { label: 'Amazon Wish List', to: EXTERNAL_LINKS.amazonWishlist, external: true },

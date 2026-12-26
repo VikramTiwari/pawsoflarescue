@@ -88,7 +88,7 @@ export function Header() {
             onFocus={() => prefetchRoute('/adoptabledogs')}
             className="inline-flex items-center justify-center gap-2 bg-[#ffcd9b] hover:bg-[#f7b97c] text-[#1a1a1a] font-display font-semibold text-[13px] tracking-[0.02em] px-5 py-2 rounded-full transition-colors whitespace-nowrap"
           >
-            <span>ADOPT A DOG</span>
+            <span>Adopt a Dog</span>
             <ArrowCircleIcon className="w-[16px] h-[16px]" />
           </Link>
           <Link
@@ -153,7 +153,7 @@ export function Header() {
                     setOpenDropdown(item.label);
                     prefetchRoute(item.to);
                   }}
-                  className={`inline-flex items-center gap-1 font-display font-semibold text-[15px] tracking-[0.06em] uppercase px-2 py-1 transition-colors whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1 font-display font-semibold text-[15px] tracking-[0.02em] px-2 py-1 transition-colors whitespace-nowrap ${
                     isActive ? 'text-[#5a2d54]' : 'text-[#1a1a1a] hover:text-[#5a2d54]'
                   }`}
                 >
@@ -226,7 +226,7 @@ export function Header() {
               to="/adoptabledogs"
               className="inline-flex items-center justify-center gap-2 bg-[#ffcd9b] text-[#1a1a1a] font-display font-semibold text-[14px] px-5 py-2.5 rounded-full"
             >
-              <span>ADOPT A DOG</span>
+              <span>Adopt a Dog</span>
               <ArrowCircleIcon className="w-[17px] h-[17px]" />
             </Link>
             <div className="grid grid-cols-2 gap-2">
@@ -254,7 +254,7 @@ export function Header() {
                   <div className="flex items-center justify-between">
                     <Link
                       to={item.to}
-                      className="font-display font-semibold text-[15px] tracking-[0.06em] text-[#1a1a1a] py-1.5"
+                      className="font-display font-semibold text-[15px] tracking-[0.02em] text-[#1a1a1a] py-1.5"
                     >
                       {item.label}
                     </Link>
