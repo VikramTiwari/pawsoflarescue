@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { EXTERNAL_LINKS } from '../data/siteData';
 
 interface RichArticleBodyProps {
   paragraphs: string[];
@@ -36,6 +37,45 @@ function cleanSpacing(raw: string): string {
 const INLINE_LINK_RE =
   /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,})|(https?:\/\/[^\s,)"”’]+)|(www\.[A-Za-z0-9.-]+\.[a-z]{2,}(?:\/[^\s,)"”’]*)?)|\b([a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|us|shop|app|pets|dog|vet)(?:\/[^\s,)"”’]*)?)|((?:^|[\s(:“"'])@[A-Za-z0-9._]{2,30})/g;
 
+const ORG_SOCIAL_PHRASE_RE =
+  /\b(?:follow us on|follow our|reach out to us on|s[ií]guenos en|private message on|direct message on)\s+(?:Facebook|Instagram)(?:\s+(?:and|or|y(?:\s+en)?)\s+(?:Facebook|Instagram))?|\bour\s+IG\s*TV\b/gi;
+
+function linkSocialWord(segment: string, keyPrefix: number): ReactNode[] {
+  const linkCls = 'text-[#0d54c7] underline hover:text-[#093e96]';
+  const out: ReactNode[] = [];
+  const wordRe = /\b(Facebook|Instagram|IG\s*TV)\b/gi;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = wordRe.exec(segment)) !== null) {
+    if (m.index > last) out.push(segment.slice(last, m.index));
+    const word = m[0];
+    const href = /facebook/i.test(word) ? EXTERNAL_LINKS.facebook : EXTERNAL_LINKS.instagram;
+    out.push(
+      <a key={`${keyPrefix}-${m.index}`} href={href} target="_blank" rel="noopener noreferrer" className={linkCls}>
+        {word}
+      </a>
+    );
+    last = m.index + word.length;
+  }
+  if (last < segment.length) out.push(segment.slice(last));
+  return out;
+}
+
+function renderSocialPhrases(text: string, keyBase: number): ReactNode[] {
+  const out: ReactNode[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  ORG_SOCIAL_PHRASE_RE.lastIndex = 0;
+  while ((m = ORG_SOCIAL_PHRASE_RE.exec(text)) !== null) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    out.push(...linkSocialWord(m[0], keyBase + m.index));
+    last = m.index + m[0].length;
+  }
+  if (out.length === 0) return [text];
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 function renderInlineLinks(text: string): ReactNode {
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
@@ -62,7 +102,7 @@ function renderInlineLinks(text: string): ReactNode {
       token = token.slice(0, -trailing.length);
     }
 
-    if (start > lastIndex) nodes.push(text.slice(lastIndex, start));
+    if (start > lastIndex) nodes.push(...renderSocialPhrases(text.slice(lastIndex, start), lastIndex));
 
     const linkCls = 'text-[#0d54c7] underline hover:text-[#093e96] break-words';
     if (email) {
@@ -99,8 +139,11 @@ function renderInlineLinks(text: string): ReactNode {
     lastIndex = match.index + full.length;
   }
 
-  if (nodes.length === 0) return text;
-  if (lastIndex < text.length) nodes.push(text.slice(lastIndex));
+  if (nodes.length === 0) {
+    const social = renderSocialPhrases(text, 0);
+    return social.length === 1 ? social[0] : social;
+  }
+  if (lastIndex < text.length) nodes.push(...renderSocialPhrases(text.slice(lastIndex), lastIndex));
   return nodes;
 }
 

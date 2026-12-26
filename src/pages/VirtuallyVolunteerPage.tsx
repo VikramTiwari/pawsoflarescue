@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
+import { EXTERNAL_LINKS } from '../data/siteData';
 import { useCrm } from '../crm/store';
 
 export function VirtuallyVolunteerPage() {
@@ -157,6 +158,27 @@ export function VirtuallyVolunteerPage() {
                 {way.title}
               </h3>
               <p className="text-[14px] leading-[1.6] text-[#555555]">{way.text}</p>
+              {way.title === 'Engage with us socially' && (
+                <p className="text-[13px] font-display font-semibold mt-3 flex items-center justify-center gap-3">
+                  <a
+                    href={EXTERNAL_LINKS.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#0d54c7] underline hover:text-[#093e96]"
+                  >
+                    Facebook
+                  </a>
+                  <span className="text-[#555555]" aria-hidden="true">·</span>
+                  <a
+                    href={EXTERNAL_LINKS.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#0d54c7] underline hover:text-[#093e96]"
+                  >
+                    Instagram
+                  </a>
+                </p>
+              )}
             </div>
           ))}
         </div>
