@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { EXTERNAL_LINKS } from '../data/siteData';
+import { UpcomingShiftsStrip } from '../components/UpcomingShiftsStrip';
 
 export function HomePage() {
   return (
@@ -152,6 +153,9 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Band 4b: Upcoming Volunteer Shifts */}
+      <UpcomingShiftsStrip />
 
       {/* Band 5: Help rescue dogs at no cost to you! (Ralph's Rewards) */}
       <section className="relative bg-[#f8f4ee] overflow-hidden py-16 md:py-20">
