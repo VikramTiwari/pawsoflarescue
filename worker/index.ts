@@ -4,6 +4,12 @@ import { secureHeaders } from 'hono/secure-headers';
 import { logActivity, mapApplication, mapDog, mapDonation, mapMessage, todayIso, uid } from './db';
 import type { AppEnv } from './env';
 import { buildPetFeedJson, buildPetFeedXml, verifyDonorboxSignature } from './exports';
+import {
+  notifyApplicationSubmitted,
+  notifyDonationReceived,
+  notifyMessageReceived,
+  runWaitUntil,
+} from './mailer';
 import { chatRoutes } from './routesChat';
 import { crmRoutes } from './routesCrm';
 import { formsRoutes } from './routesForms';
@@ -160,6 +166,16 @@ app.post('/api/public/applications', async (c) => {
       .run();
   }
   await logActivity(c.env.DB, 'application', `New public ${b.type ?? 'Adoption'} submission from ${b.applicantName}.`);
+  runWaitUntil(
+    c,
+    notifyApplicationSubmitted(c.env, {
+      id,
+      type: b.type ?? 'Adoption',
+      applicantName: b.applicantName,
+      email: b.email,
+      dogName: b.dogName ?? null,
+    })
+  );
   const row = await c.env.DB.prepare('SELECT * FROM applications WHERE id = ?')
     .bind(id)
     .first<Record<string, unknown>>();
@@ -198,6 +214,18 @@ app.post('/api/public/donations', async (c) => {
     )
     .run();
   await logActivity(c.env.DB, 'donation', `New public $${b.amount} gift from ${b.donorName}.`);
+  runWaitUntil(
+    c,
+    notifyDonationReceived(c.env, {
+      id,
+      donorName: b.donorName,
+      email: b.email ?? 'donor@example.com',
+      amount: b.amount,
+      frequency: b.frequency ?? 'One-time',
+      date: b.date ?? todayIso(),
+      honoree: b.honoree ?? null,
+    })
+  );
   const row = await c.env.DB.prepare('SELECT * FROM donations WHERE id = ?')
     .bind(id)
     .first<Record<string, unknown>>();
@@ -233,6 +261,16 @@ app.post('/api/public/messages', async (c) => {
       .run();
   }
   await logActivity(c.env.DB, 'inbox', `New ${source} entry from ${name}.`);
+  runWaitUntil(
+    c,
+    notifyMessageReceived(c.env, {
+      id,
+      source,
+      name,
+      email: b.email,
+      subject: b.subject ?? 'Website Inquiry',
+    })
+  );
   const row = await c.env.DB.prepare('SELECT * FROM messages WHERE id = ?')
     .bind(id)
     .first<Record<string, unknown>>();

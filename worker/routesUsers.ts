@@ -13,7 +13,8 @@ import {
 } from './auth';
 import { toBool, uid } from './db';
 import type { AppEnv } from './env';
-import { guardRateLimit } from './security';
+import { runWaitUntil, sendPasswordResetEmail } from './mailer';
+import { guardRateLimit, sha256Hex } from './security';
 import { emailSchema, formatZodError, roleSchema } from './validation';
 
 const loginSchema = z.object({
@@ -38,6 +39,15 @@ const profileUpdateSchema = z.object({
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required.'),
+  newPassword: z.string().min(8, 'New password must be at least 8 characters.').max(120),
+});
+
+const forgotPasswordSchema = z.object({
+  email: emailSchema.max(180),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().trim().min(16, 'Reset token is required.').max(200),
   newPassword: z.string().min(8, 'New password must be at least 8 characters.').max(120),
 });
 
@@ -179,6 +189,77 @@ usersRoutes.post('/api/auth/register', async (c) => {
 
 usersRoutes.post('/api/auth/logout', (c) => {
   clearSessionCookie(c, new URL(c.req.url).protocol === 'https:');
+  return c.json({ ok: true });
+});
+
+usersRoutes.post('/api/auth/forgot-password', async (c) => {
+  const limited = await guardRateLimit(c, 'auth-forgot', 20, 600);
+  if (limited) return limited;
+  const parsed = forgotPasswordSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: formatZodError(parsed.error) }, 400);
+
+  const generic = {
+    ok: true,
+    message: 'If an active account matches that email, a password reset link has been sent.',
+  };
+  const email = parsed.data.email.toLowerCase();
+  const row = await c.env.DB.prepare(
+    'SELECT id, email, is_active FROM users WHERE LOWER(email) = LOWER(?)'
+  )
+    .bind(email)
+    .first<{ id: string; email: string; is_active: number }>();
+
+  if (!row || !toBool(row.is_active)) {
+    return c.json(generic);
+  }
+
+  const rawBytes = new Uint8Array(32);
+  crypto.getRandomValues(rawBytes);
+  const rawToken = Array.from(rawBytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  const tokenHash = await sha256Hex(rawToken);
+  const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM password_reset_tokens WHERE user_id = ?').bind(row.id),
+    c.env.DB.prepare(
+      'INSERT INTO password_reset_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)'
+    ).bind(tokenHash, row.id, expiresAt),
+  ]);
+
+  const baseUrl = c.env.PUBLIC_SITE_URL?.replace(/\/$/, '') || new URL(c.req.url).origin;
+  const resetUrl = `${baseUrl}/login?reset=${encodeURIComponent(rawToken)}`;
+  runWaitUntil(c, sendPasswordResetEmail(c.env, row.email, resetUrl));
+  return c.json(generic);
+});
+
+usersRoutes.post('/api/auth/reset-password', async (c) => {
+  const limited = await guardRateLimit(c, 'auth-reset', 30, 600);
+  if (limited) return limited;
+  const parsed = resetPasswordSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: formatZodError(parsed.error) }, 400);
+
+  const tokenHash = await sha256Hex(parsed.data.token);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const row = await c.env.DB.prepare(
+    'SELECT user_id FROM password_reset_tokens WHERE token_hash = ? AND expires_at > ?'
+  )
+    .bind(tokenHash, nowSec)
+    .first<{ user_id: string }>();
+
+  if (!row) {
+    return c.json(
+      { error: 'This reset link is invalid or has expired. Please request a new one.' },
+      400
+    );
+  }
+
+  const nextHash = await hashPassword(parsed.data.newPassword);
+  await c.env.DB.batch([
+    c.env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(nextHash, row.user_id),
+    c.env.DB.prepare('DELETE FROM password_reset_tokens WHERE user_id = ?').bind(row.user_id),
+  ]);
   return c.json({ ok: true });
 });
 
