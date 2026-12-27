@@ -43,7 +43,7 @@ export default defineConfig({
     },
     {
       name: 'mobile-chromium',
-      testMatch: /e2e\/(accessibility-responsive|navigation|crm)\.spec\.ts/,
+      testMatch: /e2e\/(accessibility-responsive|navigation|crm|polish-and-mobile)\.spec\.ts/,
       use: {
         ...devices['Pixel 7'],
       },

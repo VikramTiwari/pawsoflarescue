@@ -128,6 +128,7 @@ test.describe('Recent UI Polish, SEO, Forms Cleanup & Mobile Regression Tests', 
     }
 
     // Mobile hamburger touch target >= 44px
+    await page.goto('/');
     const menuBox = await page.getByRole('button', { name: 'Open navigation menu' }).boundingBox();
     expect(menuBox?.height ?? 0).toBeGreaterThanOrEqual(44);
     expect(menuBox?.width ?? 0).toBeGreaterThanOrEqual(44);
