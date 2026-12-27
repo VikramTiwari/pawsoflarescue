@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Calendar, Check, Plus, Trash2 } from 'lucide-react';
 import { useCrm } from './store';
 import type { TaskPriority, TaskStatus } from './types';
@@ -17,7 +18,21 @@ interface CrmShift {
 
 export function CrmTasksPage() {
   const { state, addTask, setTaskStatus, deleteTask, showToast } = useCrm();
-  const [filter, setFilter] = useState<'All' | 'Open' | 'Urgent' | 'Done'>('All');
+  const [searchParams] = useSearchParams();
+  const initialFilter = searchParams.get('filter');
+  const allowedFilters = ['All', 'Open', 'Urgent', 'Done'] as const;
+  const [filter, setFilter] = useState<'All' | 'Open' | 'Urgent' | 'Done'>(
+    initialFilter && (allowedFilters as readonly string[]).includes(initialFilter)
+      ? (initialFilter as 'All' | 'Open' | 'Urgent' | 'Done')
+      : 'All'
+  );
+
+  useEffect(() => {
+    const pf = searchParams.get('filter');
+    if (pf && (allowedFilters as readonly string[]).includes(pf)) {
+      setFilter(pf as 'All' | 'Open' | 'Urgent' | 'Done');
+    }
+  }, [searchParams]);
   const [shifts, setShifts] = useState<CrmShift[]>([]);
   const [draft, setDraft] = useState({
     title: '',

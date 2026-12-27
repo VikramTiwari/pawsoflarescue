@@ -1,5 +1,5 @@
-import { FormEvent, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { FormEvent, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Globe, Plus, Search, X } from 'lucide-react';
 import { useCrm } from './store';
 import type { CrmDog, DogStage } from './types';
@@ -8,9 +8,20 @@ const STAGES: DogStage[] = ['Intake', 'Medical Hold', 'In Foster', 'Available', 
 
 export function CrmDogsPage() {
   const { state, addDog, moveDogStage, updateDog } = useCrm();
+  const [searchParams] = useSearchParams();
   const [view, setView] = useState<'board' | 'table'>('board');
   const [query, setQuery] = useState('');
-  const [stageFilter, setStageFilter] = useState<DogStage | 'All'>('All');
+  const initialStage = searchParams.get('stage');
+  const [stageFilter, setStageFilter] = useState<DogStage | 'All'>(
+    initialStage && STAGES.includes(initialStage as DogStage) ? (initialStage as DogStage) : 'All'
+  );
+
+  useEffect(() => {
+    const paramStage = searchParams.get('stage');
+    if (paramStage && STAGES.includes(paramStage as DogStage)) {
+      setStageFilter(paramStage as DogStage);
+    }
+  }, [searchParams]);
   const [showAdd, setShowAdd] = useState(false);
   const [draft, setDraft] = useState({
     name: '',

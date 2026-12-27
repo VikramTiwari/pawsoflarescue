@@ -1,4 +1,5 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Download, Plus, Trash2 } from 'lucide-react';
 import { useCrm } from './store';
 import type { ExpenseCategory } from './types';
@@ -7,7 +8,20 @@ const CATEGORIES: ExpenseCategory[] = ['MEDICAL', 'SUPPLIES', 'EXTRA TLC'];
 
 export function CrmExpensesPage() {
   const { state, addExpense, deleteExpense } = useCrm();
-  const [catFilter, setCatFilter] = useState<ExpenseCategory | 'All'>('All');
+  const [searchParams] = useSearchParams();
+  const initialCat = searchParams.get('category');
+  const [catFilter, setCatFilter] = useState<ExpenseCategory | 'All'>(
+    initialCat && CATEGORIES.includes(initialCat as ExpenseCategory)
+      ? (initialCat as ExpenseCategory)
+      : 'All'
+  );
+
+  useEffect(() => {
+    const paramCat = searchParams.get('category');
+    if (paramCat && CATEGORIES.includes(paramCat as ExpenseCategory)) {
+      setCatFilter(paramCat as ExpenseCategory);
+    }
+  }, [searchParams]);
   const [draft, setDraft] = useState({
     dogId: state.dogs[0]?.id ?? '',
     category: 'MEDICAL' as ExpenseCategory,

@@ -1,4 +1,5 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Plus, Trash2, X } from 'lucide-react';
 import { useCrm } from './store';
 import { ApplicationDetailsView } from './ApplicationDetailsView';
@@ -25,7 +26,20 @@ export function CrmApplicationsPage() {
     deleteApplication,
     approveApplication,
   } = useCrm();
-  const [typeFilter, setTypeFilter] = useState<ApplicationType | 'All'>('All');
+  const [searchParams] = useSearchParams();
+  const initialType = searchParams.get('type');
+  const [typeFilter, setTypeFilter] = useState<ApplicationType | 'All'>(
+    initialType && TYPES.includes(initialType as ApplicationType)
+      ? (initialType as ApplicationType)
+      : 'All'
+  );
+
+  useEffect(() => {
+    const paramType = searchParams.get('type');
+    if (paramType && TYPES.includes(paramType as ApplicationType)) {
+      setTypeFilter(paramType as ApplicationType);
+    }
+  }, [searchParams]);
   const [showAdd, setShowAdd] = useState(false);
   const [draft, setDraft] = useState({
     type: 'Foster' as ApplicationType,
