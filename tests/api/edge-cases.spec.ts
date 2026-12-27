@@ -265,4 +265,33 @@ test.describe('API Edge Cases, RBAC Isolation & Full Endpoint Coverage', () => {
     await admin.delete(`/api/chat/messages/${adminMsg.message.id}`);
     await admin.dispose();
   });
+
+  test('public cache headers, removed draft endpoints, optimized favicon, and dead asset removal', async ({
+    playwright,
+  }) => {
+    const req = await playwright.request.newContext({ baseURL: BASE });
+
+    for (const path of ['/api/public/dogs', '/api/public/feed.json', '/api/public/feed.xml']) {
+      const res = await req.get(path);
+      expect(res.status()).toBe(200);
+      const cc = res.headers()['cache-control'] ?? '';
+      expect(cc, `Cache-Control on ${path}`).toContain('s-maxage=300');
+      expect(cc, `SWR on ${path}`).toContain('stale-while-revalidate');
+    }
+
+    // Removed server-side Save & Resume Link endpoints return 404
+    expect((await req.post('/api/public/drafts', { data: { formKey: 'x', data: {} } })).status()).toBe(404);
+    expect((await req.get('/api/public/drafts/drf-nonexistent')).status()).toBe(404);
+
+    // Optimized favicon & apple-touch-icon served; removed donate-amazon-smile.webp absent
+    const fav = await req.get('/images/favicon.png');
+    expect(fav.status()).toBe(200);
+    expect((await fav.body()).byteLength).toBeLessThan(10_000);
+    expect((await req.get('/images/apple-touch-icon.png')).status()).toBe(200);
+    // SPA fallback may return index.html for unknown static paths, so verify non-image content-type
+    const smile = await req.get('/images/donate-amazon-smile.webp');
+    expect(smile.headers()['content-type'] ?? '').not.toContain('image/webp');
+
+    await req.dispose();
+  });
 });
