@@ -98,6 +98,26 @@ app.get('/api/public/dogs', async (c) => {
   return c.json(results.map(mapDog));
 });
 
+// Public alumni showcase (safe public fields only for adopted dogs)
+app.get('/api/public/alumni', async (c) => {
+  const { results } = await c.env.DB.prepare(
+    "SELECT id, slug, name, age, weight, breed, thumbnail, short_subtitle FROM dogs WHERE stage = 'Adopted' ORDER BY intake_date DESC, id ASC"
+  ).all<Record<string, unknown>>();
+  c.header('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+  return c.json(
+    results.map((r) => ({
+      id: String(r.id),
+      slug: String(r.slug),
+      name: String(r.name),
+      age: String(r.age ?? ''),
+      weight: String(r.weight ?? ''),
+      breed: String(r.breed ?? ''),
+      thumbnail: String(r.thumbnail ?? '/images/post-tina-success-story.webp'),
+      shortSubtitle: String(r.short_subtitle ?? ''),
+    }))
+  );
+});
+
 // Public syndication feeds (Petfinder / Adopt-a-Pet)
 app.get('/api/public/feed.json', async (c) => {
   const { results } = await c.env.DB.prepare(

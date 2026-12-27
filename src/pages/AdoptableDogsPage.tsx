@@ -1,7 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Heart } from 'lucide-react';
 import { useCrm } from '../crm/store';
 import { DogCarousel } from '../components/DogCarousel';
+
+interface AlumniDog {
+  id: string;
+  slug: string;
+  name: string;
+  age: string;
+  weight: string;
+  breed: string;
+  thumbnail: string;
+  shortSubtitle: string;
+}
 
 const FILTER_CHIPS = [
   'All',
@@ -34,11 +46,45 @@ function matchesFilter(dog: { age: string; weight: string; attributes: string[] 
 export function AdoptableDogsPage() {
   const { state } = useCrm();
   const [filter, setFilter] = useState<DogFilter>('All');
+  const [alumni, setAlumni] = useState<AlumniDog[]>([]);
   const visibleDogs = useMemo(() => state.dogs.filter((d) => d.showOnWebsite), [state.dogs]);
   const filteredDogs = useMemo(
     () => visibleDogs.filter((d) => matchesFilter(d, filter)),
     [visibleDogs, filter]
   );
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/public/alumni')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (active && Array.isArray(data)) setAlumni(data as AlumniDog[]);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const displayedAlumni = useMemo(() => {
+    const bySlug = new Map<string, AlumniDog>();
+    for (const a of alumni) bySlug.set(a.slug, a);
+    for (const d of state.dogs) {
+      if (d.stage === 'Adopted' && !bySlug.has(d.slug)) {
+        bySlug.set(d.slug, {
+          id: d.id,
+          slug: d.slug,
+          name: d.name,
+          age: d.age,
+          weight: d.weight,
+          breed: d.breed,
+          thumbnail: d.thumbnail,
+          shortSubtitle: d.shortSubtitle,
+        });
+      }
+    }
+    return Array.from(bySlug.values());
+  }, [alumni, state.dogs]);
 
   return (
     <div className="w-full bg-white py-10 md:py-14">
@@ -205,6 +251,108 @@ export function AdoptableDogsPage() {
             ))}
           </div>
         )}
+
+        {/* Recently Adopted / Alumni Showcase */}
+        <section
+          aria-labelledby="alumni-heading"
+          className="mt-16 pt-12 border-t border-[#e5dfd7]"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+            <div>
+              <h2
+                id="alumni-heading"
+                className="font-display font-bold text-[28px] sm:text-[32px] text-[#5a2d54] leading-tight"
+              >
+                Recently Adopted &amp; Alumni
+              </h2>
+              <p className="text-[15px] text-[#555555] mt-1">
+                Celebrating the rescue pups who have found their forever homes through Paws of L.A.
+                Rescue.
+              </p>
+            </div>
+            <Link
+              to="/success-stories"
+              className="text-[14px] font-display font-semibold text-[#5a2d54] hover:underline shrink-0"
+            >
+              Read More Success Stories &rarr;
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {displayedAlumni.map((dog) => {
+              const target =
+                dog.slug.toLowerCase() === 'muffinface'
+                  ? '/adoptabledogs-muffinface'
+                  : dog.slug.toLowerCase() === 'tina'
+                  ? '/post/tina-success-story'
+                  : '/success-stories';
+              return (
+                <Link
+                  key={dog.id}
+                  to={target}
+                  className="group bg-[#f8f4ee] border border-[#e5dfd7] rounded-[16px] overflow-hidden hover:border-[#5a2d54] transition-colors flex flex-col"
+                >
+                  <div className="relative h-[220px] bg-white overflow-hidden">
+                    <img
+                      src={dog.thumbnail}
+                      alt={dog.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    />
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 bg-[#5a2d54] text-white text-[12px] font-display font-semibold px-3 py-1 rounded-full shadow-sm">
+                      <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                      Adopted
+                    </span>
+                  </div>
+                  <div className="p-5 flex flex-col flex-1">
+                    <h3 className="font-display font-bold text-[19px] text-[#1a1a1a] group-hover:text-[#5a2d54]">
+                      {dog.name}
+                    </h3>
+                    <p className="text-[13px] text-[#555555] mt-0.5">
+                      {[dog.breed, dog.age].filter(Boolean).join(' · ')}
+                    </p>
+                    {dog.shortSubtitle && (
+                      <p className="text-[14px] text-[#555555] mt-2 leading-relaxed line-clamp-2">
+                        {dog.shortSubtitle}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+
+            {!displayedAlumni.some((d) => d.slug.toLowerCase() === 'muffinface') && (
+              <Link
+                to="/adoptabledogs-muffinface"
+                className="group bg-[#f8f4ee] border border-[#e5dfd7] rounded-[16px] overflow-hidden hover:border-[#5a2d54] transition-colors flex flex-col"
+              >
+                <div className="relative h-[220px] bg-white overflow-hidden">
+                  <img
+                    src="/images/muffin-1.webp"
+                    alt="MuffinFace — Alumni Spotlight"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  />
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1 bg-[#5a2d54] text-white text-[12px] font-display font-semibold px-3 py-1 rounded-full shadow-sm">
+                    <Heart className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                    Adopted — Alumni
+                  </span>
+                </div>
+                <div className="p-5 flex flex-col flex-1">
+                  <h3 className="font-display font-bold text-[19px] text-[#1a1a1a] group-hover:text-[#5a2d54]">
+                    MUFFINFACE
+                  </h3>
+                  <p className="text-[13px] text-[#555555] mt-0.5">Pittie Mix · Approx. 3 y/o</p>
+                  <p className="text-[14px] text-[#555555] mt-2 leading-relaxed line-clamp-2">
+                    Alumni spotlight — read MuffinFace&apos;s journey to his forever home.
+                  </p>
+                </div>
+              </Link>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );
