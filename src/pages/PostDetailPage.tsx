@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Share2, Check, Clock, Languages } from 'lucide-react';
 import {
@@ -16,6 +16,42 @@ export function PostDetailPage() {
   const summary = findPostSummaryBySlug(slug);
   const body = summary ? BLOG_POST_BODIES[summary.slug] : undefined;
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!summary) return;
+    const prevTitle = document.title;
+    document.title = `${summary.title} | Paws of L.A. Rescue`;
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'post-jsonld';
+    script.text = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: summary.title,
+      datePublished: summary.date,
+      image: `https://www.pawsoflarescue.org${summary.cover}`,
+      description: summary.excerpt,
+      url: `https://www.pawsoflarescue.org/post/${summary.slug}`,
+      author: {
+        '@type': 'Organization',
+        name: 'Paws of L.A. Rescue',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Paws of L.A. Rescue',
+        logo: {
+          '@type': 'ImageObject',
+          url: 'https://www.pawsoflarescue.org/images/logo.webp',
+        },
+      },
+    });
+    document.getElementById('post-jsonld')?.remove();
+    document.head.appendChild(script);
+    return () => {
+      document.title = prevTitle;
+      script.remove();
+    };
+  }, [summary]);
 
   if (!summary || !body) return <NotFoundPage />;
   const post = { ...summary, ...body };

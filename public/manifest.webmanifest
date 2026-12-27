@@ -1,0 +1,21 @@
+{
+  "name": "Paws of L.A. Rescue",
+  "short_name": "Paws of L.A.",
+  "description": "501(c)3 foster-based dog rescue in Los Angeles helping dogs and their families.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f4ee",
+  "theme_color": "#5a2d54",
+  "icons": [
+    {
+      "src": "/images/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
