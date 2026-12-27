@@ -58,7 +58,7 @@ export function DogCarousel({ name, images, className = '' }: DogCarouselProps) 
           type="button"
           onClick={() => setLightboxOpen(true)}
           aria-label={`Zoom ${name} photo`}
-          className="absolute bottom-3 right-3 bg-black/55 hover:bg-black/75 text-white p-1.5 rounded-full transition-colors cursor-pointer"
+          className="absolute bottom-3 right-3 bg-black/60 hover:bg-black/80 text-white w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center rounded-full transition-colors cursor-pointer"
         >
           <ZoomIn className="w-4 h-4" />
         </button>
@@ -69,7 +69,7 @@ export function DogCarousel({ name, images, className = '' }: DogCarouselProps) 
               type="button"
               onClick={goPrev}
               aria-label={`Previous photo of ${name}`}
-              className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/85 hover:bg-white text-[#1a1a1a] w-8 h-8 rounded-full flex items-center justify-center shadow cursor-pointer transition-opacity opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+              className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-[#1a1a1a] w-10 h-10 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow cursor-pointer transition-opacity opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -77,7 +77,7 @@ export function DogCarousel({ name, images, className = '' }: DogCarouselProps) 
               type="button"
               onClick={goNext}
               aria-label={`Next photo of ${name}`}
-              className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/85 hover:bg-white text-[#1a1a1a] w-8 h-8 rounded-full flex items-center justify-center shadow cursor-pointer transition-opacity opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-[#1a1a1a] w-10 h-10 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow cursor-pointer transition-opacity opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
             >
               <ChevronRight className="w-5 h-5" />
             </button>

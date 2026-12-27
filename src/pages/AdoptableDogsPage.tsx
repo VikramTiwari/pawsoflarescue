@@ -87,7 +87,7 @@ export function AdoptableDogsPage() {
                 type="button"
                 aria-pressed={filter === chip}
                 onClick={() => setFilter(chip)}
-                className={`px-4 py-1.5 rounded-full text-[13px] font-display font-semibold cursor-pointer transition-colors ${
+                className={`px-4 py-2 min-h-[40px] rounded-full text-[13px] font-display font-semibold cursor-pointer transition-colors ${
                   filter === chip
                     ? 'bg-[#5a2d54] text-white'
                     : 'bg-[#f8f4ee] text-[#333333] border border-[#e5dfd7] hover:border-[#5a2d54]'

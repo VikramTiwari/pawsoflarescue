@@ -445,7 +445,7 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
                   key={s.id}
                   type="button"
                   onClick={() => (idx <= stepIdx ? goTo(idx) : handleNext())}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-display font-semibold cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full text-[12px] font-display font-semibold cursor-pointer ${
                     idx === stepIdx
                       ? 'bg-[#5a2d54] text-white'
                       : idx < stepIdx
@@ -506,25 +506,27 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
           )}
 
           {/* Desktop & Sticky Mobile Action Bar */}
-          <div className="fixed sm:static bottom-0 left-0 right-0 z-30 bg-white/95 sm:bg-transparent backdrop-blur border-t sm:border-t-0 border-[#e5dfd7] px-4 py-3 sm:p-0 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+          <div className="fixed sm:static bottom-0 left-0 right-0 z-30 bg-white/95 sm:bg-transparent backdrop-blur border-t sm:border-t-0 border-[#e5dfd7] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-0 flex flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {stepIdx > 0 && (
                 <button
                   type="button"
                   onClick={() => goTo(stepIdx - 1)}
-                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full border border-[#cfcfcf] bg-white text-[#333333] font-display font-semibold text-[13.5px] sm:text-[14px] hover:border-[#5a2d54] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 sm:px-5 py-2.5 min-h-[42px] rounded-full border border-[#cfcfcf] bg-white text-[#333333] font-display font-semibold text-[13.5px] sm:text-[14px] hover:border-[#5a2d54] cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  Back
+                  <span>Back</span>
                 </button>
               )}
               <button
                 type="button"
+                aria-label="Reset Draft"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-[12px] sm:text-[12.5px] font-display text-[#555555] hover:text-[#b42318] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] text-[12px] sm:text-[12.5px] font-display text-[#555555] hover:text-[#b42318] cursor-pointer whitespace-nowrap"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                Reset Draft
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Reset Draft</span>
+                <span className="sm:hidden">Reset</span>
               </button>
             </div>
 
@@ -532,18 +534,18 @@ export function ApplicationWizard({ schema }: { schema: WizardSchema }) {
               <button
                 type="button"
                 onClick={handleNext}
-                className="btn-plum inline-flex items-center gap-2 text-[14px] sm:text-[14.5px] px-6 sm:px-8 py-2.5 cursor-pointer"
+                className="btn-plum inline-flex items-center justify-center gap-1.5 text-[13.5px] sm:text-[14.5px] px-4 sm:px-8 py-2.5 min-h-[42px] cursor-pointer whitespace-nowrap truncate"
               >
-                Continue to {schema.steps[stepIdx + 1].short}
-                <ArrowRight className="w-4 h-4" />
+                <span className="truncate">Continue to {schema.steps[stepIdx + 1].short}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
             ) : (
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-plum inline-flex items-center gap-2 text-[14.5px] sm:text-[15px] px-7 sm:px-9 py-2.5 sm:py-3 disabled:opacity-60 cursor-pointer"
+                className="btn-plum inline-flex items-center justify-center gap-2 text-[14px] sm:text-[15px] px-5 sm:px-9 py-2.5 sm:py-3 min-h-[42px] disabled:opacity-60 cursor-pointer whitespace-nowrap"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-4 h-4 shrink-0" />
                 {submitting ? 'Submitting...' : schema.submitLabel}
               </button>
             )}

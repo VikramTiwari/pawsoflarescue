@@ -110,6 +110,15 @@
   pointer-events: none;
 }
 
+/* Prevent iOS Safari auto-zoom on form focus while preserving compact desktop inputs */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* Unified hover & plum focus-visible polish for text inputs and textareas */
 input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([data-bare-input]):hover:not(:disabled),
 textarea:not([data-bare-input]):hover:not(:disabled) {

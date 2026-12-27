@@ -104,7 +104,7 @@ export function Header() {
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-[#1a1a1a] hover:bg-[#f5f0f4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5a2d54]"
+          className="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2.5 rounded-md text-[#1a1a1a] hover:bg-[#f5f0f4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5a2d54]"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
         >

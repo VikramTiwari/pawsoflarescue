@@ -138,7 +138,7 @@ export function DonorBoxWidget({
                         role="tab"
                         aria-selected={active}
                         onClick={() => setFrequency(freq)}
-                        className={`inline-flex items-center gap-1 px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
+                        className={`inline-flex items-center gap-1 px-3 py-2.5 min-h-[40px] text-[12.5px] font-medium cursor-pointer transition-colors ${
                           active
                             ? 'bg-[#5a2d54] text-white'
                             : 'bg-white text-[#333333] hover:bg-[#f5f0f4]'

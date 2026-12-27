@@ -77,7 +77,7 @@ export function ResourcesPage() {
                   key={cat.slug}
                   to={href}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`transition-colors whitespace-nowrap ${
+                  className={`inline-flex items-center min-h-[38px] transition-colors whitespace-nowrap ${
                     isActive
                       ? 'text-[#5a2d54] font-semibold underline underline-offset-8'
                       : 'text-[#555555] hover:text-[#1a1a1a]'
@@ -89,7 +89,7 @@ export function ResourcesPage() {
             })}
           </nav>
 
-          <div className="flex items-center border border-[#cfcfcf] rounded-full px-3 py-1.5 bg-white focus-within:ring-2 focus-within:ring-[#5a2d54]/30 ml-auto">
+          <div className="flex items-center border border-[#cfcfcf] rounded-full px-3.5 py-2 md:py-1.5 bg-white focus-within:ring-2 focus-within:ring-[#5a2d54]/30 w-full md:w-auto md:ml-auto">
             <Search className="w-4 h-4 text-[#555555] mr-2 shrink-0" aria-hidden="true" />
             <input
               type="search"
@@ -98,7 +98,7 @@ export function ResourcesPage() {
               placeholder="Search resources..."
               aria-label="Search resources"
               data-bare-input
-              className="text-[13.5px] text-[#1a1a1a] w-[170px] sm:w-[210px] focus:outline-none"
+              className="flex-1 min-w-0 text-[13.5px] text-[#1a1a1a] md:w-[210px] focus:outline-none"
             />
             {query && (
               <button

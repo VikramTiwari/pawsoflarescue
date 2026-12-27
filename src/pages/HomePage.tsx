@@ -12,14 +12,14 @@ export function HomePage() {
         />
         <div className="relative max-w-[1320px] mx-auto px-6 sm:px-8 pt-6 pb-0 grid grid-cols-1 md:grid-cols-[1.02fr_1fr] items-end gap-8 min-h-[520px]">
           {/* Left Copy */}
-          <div className="pb-12 md:pb-16 pt-2 flex flex-col items-start">
+          <div className="pb-6 md:pb-16 pt-2 flex flex-col items-start">
             <img
               src="/images/logo.webp"
               alt="Paws of L.A. Rescue logo"
               width={600}
               height={600}
               decoding="async"
-              className="h-[78px] w-auto object-contain mb-5"
+              className="hidden md:block h-[78px] w-auto object-contain mb-5"
             />
             <h1 className="font-display font-bold text-[38px] sm:text-[48px] lg:text-[52px] leading-[1.08] tracking-[-0.01em] text-[#1a1a1a] mb-5 max-w-[540px]">
               Keeping dogs and their families together
@@ -30,7 +30,7 @@ export function HomePage() {
             </p>
             <Link
               to="/stay-request"
-              className="btn-plum inline-flex items-center justify-center text-[15px] px-20 py-3.5 min-w-[260px]"
+              className="btn-plum inline-flex items-center justify-center text-[15px] px-10 sm:px-20 py-3.5 w-full sm:w-auto sm:min-w-[260px]"
             >
               Find Support
             </Link>

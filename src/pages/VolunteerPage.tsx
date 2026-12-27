@@ -156,7 +156,7 @@ export function VolunteerPage() {
             <ChevronRight className="w-7 h-7" />
           </button>
 
-          <div className="flex justify-center gap-2 mt-5" role="tablist" aria-label="Slide selector">
+          <div className="flex justify-center gap-1 mt-4" role="tablist" aria-label="Slide selector">
             {[0, 1].map((idx) => (
               <button
                 key={idx}
@@ -165,10 +165,14 @@ export function VolunteerPage() {
                 aria-selected={slide === idx}
                 aria-label={`Show slide ${idx + 1}`}
                 onClick={() => setSlide(idx)}
-                className={`w-2.5 h-2.5 rounded-full border border-[#5a2d54] cursor-pointer ${
-                  slide === idx ? 'bg-[#5a2d54]' : 'bg-transparent'
-                }`}
-              />
+                className="p-2.5 inline-flex items-center justify-center cursor-pointer"
+              >
+                <span
+                  className={`w-2.5 h-2.5 rounded-full border border-[#5a2d54] transition-colors ${
+                    slide === idx ? 'bg-[#5a2d54]' : 'bg-transparent'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>

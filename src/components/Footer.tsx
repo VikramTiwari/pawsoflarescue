@@ -44,7 +44,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Facebook"
-                  className="hover:opacity-85 transition-opacity"
+                  className="inline-flex p-1.5 -m-1.5 hover:opacity-85 transition-opacity"
                 >
                   <img
                     src="/images/social-facebook.webp"
@@ -61,7 +61,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
-                  className="hover:opacity-85 transition-opacity"
+                  className="inline-flex p-1.5 -m-1.5 hover:opacity-85 transition-opacity"
                 >
                   <img
                     src="/images/social-instagram.webp"
@@ -78,7 +78,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Amazon"
-                  className="hover:opacity-85 transition-opacity"
+                  className="inline-flex p-1.5 -m-1.5 hover:opacity-85 transition-opacity"
                 >
                   <img
                     src="/images/social-amazon.webp"
