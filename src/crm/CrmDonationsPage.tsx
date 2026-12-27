@@ -3,6 +3,7 @@ import { Download, FileText, Plus, Printer, X } from 'lucide-react';
 import { ORG_INFO } from '../data/siteData';
 import { useCrm } from './store';
 import type { CrmDonation, DonationFrequency, DonationMethod, StewardshipStatus } from './types';
+import { YearEndStatementModal } from './YearEndStatementModal';
 
 const METHODS: DonationMethod[] = ['Donorbox', 'PayPal', 'Venmo', 'Zelle', 'Check', 'Ralphs'];
 const STEWARDSHIP: StewardshipStatus[] = ['Pending Letter', 'Letter Written', 'Mailed'];
@@ -10,6 +11,7 @@ const STEWARDSHIP: StewardshipStatus[] = ['Pending Letter', 'Letter Written', 'M
 export function CrmDonationsPage() {
   const { state, addDonation, updateDonationStewardship } = useCrm();
   const [showAdd, setShowAdd] = useState(false);
+  const [showStatements, setShowStatements] = useState(false);
   const [receiptDonation, setReceiptDonation] = useState<CrmDonation | null>(null);
   const [draft, setDraft] = useState({
     donorName: '',
@@ -64,6 +66,14 @@ export function CrmDonationsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowStatements(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#5a2d54] text-[#5a2d54] hover:bg-[#f3edf2] text-[13px] font-display font-semibold cursor-pointer"
+          >
+            <FileText className="w-4 h-4" />
+            Year-End Statements
+          </button>
           <a
             href="/api/crm/export/donors.csv"
             download="paws-donors.csv"
@@ -305,6 +315,13 @@ export function CrmDonationsPage() {
             </div>
           </div>
         </div>
+      )}
+      {/* Year-End Annual Donor Statements Modal */}
+      {showStatements && (
+        <YearEndStatementModal
+          donations={state.donations}
+          onClose={() => setShowStatements(false)}
+        />
       )}
     </div>
   );

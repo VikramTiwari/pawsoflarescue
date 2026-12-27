@@ -16,6 +16,7 @@ import { formsRoutes } from './routesForms';
 import { usersRoutes } from './routesUsers';
 import { workflowsRoutes } from './routesWorkflows';
 import { ensureSeeded } from './seed';
+import { runDailyDigest } from './cron';
 import { getClientIp, guardRateLimit, verifyTurnstile } from './security';
 import { buildPostPageMeta, buildSitemapXml, rewriteHtmlMeta } from './seo';
 import {
@@ -544,4 +545,13 @@ app.onError((err, c) => {
   return c.json({ error: 'Internal server error.' }, 500);
 });
 
-export default app;
+export default {
+  fetch: app.fetch,
+  async scheduled(
+    _event: ScheduledEvent,
+    env: AppEnv['Bindings'],
+    ctx: ExecutionContext
+  ): Promise<void> {
+    ctx.waitUntil(runDailyDigest(env));
+  },
+};

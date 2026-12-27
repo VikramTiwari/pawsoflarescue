@@ -5,7 +5,7 @@ Complete React 19 + TypeScript + Vite + Tailwind CSS recreation of [www.pawsofla
 ## Architecture (Single Cloudflare Stack)
 
 - **Static Assets & SPA Routing (`dist/` + `public/_headers`)**: Serves the compiled Vite React app from Cloudflare's edge with immutable asset caching and security headers.
-- **API Worker (`worker/`, Hono + Zod + Web Crypto)**: Handles `/api/*` and `/uploads/*` via `run_worker_first` using zero Node-only dependencies (Web Crypto `PBKDF2` password hashing and `HMAC-SHA256` session cookies).
+- **API Worker (`worker/`, Hono + Zod + Web Crypto)**: Handles `/api/*`, `/uploads/*`, dynamic `/sitemap.xml`, and `HTMLRewriter` OG meta on `/adoptabledogs/:slug` and `/post/:slug` via `run_worker_first` using zero Node-only dependencies (Web Crypto `PBKDF2` password hashing and `HMAC-SHA256` session cookies). Also runs a daily Cron Trigger (`0 16 * * *`) cleaning expired tokens/rate limits and surfacing overdue tasks and stale applications.
 - **Database (`D1` / SQLite — `migrations/0001_init.sql`)**: Stores dogs, contacts, contact notes, applications, donations, expenses, tasks, inbox messages, activities, volunteer shifts/RSVPs, user accounts, workflow templates/runs, and chat channels/messages.
 - **Object Storage (`R2` — `UPLOADS` binding)**: Stores dog photos resized to WebP in the browser (`src/lib/resizeImage.ts`) and streamed directly from `GET /uploads/:key`.
 
@@ -62,14 +62,18 @@ Copy `.dev.vars.example` to `.dev.vars` to customize local secrets (`CRM_ADMIN_P
    npm run db:migrate:remote
    npm run deploy
    ```
-7. **Recommended Edge Hardening (Dashboard)**: Add Cloudflare WAF Rate Limiting rules on `/api/auth/login` and `/api/public/*` (replacing in-memory Express rate limiting, which does not share state across global isolates), and optionally enable Cloudflare Turnstile on public intake forms.
+7. **Optional Security, Email & Analytics (Zero Extra Infrastructure)**:
+   - **D1 Rate Limiting**: Enabled by default on public intake, upload, and auth endpoints (set `ENABLE_RATE_LIMITS=0` only for local load tests).
+   - **Cloudflare Turnstile**: Set `TURNSTILE_SECRET_KEY` via `wrangler secret put` to enforce bot checks on public intake forms (`turnstileToken`).
+   - **Resend Email Notifications & Password Reset**: Set `RESEND_API_KEY`, `EMAIL_FROM`, and `STAFF_ALERT_EMAIL` to send applicant confirmations, 501(c)3 donation receipts, password reset links (`/api/auth/forgot-password`), and daily CRM digest alerts. Safe no-op when unset locally.
+   - **Cloudflare Web Analytics**: Add the cookieless beacon snippet in `index.html` from **Cloudflare Dashboard → Analytics & Logs → Web Analytics** (free tier).
 
 > **CLI Note**: This repo currently pins `wrangler@4.70.0` so it runs cleanly on Node `22.16`. Once your machine runs Node `22.19+`, you can optionally adopt Cloudflare's beta `cf` CLI by running `cf migrate`.
 
 ## Key API Endpoints
 
-- **Public**: `GET /api/health`, `GET /api/public/dogs`, `GET /api/public/feed.json`, `GET /api/public/feed.xml`, `GET /api/public/workflows/templates`, `GET /api/public/volunteer-shifts`, `POST/DELETE /api/public/volunteer-shifts/:id/rsvp`, `POST /api/public/applications`, `POST /api/public/donations`, `POST /api/public/messages` (honeypot field `website`)
-- **Auth & Portal**: `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/profile`, `POST /api/auth/change-password`, `GET /api/portal/summary`
+- **Public**: `GET /api/health`, `GET /sitemap.xml`, `GET /api/public/dogs`, `GET /api/public/alumni`, `GET /api/public/feed.json`, `GET /api/public/feed.xml`, `GET /api/public/workflows/templates`, `GET /api/public/volunteer-shifts`, `POST/DELETE /api/public/volunteer-shifts/:id/rsvp`, `POST /api/public/applications`, `POST /api/public/donations`, `POST /api/public/messages` (honeypot field `website`)
+- **Auth & Portal**: `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me`, `PATCH /api/auth/profile`, `POST /api/auth/change-password`, `GET /api/portal/summary`
 - **Workflows & Team Chat**: `/api/workflows/runs`, `/api/crm/workflows/templates`, `/api/chat/channels`, `/api/chat/channels/:id/messages` (supports `@crm` live D1 Q&A)
 - **Webhooks**: `POST /api/webhooks/donorbox` (idempotent by Donorbox donation ID + optional HMAC-SHA256)
 - **Staff CRM & Admin**: `/api/crm/*` (including R2 dog photo upload/delete and CSV exports) and `/api/admin/users` (admin only)

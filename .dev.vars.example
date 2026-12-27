@@ -8,3 +8,10 @@ DONORBOX_WEBHOOK_SECRET=
 ALLOWED_ORIGINS=https://www.pawsoflarescue.org
 PUBLIC_SITE_URL=https://www.pawsoflarescue.org
 ALLOW_DEMO_ACCOUNTS=1
+
+# Optional security & email integrations (safe no-ops when omitted locally)
+TURNSTILE_SECRET_KEY=
+RESEND_API_KEY=
+EMAIL_FROM=Paws of L.A. Rescue <noreply@pawsoflarescue.org>
+STAFF_ALERT_EMAIL=
+ENABLE_RATE_LIMITS=1
