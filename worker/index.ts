@@ -552,6 +552,16 @@ export default {
     env: AppEnv['Bindings'],
     ctx: ExecutionContext
   ): Promise<void> {
-    ctx.waitUntil(runDailyDigest(env));
+    ctx.waitUntil(
+      runDailyDigest(env).catch((err) => {
+        console.error(
+          JSON.stringify({
+            level: 'error',
+            msg: 'scheduled digest failed',
+            error: err instanceof Error ? err.message : String(err),
+          })
+        );
+      })
+    );
   },
 };
