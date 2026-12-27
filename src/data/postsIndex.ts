@@ -546,6 +546,16 @@ export const BLOG_POSTS_INDEX: BlogPostSummary[] = [
   }
 ];
 
+export const POST_LANGUAGE_PAIRS: Record<
+  string,
+  { lang: 'es' | 'en'; label: string; slug: string }
+> = {
+  'gizmoanswered-vaccines': { lang: 'es', label: 'Leer en Español', slug: 'vacunas' },
+  vacunas: { lang: 'en', label: 'Read in English', slug: 'gizmoanswered-vaccines' },
+  'gizmoanswered-max-neo': { lang: 'es', label: 'Leer en Español', slug: 'askgizmo-esp-max-neo' },
+  'askgizmo-esp-max-neo': { lang: 'en', label: 'Read in English', slug: 'gizmoanswered-max-neo' },
+};
+
 export function findPostSummaryBySlug(slug: string): BlogPostSummary | undefined {
   return BLOG_POSTS_INDEX.find((p) => p.slug === slug);
 }

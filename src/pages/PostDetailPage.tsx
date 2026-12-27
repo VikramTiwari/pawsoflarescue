@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Share2, Check, Clock } from 'lucide-react';
-import { BLOG_POSTS_INDEX, findPostSummaryBySlug } from '../data/postsIndex';
+import { ChevronLeft, ChevronRight, Share2, Check, Clock, Languages } from 'lucide-react';
+import {
+  BLOG_POSTS_INDEX,
+  POST_LANGUAGE_PAIRS,
+  findPostSummaryBySlug,
+} from '../data/postsIndex';
 import { BLOG_POST_BODIES } from '../data/postsBodies';
 import { POST_INLINE_LINKS } from '../data/postInlineLinks';
 import { RichArticleBody } from '../components/RichArticleBody';
@@ -20,6 +24,7 @@ export function PostDetailPage() {
   const prevPost = curIdx > 0 ? BLOG_POSTS_INDEX[curIdx - 1] : null;
   const nextPost = curIdx >= 0 && curIdx < BLOG_POSTS_INDEX.length - 1 ? BLOG_POSTS_INDEX[curIdx + 1] : null;
   const readMins = post.readMins;
+  const langPair = POST_LANGUAGE_PAIRS[post.slug];
 
   const related = BLOG_POSTS_INDEX.filter(
     (p) => p.slug !== post.slug && p.categories.some((c) => post.categories.includes(c))
@@ -74,6 +79,19 @@ export function PostDetailPage() {
         <h1 className="font-display font-bold text-[32px] sm:text-[40px] leading-[1.2] text-[#1a1a1a] mb-6">
           {post.title}
         </h1>
+
+        {langPair && (
+          <div className="mb-6">
+            <Link
+              to={`/post/${langPair.slug}`}
+              hrefLang={langPair.lang}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#f3edf2] text-[#5a2d54] border border-[#5a2d54]/20 hover:bg-[#5a2d54] hover:text-white font-display font-semibold text-[13px] transition-colors"
+            >
+              <Languages className="w-4 h-4" aria-hidden="true" />
+              {langPair.label}
+            </Link>
+          </div>
+        )}
 
         {post.videoUrl ? (
           <div className="mb-8 rounded-[8px] overflow-hidden bg-black shadow-md">
