@@ -17,6 +17,7 @@ import { usersRoutes } from './routesUsers';
 import { workflowsRoutes } from './routesWorkflows';
 import { ensureSeeded } from './seed';
 import { getClientIp, guardRateLimit, verifyTurnstile } from './security';
+import { buildPostPageMeta, buildSitemapXml, rewriteHtmlMeta } from './seo';
 import {
   createApplicationSchema,
   createDonationSchema,
@@ -464,6 +465,73 @@ app.route('/', usersRoutes);
 app.route('/', workflowsRoutes);
 app.route('/', chatRoutes);
 app.route('/', crmRoutes);
+
+// Dynamic XML sitemap backed by D1 published dogs + posts index
+app.get('/sitemap.xml', async (c) => {
+  await ensureSeeded(c.env);
+  const { results } = await c.env.DB.prepare(
+    'SELECT slug FROM dogs WHERE show_on_website = 1 ORDER BY created_at DESC, id ASC'
+  ).all<{ slug: string }>();
+  const baseUrl = c.env.PUBLIC_SITE_URL?.replace(/\/$/, '') || new URL(c.req.url).origin;
+  const xml = buildSitemapXml(
+    baseUrl,
+    results.map((r) => String(r.slug))
+  );
+  return new Response(xml, {
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=300, s-maxage=3600',
+    },
+  });
+});
+
+// Per-dog Open Graph / Twitter metadata via HTMLRewriter
+app.get('/adoptabledogs/:slug', async (c) => {
+  const assetRes = await c.env.ASSETS.fetch(c.req.raw);
+  const contentType = assetRes.headers.get('content-type') || '';
+  if (!contentType.includes('text/html')) return assetRes;
+
+  let decodedSlug = c.req.param('slug');
+  try {
+    decodedSlug = decodeURIComponent(decodedSlug);
+  } catch {
+    return assetRes;
+  }
+  await ensureSeeded(c.env);
+  const row = await c.env.DB.prepare(
+    'SELECT * FROM dogs WHERE LOWER(slug) = LOWER(?) AND show_on_website = 1 LIMIT 1'
+  )
+    .bind(decodedSlug)
+    .first<Record<string, unknown>>();
+  if (!row) return assetRes;
+
+  const dog = mapDog(row);
+  const baseUrl = c.env.PUBLIC_SITE_URL?.replace(/\/$/, '') || new URL(c.req.url).origin;
+  const desc = (dog.shortSubtitle || dog.summaryParagraphs[0] || `${dog.breed} available for adoption.`)
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 200);
+  const image = dog.thumbnail.startsWith('http') ? dog.thumbnail : `${baseUrl}${dog.thumbnail}`;
+  return rewriteHtmlMeta(assetRes, {
+    title: `${dog.name} — Adoptable Dog | Paws of L.A. Rescue`,
+    description: desc,
+    url: `${baseUrl}/adoptabledogs/${encodeURIComponent(dog.slug)}`,
+    image,
+    type: 'website',
+  });
+});
+
+// Per-post Open Graph / Twitter metadata via HTMLRewriter
+app.get('/post/:slug', async (c) => {
+  const assetRes = await c.env.ASSETS.fetch(c.req.raw);
+  const contentType = assetRes.headers.get('content-type') || '';
+  if (!contentType.includes('text/html')) return assetRes;
+
+  const baseUrl = c.env.PUBLIC_SITE_URL?.replace(/\/$/, '') || new URL(c.req.url).origin;
+  const meta = buildPostPageMeta(c.req.param('slug'), baseUrl);
+  if (!meta) return assetRes;
+  return rewriteHtmlMeta(assetRes, meta);
+});
 
 // Unknown API routes return JSON 404
 app.all('/api/*', (c) => c.json({ error: 'API endpoint not found.' }, 404));
