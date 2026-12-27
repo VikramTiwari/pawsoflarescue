@@ -13,6 +13,7 @@ import {
 } from './auth';
 import { toBool, uid } from './db';
 import type { AppEnv } from './env';
+import { guardRateLimit } from './security';
 import { emailSchema, formatZodError, roleSchema } from './validation';
 
 const loginSchema = z.object({
@@ -102,6 +103,8 @@ usersRoutes.get('/api/auth/me', async (c) => {
 });
 
 usersRoutes.post('/api/auth/login', async (c) => {
+  const limited = await guardRateLimit(c, 'auth-login', 80, 600);
+  if (limited) return limited;
   const isHttps = new URL(c.req.url).protocol === 'https:';
   const raw = await c.req.json().catch(() => ({}));
   const parsed = loginSchema.safeParse(raw);
@@ -136,6 +139,8 @@ usersRoutes.post('/api/auth/login', async (c) => {
 });
 
 usersRoutes.post('/api/auth/register', async (c) => {
+  const limited = await guardRateLimit(c, 'auth-register', 40, 600);
+  if (limited) return limited;
   const isHttps = new URL(c.req.url).protocol === 'https:';
   const raw = await c.req.json().catch(() => ({}));
   const parsed = registerSchema.safeParse(raw);

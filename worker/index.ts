@@ -10,6 +10,7 @@ import { formsRoutes } from './routesForms';
 import { usersRoutes } from './routesUsers';
 import { workflowsRoutes } from './routesWorkflows';
 import { ensureSeeded } from './seed';
+import { getClientIp, guardRateLimit, verifyTurnstile } from './security';
 import {
   createApplicationSchema,
   createDonationSchema,
@@ -114,12 +115,18 @@ app.get('/api/public/feed.xml', async (c) => {
   });
 });
 
-// Public intake endpoints (honeypot `website` silently dropped)
+// Public intake endpoints (honeypot `website` silently dropped + rate limit + opt-in Turnstile)
 app.post('/api/public/applications', async (c) => {
-  const parsed = createApplicationSchema.safeParse(await c.req.json().catch(() => ({})));
+  const limited = await guardRateLimit(c, 'pub-app', 60, 600);
+  if (limited) return limited;
+  const rawBody = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const parsed = createApplicationSchema.safeParse(rawBody);
   if (!parsed.success) return c.json({ error: formatZodError(parsed.error) }, 400);
   const b = parsed.data;
   if (b.website && b.website.trim().length > 0) return c.json({ ok: true, ignored: true }, 201);
+  if (!(await verifyTurnstile(typeof rawBody.turnstileToken === 'string' ? rawBody.turnstileToken : undefined, c.env, getClientIp(c)))) {
+    return c.json({ error: 'Bot verification failed. Please retry.' }, 403);
+  }
 
   const id = b.id || uid('app');
   await c.env.DB.prepare(
@@ -160,10 +167,16 @@ app.post('/api/public/applications', async (c) => {
 });
 
 app.post('/api/public/donations', async (c) => {
-  const parsed = createDonationSchema.safeParse(await c.req.json().catch(() => ({})));
+  const limited = await guardRateLimit(c, 'pub-don', 60, 600);
+  if (limited) return limited;
+  const rawBody = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const parsed = createDonationSchema.safeParse(rawBody);
   if (!parsed.success) return c.json({ error: formatZodError(parsed.error) }, 400);
   const b = parsed.data;
   if (b.website && b.website.trim().length > 0) return c.json({ ok: true, ignored: true }, 201);
+  if (!(await verifyTurnstile(typeof rawBody.turnstileToken === 'string' ? rawBody.turnstileToken : undefined, c.env, getClientIp(c)))) {
+    return c.json({ error: 'Bot verification failed. Please retry.' }, 403);
+  }
 
   const id = b.id || uid('don');
   await c.env.DB.prepare(
@@ -192,10 +205,16 @@ app.post('/api/public/donations', async (c) => {
 });
 
 app.post('/api/public/messages', async (c) => {
-  const parsed = createMessageSchema.safeParse(await c.req.json().catch(() => ({})));
+  const limited = await guardRateLimit(c, 'pub-msg', 80, 600);
+  if (limited) return limited;
+  const rawBody = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const parsed = createMessageSchema.safeParse(rawBody);
   if (!parsed.success) return c.json({ error: formatZodError(parsed.error) }, 400);
   const b = parsed.data;
   if (b.website && b.website.trim().length > 0) return c.json({ ok: true, ignored: true }, 201);
+  if (!(await verifyTurnstile(typeof rawBody.turnstileToken === 'string' ? rawBody.turnstileToken : undefined, c.env, getClientIp(c)))) {
+    return c.json({ error: 'Bot verification failed. Please retry.' }, 403);
+  }
 
   const id = b.id || uid('msg');
   const source = b.source ?? 'Contact Form';

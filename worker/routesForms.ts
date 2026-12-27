@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { uid } from './db';
 import type { AppEnv } from './env';
+import { getClientIp, guardRateLimit, verifyTurnstile } from './security';
 
 const ALLOWED_UPLOAD_EXT: Record<string, string> = {
   'application/pdf': 'pdf',
@@ -18,7 +19,13 @@ export const formsRoutes = new Hono<AppEnv>();
 
 // Public R2 document/media upload for native P.A.S.S. required records
 formsRoutes.post('/api/public/uploads', async (c) => {
+  const limited = await guardRateLimit(c, 'pub-upload', 40, 600);
+  if (limited) return limited;
   const form = await c.req.formData().catch(() => null);
+  const tsToken = form?.get('turnstileToken');
+  if (!(await verifyTurnstile(typeof tsToken === 'string' ? tsToken : undefined, c.env, getClientIp(c)))) {
+    return c.json({ error: 'Bot verification failed. Please retry.' }, 403);
+  }
   const rawFile = form?.get('file') as unknown;
   const file =
     rawFile &&
